@@ -1,0 +1,10 @@
+# Lokale Arbeitsdateien & Archive
+*.zip
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+AGENTS.md
+ref/
+QA_LOG.md
+RELEASE_REPORT.md

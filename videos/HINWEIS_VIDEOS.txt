@@ -1,0 +1,6 @@
+Optionale Kurz-Videos (MP4, z. B. 3–5 Sekunden aus Veo, komprimiert):
+- intro_tor.mp4     → Intro Panel 2 (Fallback: bilder/comic_intro_2.jpeg)
+- booster_test.mp4  → Payoff nach Schritt 3.3 (Fallback: bilder/kapitel_3.jpeg)
+- finale_fahrt.mp4  → Zieleinlauf in Schritt F.2 (Fallback: bilder/finale_ziel.jpeg)
+
+Wenn die MP4-Dateien nicht vorhanden sind, zeigt index.html automatisch und nahtlos die jeweiligen Comic-Bilder an.

@@ -1,0 +1,1677 @@
+/* ==========================================================================
+   ecu_highlight.css – Styling für ECU-Generalprobe (M.1–M.4), 2.000-m-Teststrecke,
+   Klare Sprache + Glossar, OBD-Diagnosebox, Debriefing, 6 Challenges & Shop Tier-2.
+   Nutzt exakt die Design-Tokens aus Start.html (heller Ligne-Claire-Werkstatt-Stil).
+   100 % offline-fähig · Farbenblind-tauglich · iPad-Querformat (1024 px) optimiert.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. ECU-TOOLBAR, KLARE SPRACHE & FAHRMODUS-UMSCHALTER
+   -------------------------------------------------------------------------- */
+.ecu-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  background: #FFFDF7;
+  border: var(--border);
+  border-radius: 12px;
+  padding: 0.55rem 0.8rem;
+  margin-bottom: 0.9rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.ecu-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.ecu-lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.78rem;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  background: #FFFFFF;
+  font-size: 0.8rem;
+  font-weight: 900;
+  box-shadow: var(--shadow-sm);
+}
+.ecu-lang-btn:hover { background: #FEF9C3; transform: translate(-1px, -1px); }
+.ecu-lang-btn.is-on {
+  background: #DBEAFE;
+  border-color: var(--blue);
+  color: #1E3A8A;
+}
+
+.ecu-mode-switch {
+  display: inline-flex;
+  background: #E4E4E7;
+  border: 2.5px solid var(--ink);
+  border-radius: 10px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.ecu-mode-btn {
+  border: 0;
+  background: transparent;
+  padding: 0.34rem 0.68rem;
+  border-radius: 7px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: var(--muted);
+}
+.ecu-mode-btn.active {
+  background: var(--yellow);
+  color: var(--ink);
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+/* --------------------------------------------------------------------------
+   2. BRIEFING, REGELBOX & PARTNERARBEIT
+   -------------------------------------------------------------------------- */
+.ecu-briefing-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 0.85rem;
+  margin: 0.85rem 0;
+}
+@media (max-width: 720px) { .ecu-briefing-grid { grid-template-columns: 1fr; } }
+
+.ecu-rules-box {
+  background: #EFF6FF;
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  padding: 0.85rem 0.95rem;
+  box-shadow: var(--shadow-sm);
+}
+.ecu-rules-box ul {
+  list-style: none;
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.45rem;
+}
+.ecu-rules-box li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+.ecu-rule-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--blue);
+  color: #FFFFFF;
+  border: 2px solid var(--ink);
+  font-size: 0.72rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.ecu-partner-box {
+  background: #FEF9C3;
+  border: 2.5px dashed var(--ink);
+  border-radius: 12px;
+  padding: 0.85rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+}
+
+.ecu-dialog-stack {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.75rem 0;
+}
+.ecu-dialog-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  background: #FFFDF7;
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  padding: 0.68rem 0.85rem;
+  box-shadow: var(--shadow-sm);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.ecu-dialog-row.is-ronnie { border-left: 6px solid var(--yellow-dark); }
+.ecu-dialog-row.is-emilio { border-left: 6px solid var(--blue); }
+
+/* --------------------------------------------------------------------------
+   3. 2.000-M-TESTSTRECKE (4 SEKTOREN, CANVAS, WALKIE-TALKIE & TOUCH)
+   -------------------------------------------------------------------------- */
+.ecu-track-panel {
+  background: #FFFDF7;
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.ecu-sector-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.45rem;
+  margin-bottom: 0.75rem;
+}
+@media (max-width: 680px) { .ecu-sector-strip { grid-template-columns: repeat(2, 1fr); } }
+
+.ecu-sector-pill {
+  border: 2.5px solid var(--ink);
+  border-radius: 10px;
+  padding: 0.42rem 0.55rem;
+  background: #F4F4F5;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+.ecu-sector-pill:disabled { opacity: 0.6; cursor: not-allowed; }
+.ecu-sector-pill.is-active {
+  background: #FEF08A;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35), var(--shadow-sm);
+}
+.ecu-sector-pill.is-done {
+  background: #DCFCE7;
+  border-color: #15803D;
+}
+.ecu-sector-pill.is-fault {
+  background: #FEE2E2;
+  border-color: #B91C1C;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(239, 68, 68, 0.08),
+    rgba(239, 68, 68, 0.08) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+}
+.ecu-sector-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.72rem;
+  font-weight: 900;
+  font-family: var(--mono);
+}
+.ecu-sector-name {
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.ecu-track-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  background: #18181B;
+  color: #FEF08A;
+  border: 2.5px solid var(--ink);
+  border-radius: 10px;
+  padding: 0.42rem 0.75rem;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 900;
+  margin-bottom: 0.55rem;
+}
+.ecu-hud-badge {
+  background: #27272A;
+  border: 1.5px solid #52525B;
+  border-radius: 7px;
+  padding: 0.16rem 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.ecu-hud-badge.is-auto {
+  background: #1E3A8A;
+  border-color: #93C5FD;
+  color: #DBEAFE;
+}
+
+.ecu-canvas-wrap {
+  position: relative;
+  width: 100%;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #BAE6FD;
+  box-shadow: inset 0 -4px 0 rgba(24, 24, 27, 0.12);
+}
+#ecu-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+}
+
+.ecu-radio-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.55rem;
+  background: #18181B;
+  color: #FFFDF7;
+  border: 2.5px solid var(--ink);
+  border-radius: 10px;
+  padding: 0.5rem 0.78rem;
+  font-size: 0.83rem;
+  font-weight: 800;
+  line-height: 1.38;
+}
+.ecu-radio-led {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #4ADE80;
+  border: 1.5px solid #FFFFFF;
+  flex-shrink: 0;
+  animation: ecuLedPulse 1.4s ease-in-out infinite;
+}
+@keyframes ecuLedPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* Zentriertes Probefahrt-Modal (Loop 4) */
+.ecu-drive-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(24, 24, 27, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.85rem;
+}
+.ecu-drive-modal-card {
+  width: 100%;
+  max-width: 900px;
+  max-height: 94vh;
+  overflow-y: auto;
+  background: #FFFDF7;
+  border: 3.5px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 0 12px 0 rgba(24, 24, 27, 0.38);
+  padding: 0.9rem 1rem 1rem;
+}
+.ecu-drive-modal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+.ecu-drive-modal-head .ecu-hud-badge {
+  background: #18181B;
+  color: #FEF08A;
+  border: 2px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+.ecu-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.72rem;
+  border-radius: 999px;
+  border: 2.5px solid var(--ink);
+  font-size: 0.8rem;
+  font-weight: 900;
+  background: var(--yellow);
+  color: var(--ink);
+}
+.ecu-mode-pill.is-auto {
+  background: #1D4ED8;
+  color: #FFFFFF;
+  border-color: #1E3A8A;
+  animation: ecuLedPulse 1.6s ease-in-out infinite;
+}
+.ecu-pause-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(24, 24, 27, 0.74);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  color: #FFFFFF;
+  text-align: center;
+  padding: 1rem;
+}
+.ecu-mode-btn:disabled {
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+.ecu-fault-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+  padding: 0.24rem 0.65rem;
+  border-radius: 8px;
+  border: 2px solid var(--ink);
+  background: #FEF9C3;
+  font-size: 0.8rem;
+  font-weight: 900;
+}
+@media (max-width: 600px) {
+  .ecu-drive-modal-card { padding: 0.65rem; border-radius: 12px; }
+  .ecu-drive-modal-head { gap: 0.35rem; }
+  .ecu-mode-pill { font-size: 0.72rem; padding: 0.22rem 0.55rem; }
+}
+
+.ecu-drive-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  margin-top: 0.65rem;
+}
+
+.ecu-jump-btn {
+  min-width: 170px;
+  padding: 0.65rem 1.15rem;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: var(--yellow);
+  font-size: 0.94rem;
+  font-weight: 900;
+  box-shadow: var(--shadow);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.ecu-jump-btn:active,
+.ecu-jump-btn.is-pressed {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+  background: #FDE047;
+}
+
+/* Strikt getrennte Kollisionsmeldung (KEIN Rechenfehler!) */
+.ecu-collision-banner {
+  margin-top: 0.7rem;
+  background: #EFF6FF;
+  border: 3px solid var(--blue);
+  border-left: 8px solid var(--blue);
+  border-radius: 12px;
+  padding: 0.82rem 0.95rem;
+  box-shadow: var(--shadow-sm);
+}
+.ecu-collision-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: var(--blue);
+  color: #FFFFFF;
+  border-radius: 999px;
+  padding: 0.14rem 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  margin-bottom: 0.4rem;
+}
+.ecu-collision-foot {
+  margin-top: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------------------------
+   4. OBD-FEHLERLESEGERÄT (DIAGNOSEBOX – KLAR GETRENNT VON FAHRFEHLERN)
+   -------------------------------------------------------------------------- */
+.ecu-obd-box {
+  margin-top: 0.8rem;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  background: #FFFBEB;
+}
+.ecu-obd-head {
+  background: #18181B;
+  color: #FEF08A;
+  padding: 0.48rem 0.85rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 900;
+}
+.ecu-obd-code {
+  background: #DC2626;
+  color: #FFFFFF;
+  border: 1.5px solid #FCA5A5;
+  border-radius: 6px;
+  padding: 0.1rem 0.45rem;
+}
+.ecu-obd-body {
+  padding: 0.82rem 0.95rem;
+  font-size: 0.9rem;
+  line-height: 1.58;
+}
+.ecu-obd-body code {
+  font-family: var(--mono);
+  font-weight: 900;
+  background: #FEF08A;
+  border: 1.5px solid var(--ink);
+  border-radius: 5px;
+  padding: 0.05rem 0.34rem;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   5. KLEMMBRETT (K1–K3), INDIZIEN & FACHBEGRIFF-GLOSSAR
+   -------------------------------------------------------------------------- */
+.ecu-clipboard-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  background: #FEF9C3;
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  padding: 0.55rem 0.8rem;
+  margin-bottom: 0.85rem;
+  box-shadow: var(--shadow-sm);
+}
+.ecu-pin-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.ecu-pin-chip {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 900;
+  padding: 0.22rem 0.58rem;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: #FFFFFF;
+}
+.ecu-pin-chip.is-found {
+  background: #DCFCE7;
+  border-color: #15803D;
+  color: #14532D;
+}
+.ecu-pin-chip.is-open {
+  background: #F4F4F5;
+  color: var(--muted);
+  border-style: dashed;
+}
+
+.ecu-clue-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+}
+@media (max-width: 640px) { .ecu-clue-grid { grid-template-columns: 1fr; } }
+
+.ecu-clue-card {
+  background: #FFFDF7;
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  padding: 0.65rem 0.78rem;
+  text-align: left;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+.ecu-clue-card:hover { background: #FEF9C3; transform: translateY(-1px); }
+.ecu-clue-card.is-found {
+  background: #F0FDF4;
+  border-color: #15803D;
+}
+.ecu-clue-card.is-open {
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35), var(--shadow-sm);
+}
+
+.ecu-clue-detail {
+  background: #FFFBEB;
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  padding: 0.85rem;
+  margin: 0.6rem 0 0.85rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.ecu-glossary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.55rem 0 0.8rem;
+}
+.ecu-gloss-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.62rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: #EFF6FF;
+  color: #1E3A8A;
+  font-size: 0.76rem;
+  font-weight: 900;
+}
+.ecu-gloss-chip:hover,
+.ecu-gloss-chip.is-open {
+  background: #DBEAFE;
+  border-color: var(--blue);
+}
+.ecu-gloss-pop {
+  background: #EFF6FF;
+  border: 2px solid var(--blue);
+  border-radius: 10px;
+  padding: 0.62rem 0.82rem;
+  margin-bottom: 0.8rem;
+  font-size: 0.84rem;
+  line-height: 1.48;
+}
+
+/* --------------------------------------------------------------------------
+   6. ZWEI WÄHLBARE LÖSUNGSZUGÄNGE (TABS & INTERAKTIVE WERKZEUGE M.1–M.4)
+   -------------------------------------------------------------------------- */
+.ecu-path-wrap {
+  background: #F8FAFC;
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  overflow: hidden;
+  margin: 0.85rem 0;
+  box-shadow: var(--shadow-sm);
+}
+.ecu-path-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 2.5px solid var(--ink);
+  background: #E4E4E7;
+}
+.ecu-path-tab {
+  border: 0;
+  border-right: 2.5px solid var(--ink);
+  background: transparent;
+  padding: 0.62rem 0.75rem;
+  font-size: 0.84rem;
+  font-weight: 900;
+  color: var(--muted);
+}
+.ecu-path-tab:last-child { border-right: 0; }
+.ecu-path-tab.active {
+  background: var(--yellow);
+  color: var(--ink);
+}
+.ecu-path-body {
+  padding: 0.85rem 0.95rem;
+}
+
+.ecu-pruefprofi-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: #DCFCE7;
+  border: 2px solid #15803D;
+  color: #14532D;
+  border-radius: 999px;
+  padding: 0.18rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 900;
+}
+
+/* M.1: Handkurbel & Tabelle */
+.ecu-crank-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 0.55rem;
+}
+@media (max-width: 640px) { .ecu-crank-grid { grid-template-columns: 1fr; } }
+
+.ecu-crank-box {
+  background: #FFFFFF;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  padding: 0.65rem;
+  text-align: center;
+}
+.ecu-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #FFFFFF;
+  font-family: var(--mono);
+  font-size: 0.84rem;
+}
+.ecu-table th,
+.ecu-table td {
+  border: 2px solid var(--ink);
+  padding: 0.34rem 0.5rem;
+  text-align: center;
+  font-weight: 800;
+}
+.ecu-table th { background: #FEF9C3; }
+.ecu-table tr.is-cur td { background: #DBEAFE; }
+
+.ecu-mini-q {
+  background: #FFFFFF;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  padding: 0.68rem 0.8rem;
+  margin-bottom: 0.55rem;
+}
+.ecu-mini-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  margin-top: 0.45rem;
+}
+
+/* M.2: Gekoppelte 3-Zellen-Balken-Waage */
+.ecu-scale-box {
+  background: #FFFFFF;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  padding: 0.78rem;
+  margin-top: 0.55rem;
+}
+.ecu-scale-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  min-height: 44px;
+  padding: 4px;
+  background: #F4F4F5;
+  border: 2.5px solid var(--ink);
+  border-radius: 10px;
+  overflow-x: auto;
+  margin: 0.5rem 0;
+}
+.ecu-scale-x {
+  background: #FEF08A;
+  border: 2px solid var(--ink);
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 900;
+  min-width: 46px;
+  transition: flex-grow 0.15s ease, background 0.2s ease;
+}
+.ecu-scale-bar.is-match .ecu-scale-x {
+  background: #86EFAC;
+  border-color: #15803D;
+}
+.ecu-scale-bar.is-over .ecu-scale-x {
+  background: #FECACA;
+  border-color: #B91C1C;
+}
+.ecu-scale-fixed {
+  background: #CBD5E1;
+  border: 2px solid var(--ink);
+  border-radius: 7px;
+  padding: 0 0.55rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.ecu-locked-substep {
+  margin-top: 0.85rem;
+  padding: 0.78rem 0.9rem;
+  background: #F4F4F5;
+  border: 2px dashed #71717A;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+/* M.3: Fehler-Spotting, Term-Baukasten (+ / −) & Live-Einsetz-Tester */
+.ecu-spot-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  background: #18181B;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  padding: 0.75rem 0.85rem;
+  margin: 0.65rem 0;
+}
+.ecu-spot-chip {
+  font-family: var(--mono);
+  font-size: 1.05rem;
+  font-weight: 900;
+  padding: 0.45rem 0.9rem;
+  border: 2.5px solid #52525B;
+  border-radius: 9px;
+  background: #27272A;
+  color: #FFFDF7;
+}
+.ecu-spot-chip:hover:not(:disabled) {
+  border-color: var(--yellow);
+  background: #3F3F46;
+}
+.ecu-spot-chip.is-picked {
+  background: #FEF08A;
+  color: var(--ink);
+  border-color: var(--yellow-dark);
+  box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.4);
+}
+.ecu-spot-chip.is-solved-bad {
+  background: #FEE2E2;
+  color: #991B1B;
+  border-color: #DC2626;
+  text-decoration: line-through;
+}
+.ecu-spot-chip.is-solved-ok {
+  background: #DCFCE7;
+  color: #14532D;
+  border-color: #16A34A;
+}
+
+.ecu-term-builder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  background: #FFFDF7;
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  padding: 0.7rem 0.85rem;
+  margin: 0.65rem 0;
+  font-family: var(--mono);
+  font-weight: 900;
+}
+.ecu-term-builder input {
+  width: 78px !important;
+  min-width: 78px !important;
+  text-align: center;
+  padding: 0.42rem 0.5rem !important;
+}
+.ecu-sign-group {
+  display: inline-flex;
+  border: 2.5px solid var(--ink);
+  border-radius: 9px;
+  overflow: hidden;
+  background: #E4E4E7;
+}
+.ecu-sign-btn {
+  border: 0;
+  width: 38px;
+  height: 38px;
+  font-family: var(--mono);
+  font-size: 1.15rem;
+  font-weight: 900;
+  background: transparent;
+}
+.ecu-sign-btn.active {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.ecu-eval-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem;
+  margin-top: 0.6rem;
+}
+@media (max-width: 640px) { .ecu-eval-grid { grid-template-columns: 1fr; } }
+.ecu-eval-card {
+  background: #FFFFFF;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  padding: 0.55rem 0.65rem;
+  text-align: center;
+}
+.ecu-eval-card.is-match { background: #DCFCE7; border-color: #15803D; }
+.ecu-eval-card.is-diff { background: #FEE2E2; border-color: #DC2626; }
+.ecu-eval-val {
+  font-family: var(--mono);
+  font-size: 1.25rem;
+  font-weight: 900;
+  margin-top: 0.2rem;
+}
+
+/* M.4: Meta-PIN, 6-Karten-Äquivalenz-Matrix & Dynamik-Regler */
+.ecu-pin-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.6rem 0;
+}
+.ecu-pin-input {
+  width: 82px !important;
+  min-width: 82px !important;
+  text-align: center;
+  font-size: 1.12rem !important;
+}
+.ecu-formula-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+  margin: 0.7rem 0;
+}
+@media (max-width: 640px) { .ecu-formula-grid { grid-template-columns: repeat(2, 1fr); } }
+
+.ecu-formula-card {
+  background: #FFFFFF;
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  padding: 0.75rem 0.55rem;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 1rem;
+  font-weight: 900;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+}
+.ecu-formula-card:hover:not(:disabled) { background: #FEF9C3; }
+.ecu-formula-card.is-picked {
+  background: #FEF08A;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.3);
+}
+.ecu-formula-card.is-ok {
+  background: #DCFCE7;
+  border-color: #15803D;
+}
+.ecu-triple-result {
+  margin-top: 0.55rem;
+  padding: 0.55rem 0.75rem;
+  background: #FFFFFF;
+  border: 2px solid var(--ink);
+  border-radius: 9px;
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+.ecu-triple-result.is-true { background: #DCFCE7; border-color: #15803D; color: #14532D; }
+.ecu-triple-result.is-false { background: #FEE2E2; border-color: #DC2626; color: #991B1B; }
+
+.ecu-step-list {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.45rem;
+}
+.ecu-step-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  background: #FFFFFF;
+  border: 2px solid var(--ink);
+  border-radius: 9px;
+  padding: 0.48rem 0.68rem;
+  font-size: 0.85rem;
+}
+.ecu-step-tag {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 900;
+  background: #FEF08A;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  padding: 0.1rem 0.42rem;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   7. DEBRIEFING (WERKSTATT-ABNAHMEPROTOKOLL & PERSÖNLICHES MERKBLATT)
+   -------------------------------------------------------------------------- */
+.ecu-debrief-section {
+  background: #FFFDF7;
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  padding: 0.85rem 0.95rem;
+  margin-bottom: 0.8rem;
+  box-shadow: var(--shadow-sm);
+}
+.ecu-plus-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+  margin-top: 0.55rem;
+}
+@media (max-width: 640px) { .ecu-plus-grid { grid-template-columns: 1fr; } }
+
+.ecu-check-tile {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  text-align: left;
+  background: #FFFFFF;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  padding: 0.55rem 0.68rem;
+  font-size: 0.83rem;
+  font-weight: 700;
+  line-height: 1.38;
+}
+.ecu-check-tile:hover { background: #FEF9C3; }
+.ecu-check-tile.is-sel {
+  background: #DCFCE7;
+  border-color: #15803D;
+  font-weight: 800;
+}
+
+.ecu-conf-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+}
+@media (max-width: 600px) { .ecu-conf-row { grid-template-columns: repeat(2, 1fr); } }
+.ecu-conf-btn {
+  padding: 0.55rem 0.45rem;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 900;
+  text-align: center;
+}
+.ecu-conf-btn.is-sel {
+  background: var(--yellow);
+  box-shadow: 0 0 0 2.5px var(--blue);
+}
+
+.ecu-cheatsheet {
+  background: #FFFBEB;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  padding: 1rem;
+  box-shadow: var(--shadow);
+  margin-top: 0.85rem;
+}
+.ecu-cheatsheet-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6rem;
+  margin-top: 0.65rem;
+}
+@media (max-width: 640px) { .ecu-cheatsheet-grid { grid-template-columns: 1fr; } }
+.ecu-cheat-rule {
+  background: #FFFFFF;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  padding: 0.62rem 0.72rem;
+  font-size: 0.82rem;
+  line-height: 1.42;
+}
+
+/* --------------------------------------------------------------------------
+   8. WERKSTATT-CHALLENGES DRAWER & SHOP TIER-2 LOCKS
+   -------------------------------------------------------------------------- */
+.ecu-ch-list {
+  display: grid;
+  gap: 0.65rem;
+}
+.ecu-ch-card {
+  background: #FFFFFF;
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  padding: 0.72rem 0.82rem;
+  box-shadow: var(--shadow-sm);
+}
+.ecu-ch-card.is-done {
+  background: #F0FDF4;
+  border-color: #15803D;
+}
+.ecu-ch-card.is-locked {
+  background: #F4F4F5;
+  opacity: 0.82;
+}
+.ecu-ch-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.32rem;
+}
+.ecu-ch-reward {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 900;
+  padding: 0.14rem 0.48rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: #FEF9C3;
+  white-space: nowrap;
+}
+.ecu-ch-card.is-done .ecu-ch-reward {
+  background: #BBF7D0;
+  border-color: #15803D;
+  color: #14532D;
+}
+.ecu-ch-prog {
+  height: 10px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: #E4E4E7;
+  overflow: hidden;
+  margin-top: 0.42rem;
+}
+.ecu-ch-prog-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2563EB, #16A34A);
+  transition: width 0.25s ease;
+}
+
+.ecu-tier-head {
+  font-size: 0.76rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: #18181B;
+  color: #FEF08A;
+  padding: 0.36rem 0.68rem;
+  border-radius: 9px;
+  margin: 0.85rem 0 0.55rem;
+}
+.ecu-tier-lock-banner {
+  background: #FEF9C3;
+  border: 2.5px dashed var(--ink);
+  border-radius: 12px;
+  padding: 0.72rem 0.82rem;
+  font-size: 0.82rem;
+  font-weight: 800;
+  margin-bottom: 0.65rem;
+}
+.shop-card.is-tier-locked {
+  opacity: 0.66;
+  filter: grayscale(0.45);
+  background: #F4F4F5 !important;
+}
+.ecu-lock-pill {
+  display: inline-block;
+  margin-top: 0.32rem;
+  padding: 0.14rem 0.5rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 7px;
+  background: #E4E4E7;
+  font-size: 0.71rem;
+  font-weight: 900;
+  color: #3F3F46;
+}
+
+/* --------------------------------------------------------------------------
+   9. BARRIEREFREIHEIT, IPAD-QUERFORMAT (1024 PX) & DRUCK-MERKBLATT
+   -------------------------------------------------------------------------- */
+.ecu-lang-btn:focus-visible,
+.ecu-mode-btn:focus-visible,
+.ecu-sector-pill:focus-visible,
+.ecu-clue-card:focus-visible,
+.ecu-gloss-chip:focus-visible,
+.ecu-path-tab:focus-visible,
+.ecu-spot-chip:focus-visible,
+.ecu-formula-card:focus-visible,
+.ecu-check-tile:focus-visible,
+.ecu-conf-btn:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1080px) {
+  .ecu-track-panel { padding: 0.78rem; }
+  .ecu-sector-pill { padding: 0.35rem 0.45rem; }
+  .ecu-sector-name { font-size: 0.73rem; }
+  .ecu-jump-btn { min-width: 145px; padding: 0.55rem 0.9rem; font-size: 0.86rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ecu-radio-led { animation: none; }
+  .ecu-scale-x, .ecu-ch-prog-fill { transition: none; }
+}
+
+@media print {
+  .ecu-cheatsheet-print {
+    margin-top: 10px;
+    border: 2.5px solid #18181B;
+    border-radius: 10px;
+    padding: 8px 12px;
+    background: #FFFDF7;
+    page-break-inside: avoid;
+  }
+  .ecu-cheatsheet-print-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 6px;
+    font-size: 8.5pt;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   10. V7.1 ESCAPE-FLAIR: SVG-CODIER-STECKER, STRUKTUR-CHECK & SCOOTER-ECU-BOX
+   -------------------------------------------------------------------------- */
+.ecu-plug-btn {
+  gap: 0.35rem;
+  align-items: center;
+  text-align: center;
+  padding: 0.65rem 0.7rem;
+}
+.ecu-plug-svg {
+  display: block;
+  max-width: 210px;
+  height: auto;
+}
+.ecu-struk-check {
+  margin-top: 0.65rem;
+  margin-bottom: 0;
+  background: #FFFBEB;
+  border-color: #CA8A04;
+}
+.scooter-ecu-box {
+  position: absolute;
+  left: 46.2%;
+  top: 79.2%;
+  width: 5.8%;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  z-index: 10;
+  line-height: 0;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+.scooter-ecu-box:hover {
+  transform: scale(1.16);
+  filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.95));
+  z-index: 27;
+}
+.scooter-ecu-box:focus:not(:focus-visible) { outline: none; }
+.ecu-deck-led-pulse { animation: ecuDeckBlink 1.3s ease-in-out infinite; }
+@keyframes ecuDeckBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* v7.2 Print-Feinschliff & Mobil-Optimierung */
+@media print {
+  .ecu-cheatsheet-print { margin-top: 8px; padding: 6px 10px; }
+  .ecu-cheatsheet-print-grid { font-size: 7.8pt; gap: 6px; margin-top: 4px; }
+}
+@media (max-width: 480px) {
+  .ecu-toolbar { padding: 0.45rem 0.55rem; gap: 0.35rem; }
+  .ecu-mode-btn { padding: 0.28rem 0.5rem; font-size: 0.72rem; }
+  .ecu-pin-input { width: 66px !important; min-width: 66px !important; }
+  .ecu-term-builder input { width: 62px !important; min-width: 62px !important; }
+}
+
+/* --------------------------------------------------------------------------
+   11. V7.3 PUNKT 1: INDIZIEN-DETAIL-ZOOM & SPOTLIGHT-RAHMEN (M.1–M.4)
+   -------------------------------------------------------------------------- */
+.ecu-zoom-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+  justify-content: center;
+  margin-bottom: 0.48rem;
+}
+.ecu-zoom-chip {
+  padding: 0.22rem 0.62rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: #FFFFFF;
+  font-size: 0.74rem;
+  font-weight: 900;
+  box-shadow: 1.5px 1.5px 0 var(--ink);
+}
+.ecu-zoom-chip:hover { background: #FEF9C3; transform: translateY(-1px); }
+.ecu-zoom-chip.active {
+  background: var(--yellow);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.28), 1.5px 1.5px 0 var(--ink);
+}
+.ecu-zoom-stage {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  aspect-ratio: 4 / 3;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: #F4F4F5;
+  box-shadow: var(--shadow-sm);
+}
+.ecu-zoom-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 0;
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.ecu-zoom-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+.ecu-zoom-fb {
+  display: none;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  background: #FEF9C3;
+  padding: 0.6rem;
+}
+.ecu-focus-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.ecu-zoom-stage.is-loaded .ecu-focus-layer { opacity: 1; }
+.ecu-zoom-stage.is-error .ecu-zoom-canvas,
+.ecu-zoom-stage.is-error .ecu-zoom-pill { display: none; }
+.ecu-focus-box {
+  position: absolute;
+  border: calc(3px / var(--ecu-z, 1)) solid #FACC15;
+  border-radius: calc(10px / var(--ecu-z, 1));
+  box-shadow:
+    0 0 0 calc(2px / var(--ecu-z, 1)) #18181B,
+    0 0 calc(14px / var(--ecu-z, 1)) rgba(250, 204, 21, 0.72);
+  animation: ecuFocusPulse 2.2s ease-in-out infinite;
+}
+.ecu-focus-box.is-spot {
+  box-shadow:
+    0 0 0 calc(2px / var(--ecu-z, 1)) #18181B,
+    0 0 0 9999px rgba(15, 23, 42, 0.36);
+}
+.ecu-focus-box.is-overview {
+  border-style: dashed;
+  border-width: calc(2.5px / var(--ecu-z, 1));
+  box-shadow: 0 0 0 calc(1.5px / var(--ecu-z, 1)) rgba(24, 24, 27, 0.75);
+  animation: none;
+}
+@keyframes ecuFocusPulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.12); }
+}
+.ecu-focus-tag {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + (5px / var(--ecu-z, 1)));
+  background: #FACC15;
+  color: #18181B;
+  border: calc(2px / var(--ecu-z, 1)) solid #18181B;
+  border-radius: calc(7px / var(--ecu-z, 1));
+  padding: calc(1.5px / var(--ecu-z, 1)) calc(6px / var(--ecu-z, 1));
+  font-size: calc(0.72rem / var(--ecu-z, 1));
+  font-weight: 900;
+  line-height: 1.25;
+  white-space: nowrap;
+  box-shadow: calc(1.5px / var(--ecu-z, 1)) calc(1.5px / var(--ecu-z, 1)) 0 #18181B;
+}
+.ecu-focus-tag.is-inside {
+  bottom: auto;
+  top: calc(4px / var(--ecu-z, 1));
+  left: calc(4px / var(--ecu-z, 1));
+}
+.ecu-zoom-pill {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 4;
+  background: rgba(24, 24, 27, 0.88);
+  color: #FEF08A;
+  border: 2px solid #FACC15;
+  border-radius: 999px;
+  padding: 0.14rem 0.55rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 900;
+  pointer-events: none;
+}
+.ecu-zoom-pill.hidden { display: none; }
+.ecu-zoom-stage.is-zoomed.is-loaded .ecu-zoom-canvas {
+  animation: ecuLensOpen 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes ecuLensOpen {
+  from { filter: brightness(1.04); opacity: 0.88; }
+  to { filter: brightness(1); opacity: 1; }
+}
+.ecu-zoom-chip:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+/* --------------------------------------------------------------------------
+   12. V7.3 PUNKT 2: HAPTIK & AHA-ANIMATIONEN (M.1–M.4)
+   -------------------------------------------------------------------------- */
+/* M.1 Animierte ECU-Steckerbuchse */
+.ecu-socket-panel {
+  margin: 0.5rem 0 0.7rem;
+}
+.ecu-socket-body {
+  background: #18181B;
+  color: #FFFDF7;
+  border: 3px solid #18181B;
+  border-radius: 13px;
+  padding: 0.62rem 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  box-shadow: var(--shadow-sm);
+}
+.ecu-socket-panel.is-locked .ecu-socket-body {
+  border-color: #15803D;
+  background: linear-gradient(90deg, #052E16 0%, #18181B 65%);
+}
+.ecu-socket-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+}
+.ecu-socket-led {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid #FFFFFF;
+  flex-shrink: 0;
+}
+.ecu-socket-slot {
+  position: relative;
+  min-width: 185px;
+  height: 40px;
+  border: 2px dashed #52525B;
+  border-radius: 9px;
+  background: #27272A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.5rem;
+  overflow: hidden;
+}
+.ecu-socket-pins {
+  position: absolute;
+  left: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ecu-socket-pins span {
+  display: block;
+  width: 10px;
+  height: 4px;
+  background: #CBD5E1;
+  border-radius: 2px;
+}
+.ecu-socket-empty-lbl {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #A1A1AA;
+  padding-left: 12px;
+}
+.ecu-socket-plugged {
+  position: relative;
+  z-index: 2;
+  border: 2px solid #FFFFFF;
+  border-radius: 7px;
+  padding: 0.22rem 0.78rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.ecu-socket-plugged.is-sliding {
+  animation: ecuPlugSnap 0.32s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+@keyframes ecuPlugSnap {
+  0% { transform: translateX(36px) scale(0.92); opacity: 0.4; }
+  75% { transform: translateX(-3px) scale(1.04); opacity: 1; }
+  100% { transform: translateX(0) scale(1); }
+}
+.ecu-socket-plugged-lbl {
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  font-weight: 900;
+  color: #FFFFFF;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+/* M.2 Fester 36-V-Referenzbalken / Maßstab */
+.ecu-scale-bar.is-ruler {
+  position: relative;
+  display: block;
+  min-height: 52px;
+  padding: 5px 0;
+  overflow: visible;
+  background: #F4F4F5;
+  margin: 1.45rem 0 0.25rem;
+}
+.ecu-scale-track {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  width: 100%;
+  height: 40px;
+  position: relative;
+  z-index: 2;
+}
+.ecu-scale-track .ecu-scale-x {
+  min-width: 0 !important;
+  flex: none !important;
+  font-size: 0.74rem;
+  padding: 0 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: width 0.14s ease, background 0.18s ease;
+}
+.ecu-scale-track .ecu-scale-fixed {
+  min-width: 0;
+  flex: none;
+  padding: 0 2px;
+  font-size: 0.72rem;
+}
+.ecu-scale-gap {
+  position: absolute;
+  top: 5px;
+  height: 40px;
+  border-radius: 6px;
+  pointer-events: none;
+  z-index: 1;
+  transition: left 0.14s ease, width 0.14s ease;
+}
+.ecu-scale-gap.is-low {
+  background: repeating-linear-gradient(-45deg, rgba(37, 99, 235, 0.12), rgba(37, 99, 235, 0.12) 6px, rgba(37, 99, 235, 0.03) 6px, rgba(37, 99, 235, 0.03) 12px);
+  border: 2px dashed #2563EB;
+}
+.ecu-scale-gap.is-high {
+  background: repeating-linear-gradient(-45deg, rgba(220, 38, 38, 0.25), rgba(220, 38, 38, 0.25) 6px, rgba(254, 202, 202, 0.3) 6px, rgba(254, 202, 202, 0.3) 12px);
+  border: 2px solid #DC2626;
+  z-index: 3;
+}
+.ecu-scale-ref-line {
+  position: absolute;
+  top: -12px;
+  bottom: -4px;
+  width: 3px;
+  margin-left: -1.5px;
+  background: #15803D;
+  z-index: 4;
+  pointer-events: none;
+}
+.ecu-scale-ref-line span {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #15803D;
+  color: #FFFFFF;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.ecu-scale-ruler-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--muted);
+  margin: 0.25rem 0 0.45rem;
+}
+.ecu-diff-badge {
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  font-weight: 900;
+}
+.ecu-diff-badge.is-ok { background: #DCFCE7; border-color: #15803D; color: #14532D; }
+.ecu-diff-badge.is-low { background: #DBEAFE; border-color: #1D4ED8; color: #1E3A8A; }
+.ecu-diff-badge.is-high { background: #FEE2E2; border-color: #DC2626; color: #991B1B; }
+
+/* M.3 Distributivgesetz-Bögen & Minus-Klammer-Flip */
+.ecu-m3-arcs-box {
+  background: #FFFDF7;
+  border: 2.5px solid #15803D;
+  border-radius: 12px;
+  padding: 0.65rem 0.75rem;
+  margin-bottom: 0.75rem;
+  box-shadow: var(--shadow-sm);
+}
+.ecu-m3-arcs-title {
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: #14532D;
+  margin-bottom: 0.25rem;
+}
+.ecu-m3-arcs-foot {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #15803D;
+  margin-top: 0.3rem;
+  text-align: center;
+}
+.ecu-arc-draw {
+  stroke-dasharray: 220;
+  stroke-dashoffset: 0;
+  animation: ecuArcDraw 0.65s ease-out both;
+}
+.ecu-arc-draw.d2 { animation-delay: 0.12s; }
+.ecu-arc-draw.d3 { animation-delay: 0.24s; }
+.ecu-arc-draw.d4 { animation-delay: 0.36s; }
+@keyframes ecuArcDraw {
+  from { stroke-dashoffset: 220; opacity: 0.2; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+.ecu-m3-res-fade {
+  animation: ecuFlipIn 0.5s ease-out 0.32s both;
+}
+@keyframes ecuFlipIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* M.4 Animierte Tresor-Blende */
+.ecu-vault-box {
+  position: relative;
+  margin-top: 0.85rem;
+  background: linear-gradient(135deg, #27272A 0%, #18181B 100%);
+  color: #F4F4F5;
+  border: 3px solid #18181B;
+  border-radius: 14px;
+  padding: 1.1rem 1rem;
+  text-align: center;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.ecu-vault-bolt {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 7px;
+  background: repeating-linear-gradient(90deg, #FACC15 0 18px, #18181B 18px 36px);
+}
+.ecu-vault-icon { font-size: 1.7rem; margin-bottom: 0.25rem; }
+.ecu-vault-title { font-weight: 900; font-size: 0.96rem; color: #FEF08A; }
+.ecu-vault-desc { font-size: 0.82rem; color: #D4D4D8; margin-top: 0.3rem; line-height: 1.45; }
+.ecu-vault-open-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0.7rem 0 0.45rem;
+  padding: 0.55rem 0.8rem;
+  background: #DCFCE7;
+  border: 2.5px solid #15803D;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  color: #14532D;
+  overflow: hidden;
+}
+.ecu-vault-open-bolt {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #16A34A;
+  border: 2px solid #14532D;
+  flex-shrink: 0;
+  animation: ecuBoltUnlock 0.55s ease-out;
+}
+@keyframes ecuBoltUnlock {
+  0% { transform: scale(1.6) rotate(-90deg); background: #FACC15; }
+  100% { transform: scale(1) rotate(0deg); background: #16A34A; }
+}
+.ecu-vault-reveal.is-just-unlocked {
+  animation: ecuVaultSlideOpen 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes ecuVaultSlideOpen {
+  from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ecu-zoom-canvas, .ecu-scale-track .ecu-scale-x, .ecu-scale-gap { transition: none; }
+  .ecu-focus-box, .ecu-socket-plugged.is-sliding, .ecu-arc-draw,
+  .ecu-m3-res-fade, .ecu-vault-open-bolt, .ecu-vault-reveal.is-just-unlocked {
+    animation: none;
+  }
+}

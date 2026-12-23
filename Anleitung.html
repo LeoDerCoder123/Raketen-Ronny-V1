@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anleitung &amp; Überblick • Raketen-Ronnies Tuning-Werkstatt</title>
+  <style>
+    :root {
+      --bg: #F5F1E6;
+      --card: #FFFDF7;
+      --ink: #18181B;
+      --muted: #52525B;
+      --yellow: #FACC15;
+      --blue: #2563EB;
+      --green: #16A34A;
+      --red: #DC2626;
+      --teal: #0D9488;
+      --shadow: 4px 4px 0 #18181B;
+      --shadow-sm: 2px 2px 0 #18181B;
+      --font: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+      --mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(24,24,27,0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(24,24,27,0.05) 1px, transparent 1px);
+      background-size: 24px 24px;
+      line-height: 1.55;
+      padding-bottom: 3rem;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--card);
+      border-bottom: 3px solid var(--ink);
+      padding: 0.7rem 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      background: var(--yellow);
+      border: 2.5px solid var(--ink);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+    .brand-badge img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .brand h1 { margin: 0; font-size: 1.05rem; font-weight: 900; line-height: 1.15; }
+    .brand p { margin: 0.1rem 0 0; font-size: 0.76rem; font-weight: 700; color: var(--muted); }
+    .actions { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font: inherit;
+      font-weight: 900;
+      font-size: 0.84rem;
+      padding: 0.46rem 0.85rem;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      background: #FFFFFF;
+      color: var(--ink);
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.08s ease;
+    }
+    .btn:hover { transform: translate(-1px, -1px); }
+    .btn-g { background: var(--green); color: #FFFFFF; }
+    .btn-y { background: var(--yellow); }
+    .btn-b { background: var(--blue); color: #FFFFFF; }
+
+    main {
+      max-width: 1040px;
+      margin: 1.25rem auto;
+      padding: 0 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      padding: 1.25rem 1.35rem;
+      box-shadow: var(--shadow);
+    }
+    .tag {
+      display: inline-block;
+      background: var(--yellow);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 0.15rem 0.65rem;
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.55rem;
+    }
+    h2 { margin: 0 0 0.65rem; font-size: 1.25rem; font-weight: 900; line-height: 1.2; }
+    h3 { margin: 0.9rem 0 0.4rem; font-size: 0.98rem; font-weight: 900; }
+    p { margin: 0 0 0.65rem; font-size: 0.92rem; }
+    code {
+      font-family: var(--mono);
+      font-size: 0.86em;
+      font-weight: 800;
+      background: #FEF9C3;
+      border: 1.5px solid var(--ink);
+      border-radius: 5px;
+      padding: 0.05rem 0.35rem;
+    }
+    code, kbd { white-space: nowrap; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+    td code, li code, p code { display: inline-block; line-height: 1.35; margin: 0.08rem 0.04rem; }
+    td:first-child { min-width: 175px; }
+    kbd {
+      font-family: var(--mono);
+      font-size: 0.84em;
+      font-weight: 900;
+      background: #18181B;
+      color: #FEF08A;
+      border-radius: 6px;
+      padding: 0.14rem 0.45rem;
+    }
+
+    /* HERO */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 1.1rem;
+      align-items: center;
+      background: linear-gradient(135deg, #FFFDF7 0%, #FEF9C3 100%);
+    }
+    @media (max-width: 780px) { .hero { grid-template-columns: 1fr; } }
+    .hero-box {
+      background: #FFFFFF;
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      padding: 0.9rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .avatars-row {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      margin-bottom: 0.6rem;
+    }
+    .av {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 3px solid var(--ink);
+      object-fit: cover;
+      background: var(--yellow);
+    }
+
+    /* GRIDS */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.85rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.85rem;
+    }
+    @media (max-width: 760px) {
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+    .subcard {
+      background: #FFFFFF;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 0.85rem 0.95rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .subcard.blue { background: #EFF6FF; }
+    .subcard.green { background: #F0FDF4; }
+    .subcard.yellow { background: #FEFCE8; }
+    .subcard.teal { background: #F0FDFA; }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.7rem;
+      margin-top: 0.7rem;
+    }
+    @media (max-width: 700px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      background: #FFFFFF;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 0.65rem 0.75rem;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi b { display: block; font-size: 1.2rem; font-weight: 900; color: var(--blue); }
+    .kpi span { font-size: 0.74rem; font-weight: 800; color: var(--muted); }
+
+    /* TIMELINE / FLOW STRIP */
+    .flow-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.6rem;
+      margin: 0.75rem 0;
+    }
+    @media (max-width: 760px) { .flow-strip { grid-template-columns: repeat(2, 1fr); } }
+    .flow-step {
+      background: #FFFFFF;
+      border: 2.5px solid var(--ink);
+      border-radius: 11px;
+      padding: 0.6rem 0.7rem;
+      box-shadow: var(--shadow-sm);
+      font-size: 0.8rem;
+    }
+    .flow-step .step-num {
+      display: inline-block;
+      background: var(--ink);
+      color: #FEF08A;
+      font-family: var(--mono);
+      font-weight: 900;
+      font-size: 0.72rem;
+      padding: 0.08rem 0.42rem;
+      border-radius: 6px;
+      margin-bottom: 0.3rem;
+    }
+
+    /* TABLE */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      background: #FFFFFF;
+    }
+    th, td {
+      border: 2px solid var(--ink);
+      padding: 0.48rem 0.6rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #FEF08A; font-weight: 900; }
+    tr:nth-child(even) td { background: #FAFAFA; }
+
+    /* BADGE LEGEND */
+    .badge-demo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.16rem 0.55rem;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+    .badge-din { background: #DBEAFE; color: #1E3A8A; border-color: #1D4ED8; }
+    .badge-tech { background: #E2E8F0; color: #0F172A; border-color: #334155; }
+    .badge-sym { background: #FEF3C7; color: #92400E; border-color: #B45309; }
+
+    /* CHECKLIST */
+    .checklist {
+      list-style: none;
+      padding: 0;
+      margin: 0.4rem 0 0;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.45rem 0.9rem;
+    }
+    @media (max-width: 720px) { .checklist { grid-template-columns: 1fr; } }
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.45rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: #FFFFFF;
+      border: 2px solid var(--ink);
+      border-radius: 9px;
+      padding: 0.45rem 0.6rem;
+    }
+    .chk-box {
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--ink);
+      border-radius: 4px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      background: #FEF9C3;
+    }
+
+    ul.clean { margin: 0.3rem 0 0.5rem; padding-left: 1.2rem; font-size: 0.88rem; }
+    ul.clean li { margin-bottom: 0.32rem; }
+
+    .callout {
+      background: #18181B;
+      color: #FFFDF7;
+      border: 3px solid var(--yellow);
+      border-radius: 14px;
+      padding: 1rem 1.15rem;
+      box-shadow: var(--shadow);
+    }
+    .callout h2, .callout h3 { color: var(--yellow); }
+    .callout code { background: #27272A; color: #FEF08A; border-color: #FACC15; }
+
+    footer {
+      max-width: 1040px;
+      margin: 1rem auto 0;
+      padding: 0 1rem;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+      body { background: #FFFFFF; background-image: none; padding-bottom: 0; }
+      .topbar, .no-print { display: none !important; }
+      main { max-width: 100%; margin: 0; padding: 0; gap: 0.65rem; }
+      .panel, .callout { box-shadow: none; break-inside: avoid; padding: 0.85rem 1rem; }
+      .subcard, .kpi, .flow-step { box-shadow: none; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand">
+      <div class="brand-badge">
+        <img src="bilder/avatar_ronnie.png" alt="Raketen-Ronnie" onerror="this.style.display='none';this.parentNode.textContent='🚀';" />
+      </div>
+      <div>
+        <h1>Anleitung &amp; Projekt-Überblick (v7.3)</h1>
+        <p>Raketen-Ronnies Tuning-Werkstatt • Escape Game (FOS 11 Elektrotechnik / Mechatronik)</p>
+      </div>
+    </div>
+    <div class="actions">
+      <a class="btn btn-g" href="Start.html">🚀 Spiel starten (Start.html)</a>
+      <a class="btn btn-b" href="lehrer_auswertung.html">📊 Lehrer-Auswertung</a>
+      <button type="button" class="btn btn-y" onclick="window.print()">🖨️ Anleitung drucken / PDF</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. HERO & SCHNELLSTART -->
+    <section class="panel hero">
+      <div>
+        <span class="tag">Schnellstart &amp; Überblick (v7.4)</span>
+        <h2>Willkommen in Raketen-Ronnies Tuning-Werkstatt!</h2>
+        <p>
+          Dieses Paket enthält ein <b>100 % offline-fähiges, browserbasiertes Lern- und Escape-Game</b> für den Berufsschulunterricht
+          (Elektrotechnik / Mechatronik, FOS 11) – inklusive Comic-Werkstatt, normgerechten DIN-EN-60617-Schaltplänen, der interaktiven
+          <b>ECU-Generalprobe (2.000-m-Testfahrt)</b>, gestuften Hilfen nach Zech, <b>1-Minuten-Debriefing</b> und eigenem <b>Lehrer-Auswertetool</b> für Moodle.
+        </p>
+        <p style="margin-bottom:0;">
+          <b>Wichtig vor dem Ausprobieren:</b> Bitte die ZIP-Datei zuerst <b>vollständig entpacken</b> (nicht direkt aus der ZIP-Vorschau starten)
+          und anschließend einfach <code>Start.html</code> per Doppelklick im Browser (Chrome, Edge, Firefox oder Safari) öffnen.
+          Kein Internet, kein Server und keine Installation nötig!
+        </p>
+      </div>
+      <div class="hero-box">
+        <div class="avatars-row">
+          <img class="av" src="bilder/avatar_ronnie.png" alt="Raketen-Ronnie" onerror="this.style.display='none'" />
+          <img class="av" src="bilder/avatar_emilio.png" alt="Emilio" onerror="this.style.display='none'" />
+          <div>
+            <b style="font-size:0.95rem;">Dateien im Projektordner</b>
+            <div style="font-size:0.78rem;font-weight:700;color:var(--muted);">Alle Dateien im selben Ordner belassen</div>
+          </div>
+        </div>
+        <ul class="clean" style="margin-bottom:0;">
+          <li><code>Start.html</code> – Das komplette Escape Game für Lernende.</li>
+          <li><code>ecu_content.js</code>, <code>ecu_highlight.js</code> &amp; <code>ecu_highlight.css</code> – Engine, Inhalte &amp; Design der ECU-Generalprobe, Challenges &amp; Debriefing.</li>
+          <li><code>lehrer_auswertung.html</code> – Klassen-Diagnose für exportierte JSONs (+ 12-Azubi-Demo, Debriefing-Tab, CSV &amp; PDF-Bericht).</li>
+          <li><code>Anleitung.html</code> – Diese Übersicht, Lehrer-Leitfaden &amp; Test-Checkliste (plus <code>README.txt</code>, Ordner <code>bilder/</code> &amp; <code>videos/</code>).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 2. STORY, SPIELABLAUF & ÖKONOMIE -->
+    <section class="panel">
+      <span class="tag">Story, Spielablauf &amp; 800+67-Ökonomie</span>
+      <h2>Worum geht es? „Operation: Nie wieder -500 Aura“</h2>
+      <p>
+        Azubi <b>Emilio</b> kommt wieder um <b>07:42 Uhr</b> (12 Minuten nach Schulbeginn um 07:30 Uhr) in die Berufsschule, weil sein lahmer Serien-Scooter bergauf kriecht – prompt kassiert er im Klassenchat <b>-500 Aura</b>. Nach Schulschluss schiebt er den Roller direkt zu <b>Halle 4</b>, zur neuen Garage seines chaotischen Onkels <b>Raketen-Ronnie</b>. Ronnies Plan: <b>3 km Schulweg in 5 Minuten</b> (Start 07:25 Uhr → Klingel 07:30 Uhr). Doch Praktikant <b>Kevin</b> hat alle Kabel verwechselt, den Bordcomputer (ECU) zerschossen und den Prüfstand gesperrt.
+      </p>
+
+      <div class="flow-strip">
+        <div class="flow-step">
+          <span class="step-num">Phase 1 · Kap. 1–4</span><br/>
+          <b>4 Scooter-Systeme</b> (<code>1.1</code>–<code>4.3</code>) reparieren → <b>200 Coins</b> für Shop Tier 1 (Werkstatt-Basics).
+        </div>
+        <div class="flow-step" style="background:#EFF6FF;">
+          <span class="step-num">Phase 2 · Highlight</span><br/>
+          <b>ECU-Generalprobe</b> (<code>M.1</code>–<code>M.4</code>) auf der 2.000-m-Teststrecke → <b>+100 Coins</b>, schaltet Tier 2 &amp; Finale frei.
+        </div>
+        <div class="flow-step" style="background:#F0FDF4;">
+          <span class="step-num">Phase 3 · Abnahme</span><br/>
+          <b>1-Min.-Debriefing</b> (Plus/Delta &amp; Merkblatt) + <b>07:25-Uhr-Stresstest</b> (<code>F.1</code>–<code>F.2</code>, +50 Coins) &amp; Tuning-Schein.
+        </div>
+        <div class="flow-step" style="background:#FEFCE8;">
+          <span class="step-num">Phase 4 · 100 %</span><br/>
+          <b>5 Extra-Krimis</b> (+330 Coins) &amp; <b>6 Challenges</b> (+120 Coins) → alle 12 Shop-Teile (800) → <b>RR-67-Prämie (+67 Rest-Coins)</b>!
+        </div>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi"><b>18 Pflicht</b><span>4 Systeme + ECU + Finale</span></div>
+        <div class="kpi"><b>5 Extra + 6 Chal.</b><span>Schwarzes Brett &amp; Garage</span></div>
+        <div class="kpi"><b>800 + 67 Coins</b><span>Deadlock-frei · RR-67-Prämie</span></div>
+        <div class="kpi"><b>0 Punktabzug</b><span>Selbsttest-Bonus &amp; Klare Sprache</span></div>
+      </div>
+    </section>
+
+    <!-- 3. HIGHLIGHT-RÄTSEL: ECU-GENERALPROBE (M.1–M.4) -->
+    <section class="panel">
+      <span class="tag">Highlight-Rätsel • 2.000-m-Teststrecke</span>
+      <h2>Die ECU-Generalprobe (<code>M.1</code>–<code>M.4</code>) &amp; Barrierefreiheit</h2>
+      <p>
+        Sobald alle 4 Scooter-Systeme grün sind, beginnt hinter Halle 4 die <b>Probefahrt / ECU-Test</b> — bewusst <b>ohne vorab zu verraten</b>, wie viele Fehler schlummern! Der Test nutzt die lebendige <b>Schulweg-Sprint-Steuerung</b> (<code>W</code>/<code>Space</code> Springen &amp; Doppelsprung, <code>S</code>/<code>↓</code> Ducken unter <code>DUCKEN ↓</code>-Schildern, <code>A</code>/<code>D</code> Tempo, 3 Herzen, Sterne &amp; <code>RONNIE STRONG</code>-Turbo-Schild) in einem <b>zentrierten Fenster</b> mit Auto-Pause bei Tab-Wechsel und Wuppertaler Halle-4-Kulisse. Nach jedem gelösten Abschnitt fährt der Roller <b>nahtlos weiter</b> — bis kurz vor dem nächsten Kontrollpunkt überraschend das nächste von <b>4 unterscheidbaren Pannen-Symptomen</b> (<code>E01</code>–<code>E04</code>) ausrollt. Die normale Fahrt dauert rund <b>18 s</b> (bei direkter Wiederholung nach einem Rechenfehler verkürzt auf ca. <b>11 s</b>).
+      </p>
+      <div class="grid-3">
+        <div class="subcard blue">
+          <h3 style="margin-top:0;">🛣️ 2 wählbare Lösungszugänge</h3>
+          <p style="font-size:0.83rem;margin:0;">
+            Jedes Modul bietet zwei gleichwertige, <b>interaktive</b> Tabs: den anschaulichen <b>Probierweg</b> (Handkurbel-Tabelle mit SVG-Codier-Steckern, Balken-Waage, Einsetz-Tester, Zahlentriple-Prüfer) und den systematischen <b>Strukturweg</b> (Regeln + Kurz-Check-Frage mit bewusstem <i>Prüfen</i>-Button). In <code>M.4</code> bleibt der gesamte Tresor inkl. Prüfbox bis zur PIN-Eingabe (<code>4−10−20</code>) verschlossen.
+          </p>
+        </div>
+        <div class="subcard green">
+          <h3 style="margin-top:0;">✓ Selbsttest-Bonus (+35 Aura)</h3>
+          <p style="font-size:0.83rem;margin:0;">
+            Wer vor der Probefahrt aktiv die <b>Selbstkontrolle</b> nutzt (Gegenprobe per Kurbel, bewegtem Waage-Regler, Probezahl oder mindestens 2 geprüften Formeln), sichert sich den Selbsttest-Bonus. Gleichzeitig wird das Prüfverhalten anonymisiert für die Lehrkraft protokolliert.
+          </p>
+        </div>
+        <div class="subcard teal">
+          <h3 style="margin-top:0;">♿ Klare Sprache &amp; Autopilot (ab 3 Versuchen)</h3>
+          <p style="font-size:0.83rem;margin:0;">
+            Per 1-Klick-Schalter lässt sich jederzeit <b>Klare Sprache</b> aktivieren. Die Testfahrt läuft zunächst im Modus <b>Selbst fahren</b> (4–5 Hindernisse, ca. 7–9 s). Nach <b>3 fehlgeschlagenen Fahrversuchen</b> (dauerhaft gespeichert) schaltet sich automatisch <b>Autopilot (Ronnie fährt)</b> frei – ein Rempler zählt nie als Rechenfehler. Für Lernende mit motorischer Einschränkung können Lehrkräfte den Autopilot im Dozenten-Modus sofort freigeben.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. DOZENTEN- & TEST-MODUS (FÜR KOMMILITONEN & SEMINAR) -->
+    <section class="callout">
+      <span class="tag" style="color:var(--ink);">Tipp zum schnellen Kontrollieren &amp; Präsentieren</span>
+      <h2>🎓 Versteckter Dozenten- / Test-Modus: <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd></h2>
+      <p style="margin-bottom:0.55rem;">
+        Damit du beim Prüfen (oder im Uni-Seminar) nicht jede Aufgabe von vorne eintippen musst, gibt es eine versteckte
+        Präsentationsleiste (auch im Drawer <b>📊 Diagnose</b> ganz unten umschaltbar):
+      </p>
+      <ul class="clean" style="margin-bottom:0;">
+        <li>Drücke im Spiel einfach <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd> – unten erscheint die dunkle Sprungleiste.</li>
+        <li>Springe per <b>1 Klick</b> in jedes Kapitel (<code>1.1</code>–<code>4.3</code>), direkt in die ECU-Module (<code>M.1</code>–<code>M.4</code>), ins Finale (<code>F.1</code>/<code>F.2</code>) oder in jeden Extra-Krimi (<code>E.1</code>–<code>E.5</code>).</li>
+        <li>Schnell-Demos &amp; Lehrkraft-Schalter: <b>„🛠️ ECU-Probe“</b>, <b>„⚡ ECU Direkt prüfen“</b> (nur für Demos ohne Probefahrt), <b>„🛡️ Autopilot-Freigabe“</b> (hebt die 3-Versuche-Sperre bei Bedarf sofort auf), <b>„📋 Rückblick“</b>, <b>„⚡ Finale frei“</b>, <b>„🏆 Challenges“</b> sowie <b>„🏠 100 % &amp; 67-Demo“</b> (23/23 Aufgaben, 6/6 Challenges, 12/12 Shop &amp; exakt 67 Rest-Coins). Außerdem erscheint das einklappbare <b>Didaktik- &amp; Lernbarrieren-Konzept</b> im Diagnose-Drawer ausschließlich bei aktivem Dozenten-Modus.</li>
+      </ul>
+    </section>
+
+    <!-- 5. SCHALTPLÄNE VS. SYMBOLBILDER & 7 LERNBARRIEREN -->
+    <section class="panel">
+      <span class="tag">Fachlichkeit, Normen &amp; Diagnostik</span>
+      <h2>DIN-EN-60617-Schaltpläne &amp; die 7 adressierten Lernbarrieren</h2>
+      <p>
+        Jede grafische Darstellung im Spiel trägt eine feste, farbcodierte Kopfzeile, damit Auszubildende eindeutig zwischen
+        normgerechten Schaltplänen, bemaßten technischen Zeichnungen und narrativen Comic-Symbolbildern unterscheiden können:
+      </p>
+      <div class="grid-3" style="margin-bottom:0.9rem;">
+        <div class="subcard blue">
+          <div style="margin-bottom:0.4rem;"><span class="badge-demo badge-din">📐 Schaltplan • DIN EN 60617</span></div>
+          <p style="font-size:0.83rem;margin:0;">
+            Normgerechte Stromlauf- und Ersatzschaltpläne mit Gleichspannungsquelle, LED-Pfeilen, Widerstands-Rechtecken,
+            Schmelzsicherung, DC-Motor, Knotenpunkten sowie technischen Strom-/Spannungspfeilen (<b>1.2, 1.3, 1.4, 3.1, 3.2, 3.3, E.2, E.4, E.5</b>).
+          </p>
+        </div>
+        <div class="subcard">
+          <div style="margin-bottom:0.4rem;"><span class="badge-demo badge-tech">📏 Technische Zeichnung</span></div>
+          <p style="font-size:0.83rem;margin:0;">
+            Bemaßte mechanische und CAD-Skizzen für Hebelarm-Messung (<b>2.1</b>), Live-CAD-Außenkontur der CNC-Halterung (<b>4.1</b>)
+            und Gummidichtungs-Zuschnitt (<b>4.2</b>).
+          </p>
+        </div>
+        <div class="subcard yellow">
+          <div style="margin-bottom:0.4rem;"><span class="badge-demo badge-sym">🎨 Symbolbild / Werkstatt</span></div>
+          <p style="font-size:0.83rem;margin:0;">
+            Comic-Illustrationen, interaktive Escape-Requisiten (2.000-m-Teststrecke, Sabotage-Kabelbox, Stadtplan, Akku-Balken, Kleinanzeige,
+            Bestellschein, Platinen-Lupe) – klar als Werkstatt-Ansicht markiert.
+          </p>
+        </div>
+      </div>
+
+      <h3>Die 7 adressierten Lernbarrieren (FOS 11 – synchron mit <code>lehrer_auswertung.html</code>)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Lernbarriere (Seminar-Diagnostik)</th>
+              <th>Aufgaben im Spiel</th>
+              <th>Didaktische Umsetzung &amp; Fehlerdiagnose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>1. VAO / LAK</b> (Größe vs. Einheit &amp; Verhältnisgleichung)</td>
+              <td><code>1.1</code>, <code>M.1</code></td>
+              <td>8-Karten-Sortieren + Messprotokoll (<code>1.1</code>) sowie Übersetzungs-Stecker <code>m = 4·r</code> gegen den Umkehrfehler <code>4·m = r</code> mit Kurbel-Probe (<code>M.1</code>).</td>
+            </tr>
+            <tr>
+              <td><b>2. Einheiten &amp; Zehnerpotenzen</b></td>
+              <td><code>1.2</code>, <code>2.1</code>, <code>F.1</code>, <code>E.2</code>, <code>E.4</code></td>
+              <td>mA → A (Faktor 1000), cm → m, km/min → m/s → km/h, mW → W; typische Fehler wie <code>0,03 Ω</code> lösen gezieltes Feedback aus.</td>
+            </tr>
+            <tr>
+              <td><b>3. Reihen- &amp; Parallelschaltung / Kehrwert</b></td>
+              <td><code>1.3</code>, <code>1.4</code>, <code>E.2</code></td>
+              <td>4 DIN-EN-60617-Pläne (A–D), Teilstrom &amp; Einzel-Wärmeleistung (<code>1,35 W &lt; 2 W</code>), ungleiche Parallelschaltung (<code>60 Ω ∥ 120 Ω = 40 Ω</code>).</td>
+            </tr>
+            <tr>
+              <td><b>4. Formelumstellung, Nenner &amp; Äquivalenz</b></td>
+              <td><code>2.2</code>, <code>3.1</code>–<code>3.3</code>, <code>M.4</code>, <code>E.5</code></td>
+              <td>5-Schnipsel-Waage (erst <code>· R</code> aus dem Nenner), <code>72 V → 4× P</code>, Hin-/Rückleiter (<code>2·l</code>) sowie 6-Karten-Äquivalenz-Matrix &amp; Lastregler (<code>M.4</code>).</td>
+            </tr>
+            <tr>
+              <td><b>5. Terme, Klammern, Vorzeichen &amp; GEK</b></td>
+              <td><code>4.1</code>–<code>4.3</code>, <code>M.3</code></td>
+              <td>Live-CAD-Konsole (<code>2b + 2h + 16</code>) sowie Fehler-Spotting, Term-Baukasten (<code>3(a+2) − (a−4) = 2a + 10</code>) &amp; Malpunkt-Check <code>2·5 = 10</code> statt <code>25</code> (<code>M.3</code>).</td>
+            </tr>
+            <tr>
+              <td><b>6. Prozent- &amp; Reserve-Rechnung</b></td>
+              <td><code>F.2</code>, <code>E.1</code>, <code>E.3</code></td>
+              <td>80-%-Grundwert-Falle (<code>72 W / 0,8 = 90 W</code> statt falscher <code>+20 % = 86,4 W</code>) und Akku-Laufzeit-Plausibilitätsprüfung.</td>
+            </tr>
+            <tr>
+              <td><b>7. Bedeutungskonstanz, WWA &amp; Stufe 3→4</b></td>
+              <td><code>M.2</code></td>
+              <td>Balken-Waage für <code>x + x + x + 6 = 36</code> (gleicher Buchstabe = gleicher Wert), Check zu <code>y = 10 V</code> (anderer Buchstabe darf denselben Wert haben) &amp; <code>250 mA → 0,25 A</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin:0.7rem 0 0;font-size:0.84rem;color:var(--muted);">
+        <b>Gestufte Hilfen nach Zech &amp; Selbstcheck:</b> Tipp 1 (Strategie) sofort • Tipp 2 (Denkimpuls) nach 8-Sekunden-Lesetimer • Tipp 3 (Analogie mit anderen Zahlen/Formelzeichen) erst nach Tipp 2 und mind. 1 eigenem Versuch. Im Spickzettel unterstützen eine visuelle <b>Einheiten-Pfeilgrafik</b>, <b>Taschenrechner-Tipps</b> und ein <b>3-Sekunden-Selbstcheck</b>.
+        Nach jedem der 4 Kapitel schaltet sich zudem ein optionaler <b>Meister-Transfer-Check</b> (+40 Bonus-Aura) frei.
+      </p>
+    </section>
+
+    <!-- 6. GARAGE-SHOP, 6 CHALLENGES & VERSTECKTE EXTRAS -->
+    <section class="panel">
+      <span class="tag">Werkstatt-Ausbau, 6 Challenges &amp; Bonus-Spiele</span>
+      <h2>Zweistufiger Shop, 6 Challenges (<code>C1</code>–<code>C6</code>) &amp; Extras</h2>
+      <div class="grid-2">
+        <div class="subcard green">
+          <h3 style="margin-top:0;">🛒 Zweistufiger Shop &amp; 6 Challenges (+120 Coins)</h3>
+          <ul class="clean" style="margin-bottom:0;">
+            <li><b>Shop Tier 1 (200 Coins):</b> 6 Werkstatt-Basics sofort kaufbar (Pudding, Neonröhren, Poster, Ständer, Klappstuhl, LED-Bar).</li>
+            <li><b>Shop Tier 2 (600 Coins):</b> Nach <code>M.4</code> frei (Werkzeugwand, Kühlschrank, Buzzer, Meister-Radar, Goldener Wagen; <code>RR-67</code>-Kennzeichen für 167 Coins ab 11/12 Items). Bei 12/12 Items zündet Onkel Ronnies geheime <b>RR-67-Prämie (+67 Rest-Coins)</b>!</li>
+            <li><b>C1 Farbcode-Meister (+20):</b> Im Goldenen Werkzeugwagen <code>60 Ω</code> oder <code>72 Ω</code> am Dekoder stecken.</li>
+            <li><b>C2 Sicherheits- &amp; Prüfstand-Profi (+20):</b> Hauptschalter (3 Sicherheitsregeln) + 1× Oszilloskop-Kalibrierung.</li>
+            <li><b>C3 Fehler-Detektiv (+25):</b> Alle 3 Lernbarrieren-Fälle in Kevins roter Geheimakte lösen.</li>
+            <li><b>C4 Kühlschrank-Inspektor (+15):</b> Dienstags-Brot prüfen &amp; Fehler auf Kevins Zettel entlarven.</li>
+            <li><b>C5 &amp; C6 Kumulative Minigame-Ziele (+20 / +20):</b> Insgesamt 12× 10er-Schlüssel an der Werkzeugwand (<code>C5</code>) bzw. 100 Tarn-Punkte beim Meister-Radar (<code>C6</code>) über beliebig viele Runden.</li>
+          </ul>
+        </div>
+        <div class="subcard yellow">
+          <h3 style="margin-top:0;">🎮 Anklickbare Props &amp; Post-Mission Bonus-Spiele</h3>
+          <ul class="clean" style="margin-bottom:0;">
+            <li><b>Interaktive Werkstatt-Objekte:</b> Mini-Kühlschrank (6× <i>RONNIE STRONG</i>), Werkzeugwagen (1998er-Polaroid zum Umdrehen), Pudding mit Gabel, Klappstuhl-Pause, Neon-Lichtschalter, 5 Unterboden-LED-Modi, 5× Buzzer-Combo, Werkstatt-Radio &amp; Scooter-Zündungscheck.</li>
+            <li><b>Highscore-Modus: Schulweg-Sprint (Jump &amp; Run):</b> Nach bestandenem Finale (<code>F.2</code>) läuft der Roller fehlerfrei – im Hub startet die Highscore-Jagd mit <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> + <kbd>Leertaste</kbd> (3 km bis zum Schultor, mit steigendem Tempo!).</li>
+            <li><b>Wuppertal-Surfers (100-%-Belohnung):</b> Sind alle <b>23 / 23 Aufgaben</b> gelöst (18 Pflicht + 5 Extra-Krimis), startet der 3-Spuren-Endless-Runner durch Wuppertal mit WSW-Bussen, Schwebebahn-Carry, Volt-Arena, Seiten-Sprint &amp; eigenem Surfer-Shop (ohne Einfluss auf die 800 Werkstatt-Coins).</li>
+            <li><b>Werkstatt-Tuning-Schein (PDF):</b> Nach <code>F.2</code> druckbare Urkunde inkl. Aura-Rang, Abzeichen &amp; dem <b>persönlichen Merkblatt</b> aus dem Debriefing.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. LEHRER-LEITFADEN (BRIEFING, EINSATZ & 15-MIN.-DEBRIEFING) & MOODLE -->
+    <section class="panel">
+      <span class="tag">Lehrer-Leitfaden (Room2Educ8) &amp; Moodle-Workflow</span>
+      <h2>Unterrichtseinsatz: Briefing, Spielphase &amp; 15-Min.-Debriefing</h2>
+      <div class="grid-3" style="margin-bottom:0.85rem;">
+        <div class="subcard blue">
+          <h3 style="margin-top:0;">1. Briefing (ca. 5 Min.)</h3>
+          <p style="font-size:0.83rem;margin:0;">
+            Story-Rahmen (Emilio, 07:30 Uhr, Halle 4) kurz anreißen, Partnerarbeit („Erst kurz gemeinsam überlegen, dann prüfen“) und <b>0-Punktabzug-Fehlerkultur</b> betonen. Hinweis auf <b>Spickzettel</b>, <b>Klare Sprache</b> und <b>Prüfstand-Autopilot</b> für selbstbestimmte Unterstützung.
+          </p>
+        </div>
+        <div class="subcard green">
+          <h3 style="margin-top:0;">2. Spiel &amp; JSON-Export (65–90 Min. / Doppelstunde)</h3>
+          <p style="font-size:0.83rem;margin:0;">
+            Für alle 18 Pflichtschritte inkl. <b>ECU-Generalprobe (M.1–M.4)</b>, <b>1-Min.-Abnahmeprotokoll</b> und Finale (<code>F.1</code>/<code>F.2</code>) empfiehlt sich eine Doppelstunde (Einzelstunde 45 Min.: 4 Systeme + Einstieg in die ECU-Probe). Schnellere bearbeiten Extra-Krimis &amp; Challenges. Zum Schluss <b>📊 Diagnose → JSON herunterladen</b> und in Moodle abgeben.
+          </p>
+        </div>
+        <div class="subcard yellow">
+          <h3 style="margin-top:0;">3. Tafel-Debriefing (ca. 15 Min.)</h3>
+          <p style="font-size:0.83rem;margin:0;">
+            Alle JSONs per Drag &amp; Drop in <code>lehrer_auswertung.html</code> ziehen:
+            (1) <b>7-Lernbarrieren-Ampel</b> zeigen, (2) 2–3 häufigste <b>Fehlermuster</b> anonym an der Tafel knacken, (3) Tab <b>📝 Debriefing &amp; Lernwege</b> (Probierweg vs. Strukturweg + Schüler-Merksätze) gemeinsam sichern.
+          </p>
+        </div>
+      </div>
+      <p style="margin:0;font-size:0.84rem;color:var(--muted);">
+        <b>Moodle-Tipp:</b> Das entpackte Projekt als ZIP in Moodle als Aktivität <i>Datei</i> hochladen, dort entpacken und <code>Start.html</code> als Hauptdatei festlegen. <code>lehrer_auswertung.html</code> liest sowohl alte v6- als auch neue v7-JSON-Dateien lokal im Browser ein und exportiert Excel-CSV sowie einen 2-seitigen PDF-Klassenbericht.
+      </p>
+    </section>
+
+    <!-- 8. TEST-CHECKLISTE FÜR KOMMILITONEN -->
+    <section class="panel">
+      <span class="tag">Peer-Review Checkliste</span>
+      <h2>Kurz-Checkliste für Kommilitonen beim Ausprobieren</h2>
+      <p style="margin-bottom:0.4rem;">
+        Wenn du das Spiel gerade testest, freuen wir uns besonders über Rückmeldung zu diesen Punkten:
+      </p>
+      <ul class="checklist">
+        <li><span class="chk-box"></span><span><b>Einstieg &amp; Ton:</b> Startet das Intro-Video in Panel 2 sauber mit Ton und ist der Ablauf (4 Systeme → ECU-Probe → Finale) sofort klar?</span></li>
+        <li><span class="chk-box"></span><span><b>ECU-Generalprobe (M.1–M.4):</b> Sind beide Zugänge (Probier- &amp; Strukturweg), die 2.000-m-Teststrecke und das OBD-Feedback spoilerfrei und verständlich?</span></li>
+        <li><span class="chk-box"></span><span><b>Inklusion &amp; Steuerung:</b> Funktionieren <b>Klare Sprache</b>, Fachbegriff-Glossar, <b>Autopilot</b> und die Slider/Eingabefelder (inkl. Zahlen-Tastatur auf iPad/Handy) ohne Ruckeln?</span></li>
+        <li><span class="chk-box"></span><span><b>DIN-Pläne &amp; Zech-Hilfen:</b> Sind alle Schaltpläne normgerecht von Symbolbildern getrennt? Helfen die Zech-Tipps ohne Lösungsspoiler?</span></li>
+        <li><span class="chk-box"></span><span><b>Shop, Challenges &amp; Debriefing:</b> Klappt der Tier-2-Unlock nach <code>M.4</code>, das 1-Min.-Debriefing (inkl. Merkblatt auf dem Tuning-Schein) und das <code>RR-67</code>-Finale?</span></li>
+        <li><span class="chk-box"></span><span><b>Lehrer-Auswertung:</b> Lässt sich in <code>lehrer_auswertung.html</code> der 12-Azubi-Demo-Satz (23 Aufgaben, 7 Barrieren, Debriefing-Tab) sauber laden und als PDF drucken?</span></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <span>🔧 Raketen-Ronnies Tuning-Werkstatt (v7.4) • Seminarprojekt Lehramt am Berufskolleg (Elektrotechnik / Mechatronik)</span>
+    <span>100 % Offline • Keine externen Server • DSGVO-lokal</span>
+  </footer>
+</body>
+</html>

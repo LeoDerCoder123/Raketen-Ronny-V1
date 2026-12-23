@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lehrer-Auswertung • Raketen-Ronnies Tuning-Werkstatt</title>
+  <style>
+    :root {
+      --bg: #F5F1E6;
+      --paper: #FFFFFF;
+      --ink: #18181B;
+      --muted: #52525B;
+      --yellow: #FACC15;
+      --red: #EF4444;
+      --blue: #2563EB;
+      --green: #16A34A;
+      --purple: #9333EA;
+      --orange: #EA580C;
+      --teal: #0D9488;
+      --border: 3px solid var(--ink);
+      --shadow: 4px 4px 0 var(--ink);
+      --shadow-sm: 2.5px 2.5px 0 var(--ink);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(24,24,27,0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(24,24,27,0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+      min-height: 100vh;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #FFFDF7;
+      border-bottom: var(--border);
+      padding: 0.7rem 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--yellow);
+      border: 2.5px solid var(--ink);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .brand-badge img { width: 100%; height: 100%; object-fit: cover; }
+    .brand h1 { margin: 0; font-size: 1.05rem; font-weight: 900; line-height: 1.2; }
+    .brand p { margin: 0.1rem 0 0; font-size: 0.76rem; font-weight: 700; color: var(--muted); }
+    .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+    .btn {
+      font: inherit;
+      font-weight: 800;
+      font-size: 0.84rem;
+      padding: 0.45rem 0.85rem;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      background: #FFFFFF;
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.1s ease;
+    }
+    .btn:hover:not(:disabled) { transform: translate(-1px, -1px); }
+    .btn:active:not(:disabled) { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-y { background: var(--yellow); }
+    .btn-b { background: var(--blue); color: #FFFFFF; }
+    .btn-g { background: var(--green); color: #FFFFFF; }
+    .btn-r { background: #FEE2E2; color: #991B1B; }
+
+    main {
+      max-width: 1260px;
+      margin: 1.2rem auto 2.5rem;
+      padding: 0 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .panel {
+      background: var(--paper);
+      border: var(--border);
+      border-radius: 16px;
+      padding: 1.15rem;
+      box-shadow: var(--shadow);
+    }
+    .section-tag {
+      display: inline-block;
+      background: var(--yellow);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 0.16rem 0.65rem;
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.55rem;
+    }
+
+    /* DROPZONE */
+    .dropzone {
+      border: 3px dashed var(--ink);
+      border-radius: 14px;
+      background: #FFFBEB;
+      padding: 1.55rem 1.2rem;
+      text-align: center;
+      transition: background 0.15s ease, transform 0.15s ease;
+      cursor: pointer;
+    }
+    .dropzone.dragover {
+      background: #FEF08A;
+      transform: scale(1.01);
+    }
+    .dropzone h2 { margin: 0 0 0.35rem; font-size: 1.12rem; }
+    .dropzone p { margin: 0 0 0.9rem; color: var(--muted); font-size: 0.86rem; font-weight: 600; }
+    .drop-btns { display: flex; justify-content: center; gap: 0.6rem; flex-wrap: wrap; }
+
+    .paste-box {
+      margin-top: 0.85rem;
+      padding: 0.85rem;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      background: #F8FAFC;
+    }
+    .paste-box textarea {
+      width: 100%;
+      min-height: 82px;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      padding: 0.5rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      margin: 0.45rem 0;
+    }
+
+    .file-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.8rem;
+    }
+    .file-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: #EFF6FF;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 0.18rem 0.6rem;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+    .file-pill button {
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      font-weight: 900;
+      color: #DC2626;
+      padding: 0 0.1rem;
+    }
+
+    /* KPIs & BARRIER RADAR */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+    }
+    .kpi-card {
+      background: #FFFDF7;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 0.85rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-lbl { font-size: 0.72rem; font-weight: 900; text-transform: uppercase; color: var(--muted); }
+    .kpi-val { font-size: 1.45rem; font-weight: 900; margin-top: 0.2rem; }
+    .kpi-sub { font-size: 0.76rem; font-weight: 700; color: var(--muted); margin-top: 0.18rem; line-height: 1.4; }
+
+    .barrier-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.4rem;
+    }
+    .barrier-card {
+      background: #FFFFFF;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 0.8rem;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .barrier-card:hover { transform: translateY(-2px); box-shadow: 4px 4px 0 var(--ink); }
+    .barrier-card.active-filter { background: #FFFBEB; box-shadow: 0 0 0 3px var(--blue); }
+    .barrier-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.35rem;
+    }
+    .barrier-title { font-weight: 900; font-size: 0.86rem; line-height: 1.25; min-width: 0; flex: 1 1 180px; }
+    .ampel {
+      font-size: 0.68rem;
+      font-weight: 900;
+      padding: 0.14rem 0.48rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--ink);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .ampel-red { background: #FEE2E2; color: #991B1B; }
+    .ampel-yel { background: #FEF08A; color: #854D0E; }
+    .ampel-grn { background: #DCFCE7; color: #166534; }
+    .barrier-meta { font-size: 0.75rem; font-weight: 700; color: var(--muted); line-height: 1.45; }
+
+    /* DEBRIEFING & ZUGANGS-PANEL */
+    .ecu-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-top: 0.45rem;
+    }
+    @media (max-width: 860px) { .ecu-meta-grid { grid-template-columns: 1fr; } }
+    .meta-box {
+      background: #FFFDF7;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 0.8rem 0.9rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .meta-box h3 { margin: 0 0 0.45rem; font-size: 0.9rem; font-weight: 900; }
+    .dist-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin: 0.3rem 0;
+    }
+    .dist-bar {
+      flex: 1;
+      height: 10px;
+      background: #E4E4E7;
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .dist-fill { height: 100%; background: var(--blue); }
+    .dist-fill.green { background: var(--green); }
+    .dist-fill.yellow { background: #EAB308; }
+    .dist-fill.teal { background: var(--teal); }
+    .quote-note {
+      background: #FEF9C3;
+      border: 2px solid var(--ink);
+      border-radius: 9px;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-top: 0.4rem;
+    }
+
+    /* TABS & FILTERS */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.85rem;
+      border-bottom: 2.5px solid var(--ink);
+      padding-bottom: 0.75rem;
+    }
+    .tab-btn {
+      font: inherit;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 0.45rem 0.9rem;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      background: #F4F4F5;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--yellow); box-shadow: var(--shadow-sm); }
+
+    .filter-row {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.8rem;
+      align-items: center;
+    }
+    .filter-pill {
+      font: inherit;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 0.24rem 0.6rem;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: #FFFFFF;
+      cursor: pointer;
+    }
+    .filter-pill.active { background: var(--ink); color: #FEF08A; }
+
+    /* TABLES */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+    th, td {
+      border: 2px solid var(--ink);
+      padding: 0.45rem 0.55rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #FEF08A; font-weight: 900; white-space: nowrap; }
+    tr:nth-child(even) td { background: #FAFAFA; }
+
+    .bar-track {
+      width: 82px;
+      height: 11px;
+      background: #E4E4E7;
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 0.35rem;
+    }
+    .bar-fill { height: 100%; background: var(--green); }
+    .bar-fill.warn { background: #F59E0B; }
+    .bar-fill.low { background: var(--red); }
+
+    .chip {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 0.1rem 0.42rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--ink);
+      margin: 0.1rem 0.18rem 0.1rem 0;
+      background: #FFFFFF;
+      white-space: nowrap;
+    }
+    .chip-err { background: #FEE2E2; color: #991B1B; }
+    .chip-b1 { background: #EDE9FE; color: #5B21B6; }
+    .chip-b2 { background: #DBEAFE; color: #1E40AF; }
+    .chip-b3 { background: #DCFCE7; color: #166534; }
+    .chip-b4 { background: #FFEDD5; color: #9A3412; }
+    .chip-b5 { background: #FCE7F3; color: #9D174D; }
+    .chip-b6 { background: #FEF9C3; color: #854D0E; }
+    .chip-b7 { background: #CCFBF1; color: #115E59; }
+
+    /* ZECH DISTRIBUTION PILLS */
+    .zech-dist {
+      display: inline-flex;
+      gap: 0.22rem;
+      flex-wrap: nowrap;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 900;
+    }
+    .z-pill {
+      padding: 0.1rem 0.32rem;
+      border-radius: 6px;
+      border: 1.5px solid var(--ink);
+      white-space: nowrap;
+    }
+    .z0 { background: #DCFCE7; color: #14532D; }
+    .z1 { background: #DBEAFE; color: #1E3A8A; }
+    .z2 { background: #FEF08A; color: #713F12; }
+    .z3 { background: #FECACA; color: #7F1D1D; }
+    .z-dim { opacity: 0.35; }
+
+    /* HEATMAP & EXPANDABLE STUDENT CARDS */
+    .heat-cell {
+      text-align: center;
+      font-weight: 900;
+      font-size: 0.7rem;
+      min-width: 36px;
+      padding: 0.34rem 0.25rem;
+      cursor: default;
+    }
+    .heat-clean { background: #BBF7D0 !important; color: #14532D; }
+    .heat-ok { background: #FEF08A !important; color: #713F12; }
+    .heat-open { background: #FECACA !important; color: #7F1D1D; }
+    .heat-none { background: #F4F4F5 !important; color: #A1A1AA; }
+
+    .student-card {
+      background: #FFFDF7;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      margin-bottom: 0.65rem;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .student-card summary {
+      cursor: pointer;
+      padding: 0.7rem 0.9rem;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      list-style: none;
+    }
+    .student-card summary::-webkit-details-marker { display: none; }
+    .student-card[open] summary {
+      border-bottom: 2px solid var(--ink);
+      background: #FEF9C3;
+    }
+    .student-body { padding: 0.8rem 0.9rem; }
+
+    .legend {
+      display: flex;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+      font-size: 0.75rem;
+      font-weight: 800;
+      margin-bottom: 0.65rem;
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 0.3rem; }
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border: 1.5px solid var(--ink);
+      border-radius: 4px;
+      display: inline-block;
+    }
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      background: var(--ink);
+      color: #FFFFFF;
+      border: 3px solid var(--yellow);
+      border-radius: 12px;
+      padding: 0.55rem 1rem;
+      font-weight: 800;
+      font-size: 0.86rem;
+      box-shadow: var(--shadow);
+    }
+    footer {
+      border-top: var(--border);
+      background: #FFFDF7;
+      padding: 0.75rem 1.2rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    /* PRINT / PDF KLASSENBERICHT (SAUBERES 2-SEITEN-A4-LAYOUT) */
+    .print-header { display: none; }
+    @media print {
+      @page { size: A4 portrait; margin: 11mm; }
+      body {
+        background: #FFFFFF !important;
+        background-image: none !important;
+        color: #18181B !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .topbar, .no-print, .tabs, .filter-row, footer, .toast { display: none !important; }
+      .print-header {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: flex-end;
+        border-bottom: 3px solid #18181B;
+        padding-bottom: 6px;
+        margin-bottom: 10px;
+      }
+      .print-header h1 { margin: 0; font-size: 14.5pt; font-weight: 900; }
+      .print-header p { margin: 2px 0 0; font-size: 8.2pt; color: #52525B; font-weight: 700; }
+      main { max-width: 100%; margin: 0; padding: 0; gap: 8px; }
+      .panel {
+        border: 2px solid #18181B !important;
+        box-shadow: none !important;
+        border-radius: 10px;
+        padding: 9px 11px;
+      }
+      .kpi-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 7px; }
+      .kpi-card { border-width: 2px; box-shadow: none !important; padding: 6px 8px; break-inside: avoid; }
+      .kpi-val { font-size: 12.5pt; }
+      .barrier-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 7px; }
+      .barrier-card { border-width: 2px; box-shadow: none !important; padding: 6px 8px; break-inside: avoid; }
+      .barrier-card:last-child { grid-column: 1 / -1; }
+      .ecu-meta-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 7px; }
+      .meta-box { border-width: 1.5px; box-shadow: none !important; padding: 6px 8px; break-inside: avoid; }
+      #report-section { page-break-before: always; break-before: page; }
+      table { font-size: 7.2pt; }
+      th, td { border-width: 1.5px; padding: 2.8px 4.5px; }
+      tr { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">
+        <img src="bilder/avatar_ronnie.png" alt="Ronnie" onerror="this.style.display='none';this.parentNode.textContent='📊';" />
+      </div>
+      <div>
+        <h1>Lehrer-Auswertung • Raketen-Ronnies Tuning-Werkstatt</h1>
+        <p>Berufskolleg Elektrotechnik / Mechatronik (FOS 11) • 23 Aufgaben, ECU-Generalprobe &amp; Debriefing</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-y" onclick="loadDemoClass()">🧪 Demo-Klassensatz (12 Azubis) laden</button>
+      <button class="btn btn-g" id="btn-print" onclick="printClassReport()" disabled>🖨️ Klassenbericht drucken / als PDF</button>
+      <button class="btn btn-b" id="btn-csv" onclick="exportCsv()" disabled>⬇️ Excel-CSV exportieren</button>
+      <button class="btn btn-r" id="btn-clear" onclick="clearAll()" disabled>🗑️ Liste leeren</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="print-header" class="print-header">
+      <div>
+        <h1>Klassenbericht • Raketen-Ronnies Tuning-Werkstatt</h1>
+        <p>Fachdidaktische Diagnose (FOS 11) • 7 Seminar-Lernbarrieren, ECU-Lernwege, Zech-Hilfen &amp; Debriefing</p>
+      </div>
+      <div id="print-meta" style="text-align:right;font-size:8.5pt;font-weight:800;"></div>
+    </div>
+
+    <!-- IMPORT-PANEL -->
+    <section class="panel no-print">
+      <div id="dropzone" class="dropzone" onclick="document.getElementById('file-input').click()">
+        <h2>📂 Schüler-Diagnosedateien (.json) hierher ziehen</h2>
+        <p>Beliebig viele aus <code>Start.html</code> exportierte <code>ronnie_diagnose*.json</code>-Dateien gleichzeitig per Drag &amp; Drop ablegen oder auswählen. Kompatibel mit v6- und v7-Exporten (inkl. ECU-Generalprobe, Lösungswege &amp; Debriefing).</p>
+        <div class="drop-btns">
+          <button type="button" class="btn btn-y">📁 JSON-Dateien auswählen</button>
+          <button type="button" class="btn" onclick="event.stopPropagation();togglePaste()">📋 JSON direkt einfügen</button>
+        </div>
+        <input id="file-input" type="file" accept=".json,application/json" multiple class="hidden" />
+      </div>
+
+      <div id="paste-box" class="paste-box hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+          <b>Kopiertes JSON aus „Diagnose → Kopieren“ direkt einlesen:</b>
+          <input id="paste-name" type="text" placeholder="Schülerkürzel (z. B. Azubi_01)" style="padding:0.3rem 0.55rem;border:2px solid var(--ink);border-radius:8px;font:inherit;font-size:0.82rem;font-weight:700;" />
+        </div>
+        <textarea id="paste-area" placeholder='{"coins":67,"earnedCoins":800,"aura":3250,"tasks":{...}}'></textarea>
+        <div style="display:flex;gap:0.5rem;">
+          <button type="button" class="btn btn-g" onclick="importPastedJson()">✓ Hinzufügen</button>
+          <button type="button" class="btn" onclick="togglePaste()">Schließen</button>
+        </div>
+      </div>
+
+      <div id="file-list" class="file-list"></div>
+    </section>
+
+    <section id="empty-hint" class="panel" style="text-align:center;color:var(--muted);font-weight:700;">
+      Noch keine Schüler-Diagnosen geladen. Ziehe exportierte <code>.json</code>-Dateien aus Moodle in das Feld oben oder starte für die Seminar-Präsentation direkt mit <b>„🧪 Demo-Klassensatz (12 Azubis) laden“</b>.
+    </section>
+
+    <!-- KLASSEN-KPIs -->
+    <section id="kpi-section" class="kpi-grid hidden"></section>
+
+    <!-- 7 LERNBARRIEREN-RADAR -->
+    <section id="barrier-section" class="panel hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+        <div>
+          <span class="section-tag">Fachdidaktische Klassen-Diagnose</span>
+          <h2 style="margin:0;font-size:1.08rem;">Die 7 Seminar-Lernbarrieren im Überblick (inkl. ECU-Generalprobe)</h2>
+        </div>
+        <span style="font-size:0.76rem;font-weight:700;color:var(--muted);">Tipp: Karte anklicken, um die Aufgaben-Tabelle darunter gezielt zu filtern.</span>
+      </div>
+      <div id="barrier-grid" class="barrier-grid"></div>
+    </section>
+
+    <!-- ECU-LERNWEGE, INKLUSION & DEBRIEFING-ÜBERBLICK -->
+    <section id="ecu-meta-section" class="panel hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+        <div>
+          <span class="section-tag">Differenzierung, Inklusion &amp; Metakognition</span>
+          <h2 style="margin:0;font-size:1.08rem;">Lösungszugänge (M.1–M.4), Barrierefreiheit &amp; Debriefing-Check</h2>
+        </div>
+        <span style="font-size:0.76rem;font-weight:700;color:var(--muted);">Daten aus der ECU-Generalprobe &amp; dem 1-Minuten-Abnahmeprotokoll</span>
+      </div>
+      <div id="ecu-meta-grid" class="ecu-meta-grid"></div>
+    </section>
+
+    <!-- DETAIL-TABS -->
+    <section id="report-section" class="panel hidden">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tasks" onclick="switchTab('tasks')">📋 Aufgaben &amp; Lernbarrieren (23 Schritte)</button>
+        <button class="tab-btn" data-tab="students" onclick="switchTab('students')">👤 Einzel-Schüler &amp; Heatmap</button>
+        <button class="tab-btn" data-tab="errors" onclick="switchTab('errors')">🔍 Fehlermuster für Tafel-Besprechung</button>
+        <button class="tab-btn" data-tab="debrief" onclick="switchTab('debrief')">📝 Debriefing &amp; Lernwege (M.1–M.4)</button>
+      </div>
+      <div id="tab-content"></div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Raketen-Ronnies Tuning-Werkstatt • Lehrer-Auswertetool (FOS 11 Elektrotechnik / Mechatronik)</span>
+    <span>100 % Offline • Keine Serverübertragung • Kompatibel mit Start.html v6 &amp; v7 JSON-Export</span>
+  </footer>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const BARRIERS = {
+      b1: { id: 'b1', short: '1. VAO / LAK', name: '1. VAO / LAK (Größe vs. Einheit & Verhältnis)', cls: 'chip-b1', hint: 'Formelzeichen vs. Einheiten (1.1) & Verhältnisgleichung m = 4·r statt 4m = r (M.1)' },
+      b2: { id: 'b2', short: '2. Einheiten', name: '2. Einheiten & Zehnerpotenzen', cls: 'chip-b2', hint: 'mA→A, cm→m, km/min→m/s, mW→W (Faktor 100 / 1000 / 3,6)' },
+      b3: { id: 'b3', short: '3. Parallel/Kehrwert', name: '3. Reihen-/Parallelschaltung & Kehrwert', cls: 'chip-b3', hint: 'DIN EN 60617, Kehrwertsumme, Strom- & Leistungsaufteilung' },
+      b4: { id: 'b4', short: '4. Umstellen/Äquivalenz', name: '4. Formelumstellung, Nenner & Äquivalenz', cls: 'chip-b4', hint: 'Waage-Prinzip, Nenner-Falle (R, A), U², Formelfamilie & Veränderliche (M.4)' },
+      b5: { id: 'b5', short: '5. Terme/Klammern/GEK', name: '5. Terme, Klammern, Vorzeichen & GEK', cls: 'chip-b5', hint: 'Umfangsterm (4.1–4.3), Distributivgesetz, Minus-Klammer & Malpunkt in 2a (M.3)' },
+      b6: { id: 'b6', short: '6. Prozent/Reserve', name: '6. Prozent- & Reserve-Rechnung', cls: 'chip-b6', hint: 'Grundwert vs. Prozentwert (80-%-Falle / 0,8 statt +20 %) & Energie-Laufzeit' },
+      b7: { id: 'b7', short: '7. Bedeutungskonstanz', name: '7. Bedeutungskonstanz, WWA & Stufe 3→4', cls: 'chip-b7', hint: 'Gleicher Buchstabe = gleicher Wert (x+x+x+6=36), y darf gleich x sein & mA→A (M.2)' }
+    };
+
+    const TASK_META = [
+      { k: '1.1', ch: 'Kap. 1', title: 'Klemmen-Chaos & VAO-Protokoll', type: 'story', b: 'b1' },
+      { k: '1.2', ch: 'Kap. 1', title: 'Vorwiderstand Scheinwerfer (30 Ω)', type: 'story', b: 'b2' },
+      { k: '1.3', ch: 'Kap. 1', title: 'Parallelschaltung 2×60 Ω & Teilstrom (150 mA)', type: 'story', b: 'b3' },
+      { k: '1.4', ch: 'Kap. 1', title: 'Wärmeleistung je Widerstand (1,35 W < 2 W)', type: 'story', b: 'b3' },
+      { k: '2.1', ch: 'Kap. 2', title: 'Drehmoment & Maßband (25 cm → 160 N)', type: 'story', b: 'b2' },
+      { k: '2.2', ch: 'Kap. 2', title: 'Schlüssel-Regal (l_ges = 50 cm)', type: 'story', b: 'b4' },
+      { k: '3.1', ch: 'Kap. 3', title: 'Sicherungskasten (36 V / 720 W → 20 A)', type: 'story', b: 'b4' },
+      { k: '3.2', ch: 'Kap. 3', title: '5-Schnipsel-Waage & Entlade-R (72 Ω)', type: 'story', b: 'b4' },
+      { k: '3.3', ch: 'Kap. 3', title: '72-V-Sabotagekabel (4× Leistung = 72 W)', type: 'story', b: 'b4' },
+      { k: '4.1', ch: 'Kap. 4', title: 'CNC-Formel & Test-Simulator (2b + 2h + 16)', type: 'story', b: 'b5' },
+      { k: '4.2', ch: 'Kap. 4', title: 'Dichtungsband Handy (7×15 cm → 60 cm)', type: 'story', b: 'b5' },
+      { k: '4.3', ch: 'Kap. 4', title: 'Fundbüro-Tresor (U = 56 cm → b = 6 cm)', type: 'story', b: 'b5' },
+      { k: 'M.1', ch: 'ECU',    title: 'ECU Übersetzungs-Stecker (m = 4·r · K1=4)', type: 'story', isEcu: true, b: 'b1' },
+      { k: 'M.2', ch: 'ECU',    title: 'ECU 3-Zellen-BMS (x=10 V, y ok, 0,25 A · K2=10)', type: 'story', isEcu: true, b: 'b7' },
+      { k: 'M.3', ch: 'ECU',    title: 'ECU Sensorkabel-Klammern (2a+10, L(5)=20 · K3=20)', type: 'story', isEcu: true, b: 'b5' },
+      { k: 'M.4', ch: 'ECU',    title: 'ECU Äquivalenz-Matrix & Lastregler (PIN 4-10-20)', type: 'story', isEcu: true, b: 'b4' },
+      { k: 'F.1', ch: 'Finale', title: 'Stadtplan & Tempo (3000 m / 5 min → 36 km/h)', type: 'story', b: 'b2' },
+      { k: 'F.2', ch: 'Finale', title: 'Akku-Reserve (180 Wh / 720 W → 15 min)', type: 'story', b: 'b6' },
+      { k: 'E.1', ch: 'Extra',  title: 'Fake-Kleinanzeige (240 Wh / 480 W → 30 min)', type: 'extra', b: 'b6' },
+      { k: 'E.2', ch: 'Extra',  title: 'Blinker-Autopsie (40 Ω & 60 || 120 Ω)', type: 'extra', b: 'b3' },
+      { k: 'E.3', ch: 'Extra',  title: 'Bestellschein 80-%-Falle (72 W / 0,8 → 90 W)', type: 'extra', b: 'b6' },
+      { k: 'E.4', ch: 'Extra',  title: 'Abgerauchte SMD-Platine (500 mW → 10 V)', type: 'extra', b: 'b2' },
+      { k: 'E.5', ch: 'Extra',  title: 'Turbo-Kabelrolle Hin & Rück (2,5 mm²)', type: 'extra', b: 'b4' }
+    ];
+
+    const PLUS_LABELS = {
+      vao: 'Formelzeichen & Einheiten trennen (VAO)',
+      units: 'Einheiten vor dem Rechnen umwandeln',
+      constancy: 'Bedeutungskonstanz (gleicher Buchstabe = gleicher Wert)',
+      brackets: 'Klammern & Vorzeichen per Einsetzprobe prüfen',
+      denom: 'Nenner zuerst hochholen & Formelfamilie verstehen',
+      percent: 'Prozent-/Reserve-Rechnungen mit Rückwärtsprobe'
+    };
+
+    const DELTA_LABELS = {
+      d_units: 'Erst alle Einheiten auf Grundeinheiten umrechnen',
+      d_probe: 'Bei Termen/Gleichungen immer einfache Probezahl einsetzen',
+      d_denom: 'Gesuchte Größe immer zuerst aus dem Nenner hochholen',
+      d_text: 'Verhältnis-Sätze nie blind in Wortreihenfolge abschreiben'
+    };
+
+    const ECU_KEYS = ['M.1', 'M.2', 'M.3', 'M.4'];
+    const CHALLENGE_KEYS = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6'];
+
+    let students = [];
+    let currentTab = 'tasks';
+    let barrierFilter = 'all';
+    let typeFilter = 'all';
+    let toastTimer = null;
+
+    const dz = document.getElementById('dropzone');
+    const fi = document.getElementById('file-input');
+
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+    dz.addEventListener('drop', e => {
+      e.preventDefault();
+      dz.classList.remove('dragover');
+      handleFiles(e.dataTransfer.files);
+    });
+    fi.addEventListener('change', e => {
+      handleFiles(e.target.files);
+      fi.value = '';
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+
+    function togglePaste() {
+      document.getElementById('paste-box').classList.toggle('hidden');
+    }
+
+    function addStudentRecord(raw, fallbackName) {
+      if (!raw || typeof raw !== 'object' || !raw.tasks) {
+        throw new Error('Feld "tasks" fehlt.');
+      }
+      const cleanFile = String(fallbackName || 'Schueler').replace(/\.json$/i, '').replace(/^ronnie_diagnose_?/i, '') || 'Schueler';
+      const label = (raw.studentId && String(raw.studentId).trim()) ? String(raw.studentId).trim() : cleanFile;
+      students.push({
+        id: Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        name: label,
+        exportedAt: raw.exportedAt || '',
+        coins: Number(raw.coins || 0),
+        earnedCoins: typeof raw.earnedCoins === 'number' ? raw.earnedCoins : Number(raw.coins || 0),
+        aura: Number(raw.aura || 0),
+        rank: raw.rank || getRank(Number(raw.aura || 0)),
+        plainLang: !!raw.plainLang,
+        rr67Bonus: !!raw.rr67Bonus,
+        safetyDone: !!raw.safetyDone,
+        ecuClues: Number(raw.ecuClues || 0),
+        probeMode: raw.probeMode === 'autopilot' ? 'autopilot' : 'arcade',
+        transfers: raw.transfers || {},
+        challenges: raw.challenges || {},
+        debriefing: raw.debriefing || {},
+        kevinFile: Number(raw.kevinFile || 0),
+        tasks: raw.tasks || {}
+      });
+      return label;
+    }
+
+    function getRank(a) {
+      if (a < 0) return 'Zuspätkommer';
+      if (a < 800) return 'Werkstatt-Azubi';
+      if (a < 1800) return 'Schrauber-King';
+      if (a < 2600) return 'Meister-Kandidat';
+      return 'Peak-Legende';
+    }
+
+    function handleFiles(fileList) {
+      let okCount = 0;
+      const files = Array.from(fileList);
+      let done = 0;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const raw = JSON.parse(reader.result);
+            addStudentRecord(raw, file.name);
+            okCount++;
+          } catch (err) {
+            alert('Konnte ' + file.name + ' nicht lesen: ' + err.message);
+          } finally {
+            done++;
+            if (done === files.length) {
+              renderAll();
+              if (okCount > 0) showToast(okCount + ' Diagnose-Datei(en) erfolgreich eingelesen!');
+            }
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+    }
+
+    function importPastedJson() {
+      const txt = document.getElementById('paste-area').value.trim();
+      const name = document.getElementById('paste-name').value.trim() || ('Azubi_' + (students.length + 1));
+      if (!txt) { showToast('Bitte zuerst JSON-Text einfügen.'); return; }
+      try {
+        const raw = JSON.parse(txt);
+        const addedName = addStudentRecord(raw, name);
+        document.getElementById('paste-area').value = '';
+        document.getElementById('paste-name').value = '';
+        document.getElementById('paste-box').classList.add('hidden');
+        renderAll();
+        showToast('Diagnose für „' + addedName + '“ hinzugefügt!');
+      } catch (err) {
+        alert('Ungültiges JSON: ' + err.message);
+      }
+    }
+
+    function removeStudent(id) {
+      students = students.filter(s => s.id !== id);
+      renderAll();
+    }
+
+    function clearAll() {
+      students = [];
+      barrierFilter = 'all';
+      typeFilter = 'all';
+      renderAll();
+      showToast('Klassenliste geleert.');
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      renderTab();
+    }
+
+    function setBarrierFilter(b) {
+      barrierFilter = (barrierFilter === b) ? 'all' : b;
+      if (currentTab !== 'tasks' && currentTab !== 'errors') switchTab('tasks');
+      renderBarriers();
+      renderTab();
+    }
+
+    function setTypeFilter(tf) {
+      typeFilter = tf;
+      renderTab();
+    }
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function fmtSec(s) {
+      if (!s || Number.isNaN(s)) return '0s';
+      const m = Math.floor(s / 60);
+      const r = Math.round(s % 60);
+      return m > 0 ? m + 'm ' + r + 's' : r + 's';
+    }
+
+    function pathLabel(p) {
+      if (p === 'probier') return 'Probierweg';
+      if (p === 'struktur') return 'Strukturweg';
+      if (p === 'beide') return 'Beide Wege';
+      return '—';
+    }
+
+    function collectEcuAndDebriefStats() {
+      const pathCounts = { probier: 0, struktur: 0, beide: 0 };
+      let ecuEntries = 0, selfCheckCnt = 0;
+      let plainCnt = 0, autoCnt = 0;
+      let debriefCnt = 0, confSum = 0, confN = 0;
+      const plusCounts = {}, deltaCounts = {}, customNotes = [];
+
+      students.forEach(s => {
+        if (s.plainLang) plainCnt++;
+        if (s.probeMode === 'autopilot') autoCnt++;
+        ECU_KEYS.forEach(k => {
+          const d = s.tasks[k];
+          if (!d) return;
+          ecuEntries++;
+          if (d.pathUsed && pathCounts[d.pathUsed] !== undefined) pathCounts[d.pathUsed]++;
+          if (d.selfCheckUsed) selfCheckCnt++;
+        });
+        const df = s.debriefing || {};
+        if (df.saved || (df.plus && df.plus.length) || df.delta || df.confidence) {
+          debriefCnt++;
+          if (df.confidence >= 1 && df.confidence <= 4) { confSum += Number(df.confidence); confN++; }
+          (df.plus || []).forEach(id => { plusCounts[id] = (plusCounts[id] || 0) + 1; });
+          if (df.delta) deltaCounts[df.delta] = (deltaCounts[df.delta] || 0) + 1;
+          if (df.custom && String(df.custom).trim()) {
+            customNotes.push({ name: s.name, text: String(df.custom).trim() });
+          }
+        }
+      });
+
+      return {
+        pathCounts, ecuEntries, selfCheckCnt,
+        plainCnt, autoCnt,
+        debriefCnt,
+        avgConf: confN ? (confSum / confN) : 0,
+        confN, plusCounts, deltaCounts, customNotes
+      };
+    }
+
+    function renderAll() {
+      const has = students.length > 0;
+      document.getElementById('empty-hint').classList.toggle('hidden', has);
+      document.getElementById('kpi-section').classList.toggle('hidden', !has);
+      document.getElementById('barrier-section').classList.toggle('hidden', !has);
+      document.getElementById('ecu-meta-section').classList.toggle('hidden', !has);
+      document.getElementById('report-section').classList.toggle('hidden', !has);
+      document.getElementById('btn-print').disabled = !has;
+      document.getElementById('btn-csv').disabled = !has;
+      document.getElementById('btn-clear').disabled = !has;
+
+      document.getElementById('file-list').innerHTML = students.map(s =>
+        '<span class="file-pill">📄 ' + esc(s.name) + ' <button title="Entfernen" onclick="removeStudent(\'' + s.id + '\')">✕</button></span>'
+      ).join('');
+
+      if (!has) return;
+      renderKpis();
+      renderBarriers();
+      renderEcuMetaPanel();
+      renderTab();
+    }
+
+    function renderKpis() {
+      const n = students.length;
+      const storyKeys = TASK_META.filter(t => t.type === 'story').map(t => t.k);
+      const extraKeys = TASK_META.filter(t => t.type === 'extra').map(t => t.k);
+      const avgStory = students.reduce((a, s) => a + storyKeys.filter(k => s.tasks[k] && s.tasks[k].solved).length, 0) / n;
+      const avgEcu = students.reduce((a, s) => a + ECU_KEYS.filter(k => s.tasks[k] && s.tasks[k].solved).length, 0) / n;
+      const avgExtra = students.reduce((a, s) => a + extraKeys.filter(k => s.tasks[k] && s.tasks[k].solved).length, 0) / n;
+      const avgCh = students.reduce((a, s) => a + CHALLENGE_KEYS.filter(c => s.challenges && s.challenges[c]).length, 0) / n;
+      const storyPct = Math.round((avgStory / storyKeys.length) * 100);
+      const ecuPct = Math.round((avgEcu / ECU_KEYS.length) * 100);
+      const avgAura = Math.round(students.reduce((a, s) => a + s.aura, 0) / n);
+      const fullStoryCnt = students.filter(s => storyKeys.every(k => s.tasks[k] && s.tasks[k].solved)).length;
+      const stMeta = collectEcuAndDebriefStats();
+      const profiPct = stMeta.ecuEntries ? Math.round((stMeta.selfCheckCnt / stMeta.ecuEntries) * 100) : 0;
+
+      document.getElementById('kpi-section').innerHTML = ''
+        + '<div class="kpi-card"><div class="kpi-lbl">Ausgewertete Azubis</div><div class="kpi-val">' + n + '</div><div class="kpi-sub">' + fullStoryCnt + ' von ' + n + ' haben alle 18 Pflicht-Schritte gelöst</div></div>'
+        + '<div class="kpi-card"><div class="kpi-lbl">Pflicht-Story &amp; ECU-Probe</div><div class="kpi-val">' + storyPct + ' %</div><div class="kpi-sub">Ø ' + avgStory.toFixed(1) + ' / 18 Pflicht · ECU (M.1–M.4): <b>' + ecuPct + ' %</b></div></div>'
+        + '<div class="kpi-card"><div class="kpi-lbl">Extra-Krimis &amp; Challenges</div><div class="kpi-val">' + avgExtra.toFixed(1) + ' / 5</div><div class="kpi-sub">Ø ' + avgCh.toFixed(1) + ' / 6 Werkstatt-Challenges gelöst</div></div>'
+        + '<div class="kpi-card"><div class="kpi-lbl">Selbstkontrolle &amp; Debriefing</div><div class="kpi-val">' + (stMeta.confN ? stMeta.avgConf.toFixed(1) + ' / 4' : '—') + '</div><div class="kpi-sub">Prüf-Profi-Quote: <b>' + profiPct + ' %</b> · Ø Aura: ' + (avgAura > 0 ? '+' : '') + avgAura + ' ⚡</div></div>';
+    }
+
+    function renderBarriers() {
+      const cards = Object.values(BARRIERS).map(b => {
+        const bTasks = TASK_META.filter(t => t.b === b.id);
+        let entries = 0, wrongEntries = 0, highHint = 0, totalWrongs = 0;
+        const errCounts = {};
+        bTasks.forEach(t => {
+          students.forEach(s => {
+            const d = s.tasks[t.k];
+            if (!d) return;
+            entries++;
+            const wArr = d.wrong || [];
+            if (wArr.length > 0) { wrongEntries++; totalWrongs += wArr.length; }
+            if ((d.maxHint || 0) >= 2) highHint++;
+            wArr.forEach(w => {
+              const key = String(w).trim() || '(leer)';
+              errCounts[key] = (errCounts[key] || 0) + 1;
+            });
+          });
+        });
+        const errRate = entries ? Math.round((wrongEntries / entries) * 100) : 0;
+        const hintRate = entries ? Math.round((highHint / entries) * 100) : 0;
+        const topErr = Object.entries(errCounts).sort((a, c) => c[1] - a[1])[0];
+
+        let ampelCls = 'ampel-grn', ampelTxt = '🟢 Sicher';
+        if (errRate >= 45 || hintRate >= 40) { ampelCls = 'ampel-red'; ampelTxt = '🔴 Nachbesprechen'; }
+        else if (errRate >= 25 || hintRate >= 20) { ampelCls = 'ampel-yel'; ampelTxt = '🟡 Vertiefen'; }
+
+        const active = barrierFilter === b.id ? ' active-filter' : '';
+        return '<div class="barrier-card' + active + '" onclick="setBarrierFilter(\'' + b.id + '\')">'
+          + '<div class="barrier-head">'
+          + '<div class="barrier-title">' + esc(b.name) + '</div>'
+          + '<span class="ampel ' + ampelCls + '">' + ampelTxt + '</span>'
+          + '</div>'
+          + '<div class="barrier-meta">'
+          + 'Aufgaben: <b>' + bTasks.map(x => x.k).join(', ') + '</b><br/>'
+          + 'Fehlerquote: <b>' + errRate + ' %</b> (' + totalWrongs + ' Fehleingaben) • Zech-Stufe 2–3: <b>' + hintRate + ' %</b><br/>'
+          + 'Top-Fehler: ' + (topErr ? '<span class="chip chip-err">' + esc(topErr[0]) + ' (' + topErr[1] + '×)</span>' : '—')
+          + '</div></div>';
+      }).join('');
+      document.getElementById('barrier-grid').innerHTML = cards;
+    }
+
+    function renderEcuMetaPanel() {
+      const n = students.length;
+      const st = collectEcuAndDebriefStats();
+      const totPaths = st.pathCounts.probier + st.pathCounts.struktur + st.pathCounts.beide;
+      const pctP = totPaths ? Math.round((st.pathCounts.probier / totPaths) * 100) : 0;
+      const pctS = totPaths ? Math.round((st.pathCounts.struktur / totPaths) * 100) : 0;
+      const pctB = totPaths ? Math.round((st.pathCounts.beide / totPaths) * 100) : 0;
+      const profiPct = st.ecuEntries ? Math.round((st.selfCheckCnt / st.ecuEntries) * 100) : 0;
+      const plainPct = n ? Math.round((st.plainCnt / n) * 100) : 0;
+      const autoPct = n ? Math.round((st.autoCnt / n) * 100) : 0;
+
+      const topPlus = Object.entries(st.plusCounts).sort((a, b) => b[1] - a[1]).slice(0, 2);
+      const topDelta = Object.entries(st.deltaCounts).sort((a, b) => b[1] - a[1]).slice(0, 2);
+
+      document.getElementById('ecu-meta-grid').innerHTML = ''
+        + '<div class="meta-box"><h3>🛣️ Genutzte Lösungszugänge (M.1–M.4)</h3>'
+        + '<div class="dist-row"><span>Probierweg (Zahlen/Sim.)</span><div class="dist-bar"><div class="dist-fill" style="width:' + pctP + '%;"></div></div><span>' + pctP + ' %</span></div>'
+        + '<div class="dist-row"><span>Strukturweg (Regel/Formel)</span><div class="dist-bar"><div class="dist-fill yellow" style="width:' + pctS + '%;"></div></div><span>' + pctS + ' %</span></div>'
+        + '<div class="dist-row"><span>Beide Wege kombiniert</span><div class="dist-bar"><div class="dist-fill green" style="width:' + pctB + '%;"></div></div><span>' + pctB + ' %</span></div>'
+        + '<div style="margin-top:0.45rem;font-size:0.75rem;font-weight:800;color:#15803D;">✓ Selbsttest-Bonus (Selbstkontrolle aktiv): <b>' + profiPct + ' %</b> (' + st.selfCheckCnt + '/' + st.ecuEntries + ' Module)</div>'
+        + '</div>'
+        + '<div class="meta-box"><h3>♿ Inklusion &amp; Barrierefreiheit</h3>'
+        + '<div class="dist-row"><span>Klare Sprache aktiviert</span><div class="dist-bar"><div class="dist-fill teal" style="width:' + plainPct + '%;"></div></div><span>' + st.plainCnt + '/' + n + '</span></div>'
+        + '<div class="dist-row"><span>Autopilot (Ronnie fährt) genutzt</span><div class="dist-bar"><div class="dist-fill" style="width:' + autoPct + '%;"></div></div><span>' + st.autoCnt + '/' + n + '</span></div>'
+        + '<div style="margin-top:0.45rem;font-size:0.74rem;font-weight:700;color:var(--muted);">Zeigt, wie viele Lernende sprachliche oder motorische Entlastung aktiv gewählt haben.</div>'
+        + '</div>'
+        + '<div class="meta-box"><h3>📝 Debriefing-Abnahmeprotokoll (' + st.debriefCnt + '/' + n + ')</h3>'
+        + '<div style="font-size:0.78rem;font-weight:800;">Ø Sicherheit (1–4): <b style="color:var(--blue);">' + (st.confN ? st.avgConf.toFixed(1) + ' / 4,0' : '—') + '</b></div>'
+        + '<div style="font-size:0.74rem;font-weight:700;margin-top:0.35rem;"><b>Top PLUS (+):</b> ' + (topPlus.length ? topPlus.map(([k, c]) => esc(PLUS_LABELS[k] || k) + ' (' + c + '×)').join(' · ') : '—') + '</div>'
+        + '<div style="font-size:0.74rem;font-weight:700;margin-top:0.25rem;"><b>Top DELTA (Δ):</b> ' + (topDelta.length ? topDelta.map(([k, c]) => esc(DELTA_LABELS[k] || k) + ' (' + c + '×)').join(' · ') : '—') + '</div>'
+        + '</div>';
+    }
+
+    function renderTab() {
+      const box = document.getElementById('tab-content');
+      if (currentTab === 'tasks') renderTasksTable(box);
+      else if (currentTab === 'students') renderStudentsTab(box);
+      else if (currentTab === 'errors') renderErrorsLog(box);
+      else renderDebriefTab(box);
+    }
+
+    function filterControlsHtml() {
+      return '<div class="filter-row">'
+        + '<span style="font-size:0.75rem;font-weight:900;color:var(--muted);">Filter:</span>'
+        + '<button class="filter-pill ' + (typeFilter === 'all' ? 'active' : '') + '" onclick="setTypeFilter(\'all\')">Alle (23)</button>'
+        + '<button class="filter-pill ' + (typeFilter === 'story' ? 'active' : '') + '" onclick="setTypeFilter(\'story\')">Pflicht-Story (18)</button>'
+        + '<button class="filter-pill ' + (typeFilter === 'ecu' ? 'active' : '') + '" onclick="setTypeFilter(\'ecu\')">ECU-Generalprobe (4)</button>'
+        + '<button class="filter-pill ' + (typeFilter === 'extra' ? 'active' : '') + '" onclick="setTypeFilter(\'extra\')">Extra-Krimis (5)</button>'
+        + (barrierFilter !== 'all'
+          ? '<button class="filter-pill active" onclick="setBarrierFilter(\'all\')">✕ Barriere: ' + esc(BARRIERS[barrierFilter].short) + '</button>'
+          : '')
+        + '</div>';
+    }
+
+    function renderTasksTable(box) {
+      const n = students.length;
+      const list = TASK_META.filter(t => {
+        const matchB = barrierFilter === 'all' || t.b === barrierFilter;
+        const matchT = typeFilter === 'all'
+          || (typeFilter === 'ecu' ? !!t.isEcu : t.type === typeFilter);
+        return matchB && matchT;
+      });
+
+      const rows = list.map(t => {
+        const b = BARRIERS[t.b];
+        const entries = students.map(s => s.tasks[t.k]).filter(Boolean);
+        const solved = entries.filter(d => d.solved).length;
+        const pct = Math.round((solved / n) * 100);
+        const fillCls = pct >= 75 ? '' : pct >= 45 ? 'warn' : 'low';
+        const avgAtt = entries.length ? (entries.reduce((a, d) => a + (d.attempts || 0), 0) / entries.length).toFixed(1) : '—';
+        const avgSec = entries.length ? fmtSec(entries.reduce((a, d) => a + (d.sec || 0), 0) / entries.length) : '—';
+
+        const z = [0, 0, 0, 0];
+        entries.forEach(d => {
+          const lvl = Math.max(0, Math.min(3, Number(d.maxHint || 0)));
+          z[lvl]++;
+        });
+        const zechHtml = entries.length
+          ? '<div class="zech-dist" title="Anzahl Azubis je höchster genutzter Zech-Tipp-Stufe (0=kein Tipp, 1=Strategie, 2=Struktur, 3=Analogie)">'
+            + '<span class="z-pill z0' + (z[0] ? '' : ' z-dim') + '">0:' + z[0] + '</span>'
+            + '<span class="z-pill z1' + (z[1] ? '' : ' z-dim') + '">1:' + z[1] + '</span>'
+            + '<span class="z-pill z2' + (z[2] ? '' : ' z-dim') + '">2:' + z[2] + '</span>'
+            + '<span class="z-pill z3' + (z[3] ? '' : ' z-dim') + '">3:' + z[3] + '</span>'
+            + '</div>'
+          : '<span style="color:var(--muted);">—</span>';
+
+        const errMap = {};
+        entries.forEach(d => (d.wrong || []).forEach(w => {
+          const key = String(w).trim() || '(leer)';
+          errMap[key] = (errMap[key] || 0) + 1;
+        }));
+        const topErrs = Object.entries(errMap).sort((a, c) => c[1] - a[1]).slice(0, 4)
+          .map(([val, cnt]) => '<span class="chip chip-err">' + esc(val) + ' (' + cnt + '×)</span>').join('');
+
+        let ecuMetaChip = '';
+        if (t.isEcu && entries.length) {
+          const profiCnt = entries.filter(d => d.selfCheckUsed).length;
+          ecuMetaChip = '<span class="chip chip-b7">Selbsttest-Bonus: ' + profiCnt + '/' + entries.length + '</span>';
+        }
+
+        return '<tr>'
+          + '<td><b>' + t.k + '</b></td>'
+          + '<td><div style="font-weight:800;">' + esc(t.title) + '</div><span class="chip ' + b.cls + '">' + esc(b.short) + '</span><span class="chip">' + t.ch + '</span>' + ecuMetaChip + '</td>'
+          + '<td style="white-space:nowrap;"><span class="bar-track"><span class="bar-fill ' + fillCls + '" style="width:' + pct + '%;"></span></span><b>' + solved + '/' + n + '</b> (' + pct + '%)</td>'
+          + '<td><b>' + avgAtt + '</b></td>'
+          + '<td>' + avgSec + '</td>'
+          + '<td>' + zechHtml + '</td>'
+          + '<td>' + (topErrs || '<span style="color:var(--muted);">Keine Fehler</span>') + '</td>'
+          + '</tr>';
+      }).join('');
+
+      box.innerHTML = filterControlsHtml()
+        + '<div class="table-wrap"><table><thead><tr>'
+        + '<th>Nr.</th><th>Aufgabe &amp; Lernbarriere</th><th>Gelöst</th><th>Ø Vers.</th><th>Ø Zeit</th><th>Zech-Tipps (0/1/2/3)</th><th>Häufigste Fehleingaben (Wortlaut)</th>'
+        + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+    }
+
+    function renderStudentsTab(box) {
+      const head = '<th>Kürzel</th><th>Aura</th>' + TASK_META.map(t => '<th style="text-align:center;" title="' + esc(t.title) + '">' + t.k + '</th>').join('');
+      const heatRows = students.map(s => {
+        const cells = TASK_META.map(t => {
+          const d = s.tasks[t.k];
+          if (!d) return '<td class="heat-cell heat-none">—</td>';
+          const wrongCnt = (d.wrong || []).length;
+          const tip = t.k + ' • Versuche: ' + d.attempts + ' | Zech-Tipp: ' + (d.maxHint || 0) + ' | Zeit: ' + (d.sec || 0) + 's'
+            + (d.pathUsed ? ' | Weg: ' + pathLabel(d.pathUsed) : '')
+            + (d.selfCheckUsed ? ' | Selbsttest-Bonus ✓' : '')
+            + (wrongCnt ? ' | Fehler: ' + d.wrong.join(', ') : '');
+          if (d.solved && wrongCnt === 0 && (d.maxHint || 0) < 3) return '<td class="heat-cell heat-clean" title="' + esc(tip) + '">✓</td>';
+          if (d.solved) return '<td class="heat-cell heat-ok" title="' + esc(tip) + '">' + d.attempts + 'V/' + (d.maxHint || 0) + 'T</td>';
+          return '<td class="heat-cell heat-open" title="' + esc(tip) + '">✕' + d.attempts + '</td>';
+        }).join('');
+        return '<tr><td style="font-weight:900;white-space:nowrap;">' + esc(s.name) + '</td><td style="white-space:nowrap;font-weight:800;">' + (s.aura > 0 ? '+' : '') + s.aura + '</td>' + cells + '</tr>';
+      }).join('');
+
+      const storyKeys = TASK_META.filter(t => t.type === 'story').map(t => t.k);
+      const extraKeys = TASK_META.filter(t => t.type === 'extra').map(t => t.k);
+
+      const cards = students.map(s => {
+        const stDone = storyKeys.filter(k => s.tasks[k] && s.tasks[k].solved).length;
+        const ecuDone = ECU_KEYS.filter(k => s.tasks[k] && s.tasks[k].solved).length;
+        const exDone = extraKeys.filter(k => s.tasks[k] && s.tasks[k].solved).length;
+        const chDone = CHALLENGE_KEYS.filter(c => s.challenges && s.challenges[c]).length;
+        const totWrongs = Object.values(s.tasks).reduce((a, d) => a + ((d.wrong || []).length), 0);
+        const totSec = Object.values(s.tasks).reduce((a, d) => a + Number(d.sec || 0), 0);
+
+        const detailRows = TASK_META.map(t => {
+          const d = s.tasks[t.k];
+          if (!d) return '';
+          const b = BARRIERS[t.b];
+          const wHtml = (d.wrong && d.wrong.length)
+            ? d.wrong.map(w => '<span class="chip chip-err">' + esc(w) + '</span>').join('')
+            : '<span style="color:var(--muted);">—</span>';
+          const pathTxt = t.isEcu
+            ? '<span class="chip chip-b2">' + esc(pathLabel(d.pathUsed)) + '</span>' + (d.selfCheckUsed ? '<span class="chip chip-b3">Selbsttest-Bonus ✓</span>' : '')
+            : '—';
+          return '<tr>'
+            + '<td><b>' + t.k + '</b></td>'
+            + '<td>' + esc(t.title) + ' <span class="chip ' + b.cls + '">' + esc(b.short) + '</span></td>'
+            + '<td>' + (d.solved ? '✅ Gelöst' : '⏳ Offen') + '</td>'
+            + '<td>' + (d.attempts || 0) + '</td>'
+            + '<td>Stufe ' + (d.maxHint || 0) + '</td>'
+            + '<td>' + pathTxt + '</td>'
+            + '<td>' + fmtSec(d.sec || 0) + '</td>'
+            + '<td>' + wHtml + '</td>'
+            + '</tr>';
+        }).filter(Boolean).join('');
+
+        const trDone = ['T1','T2','T3','T4'].filter(k => s.transfers && s.transfers[k]).length;
+        const df = s.debriefing || {};
+        const debriefSummary = (df.saved || df.confidence || df.delta)
+          ? '<div class="quote-note" style="margin-bottom:0.65rem;">'
+            + '<b>📝 Debriefing:</b> Sicherheit <b>' + (df.confidence || '—') + '/4</b>'
+            + (df.delta ? ' • Delta: <i>' + esc(DELTA_LABELS[df.delta] || df.delta) + '</i>' : '')
+            + (df.custom ? ' • Merksatz: „' + esc(df.custom) + '“' : '')
+            + '</div>'
+          : '';
+
+        return '<details class="student-card">'
+          + '<summary>'
+          + '<span><b>' + esc(s.name) + '</b> <span class="chip">' + esc(s.rank) + '</span>'
+          + (s.plainLang ? '<span class="chip chip-b7">Klare Sprache</span>' : '')
+          + (s.probeMode === 'autopilot' ? '<span class="chip chip-b2">Autopilot</span>' : '')
+          + (s.rr67Bonus ? '<span class="chip chip-b6">RR-67 ★</span>' : '')
+          + '</span>'
+          + '<span style="display:flex;gap:0.35rem;flex-wrap:wrap;">'
+          + '<span class="chip">Pflicht: ' + stDone + '/18</span>'
+          + '<span class="chip chip-b7">ECU: ' + ecuDone + '/4</span>'
+          + '<span class="chip">Extra: ' + exDone + '/5</span>'
+          + '<span class="chip chip-b6">Challenges: ' + chDone + '/6</span>'
+          + (trDone > 0 ? '<span class="chip chip-b2">Transfer: ' + trDone + '/4</span>' : '')
+          + '<span class="chip">' + (s.aura > 0 ? '+' : '') + s.aura + ' Aura</span>'
+          + '<span class="chip ' + (totWrongs > 5 ? 'chip-err' : '') + '">Fehler: ' + totWrongs + '</span>'
+          + '<span class="chip">' + fmtSec(totSec) + '</span>'
+          + '</span>'
+          + '</summary>'
+          + '<div class="student-body">'
+          + debriefSummary
+          + (detailRows
+            ? '<div class="table-wrap"><table><thead><tr><th>Nr.</th><th>Aufgabe &amp; Barriere</th><th>Status</th><th>Vers.</th><th>Zech-Tipp</th><th>Lösungsweg</th><th>Zeit</th><th>Fehleingaben (Wortlaut)</th></tr></thead><tbody>' + detailRows + '</tbody></table></div>'
+            : '<div style="color:var(--muted);font-weight:700;">Keine protokollierten Aufgaben für dieses Kürzel.</div>')
+          + '</div></details>';
+      }).join('');
+
+      box.innerHTML = '<div class="legend">'
+        + '<span><i class="swatch" style="background:#BBF7D0;"></i> Sauber gelöst (0 Fehler, ohne Tipp 3)</span>'
+        + '<span><i class="swatch" style="background:#FEF08A;"></i> Gelöst mit Versuchen/Tipps (V/T)</span>'
+        + '<span><i class="swatch" style="background:#FECACA;"></i> Begonnen, noch offen</span>'
+        + '<span><i class="swatch" style="background:#F4F4F5;"></i> Noch nicht begonnen</span>'
+        + '</div>'
+        + '<div class="table-wrap" style="margin-bottom:1.1rem;"><table><thead><tr>' + head + '</tr></thead><tbody>' + heatRows + '</tbody></table></div>'
+        + '<h3 style="margin:0 0 0.65rem;font-size:0.98rem;">📂 Einzel-Schüler-Detailansichten (zum Aufklappen anklicken)</h3>'
+        + cards;
+    }
+
+    function renderErrorsLog(box) {
+      const bList = Object.values(BARRIERS).filter(b => barrierFilter === 'all' || b.id === barrierFilter);
+      const blocks = bList.map(b => {
+        const bTasks = TASK_META.filter(t => t.b === b.id);
+        const taskItems = bTasks.map(t => {
+          const wrongByVal = {};
+          const studentLines = [];
+          students.forEach(s => {
+            const d = s.tasks[t.k];
+            if (d && d.wrong && d.wrong.length) {
+              d.wrong.forEach(w => { const k = String(w).trim() || '(leer)'; wrongByVal[k] = (wrongByVal[k] || 0) + 1; });
+              studentLines.push('<b>' + esc(s.name) + '</b>: ' + d.wrong.map(w => '<code>' + esc(w) + '</code>').join(', ') + ' (Tipp ' + (d.maxHint || 0) + ')');
+            }
+          });
+          if (!studentLines.length) return '';
+          const summaryChips = Object.entries(wrongByVal).sort((a, c) => c[1] - a[1])
+            .map(([v, c]) => '<span class="chip chip-err">' + esc(v) + ' (' + c + '×)</span>').join('');
+          return '<div style="margin:0.5rem 0;padding:0.55rem 0.7rem;border:2px solid var(--ink);border-radius:10px;background:#FFFFFF;">'
+            + '<div style="font-weight:900;margin-bottom:0.25rem;">' + t.k + ' – ' + esc(t.title) + '</div>'
+            + '<div style="margin-bottom:0.35rem;">Häufung: ' + summaryChips + '</div>'
+            + '<div style="font-size:0.78rem;line-height:1.6;color:var(--muted);">' + studentLines.join(' &nbsp;•&nbsp; ') + '</div>'
+            + '</div>';
+        }).filter(Boolean).join('');
+
+        if (!taskItems) return '';
+        return '<div class="kpi-card" style="margin-bottom:0.8rem;">'
+          + '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.4rem;">'
+          + '<span class="chip ' + b.cls + '" style="font-size:0.78rem;">' + esc(b.name) + '</span>'
+          + '<span style="font-size:0.75rem;font-weight:700;color:var(--muted);">' + esc(b.hint) + '</span>'
+          + '</div>'
+          + taskItems
+          + '</div>';
+      }).filter(Boolean).join('');
+
+      box.innerHTML = (barrierFilter !== 'all'
+        ? '<div class="filter-row"><button class="filter-pill active" onclick="setBarrierFilter(\'all\')">✕ Filter aufheben: ' + esc(BARRIERS[barrierFilter].short) + '</button></div>'
+        : '')
+        + (blocks || '<div style="color:var(--muted);font-weight:700;">Keine wörtlichen Fehleingaben im aktuellen Filter vorhanden.</div>');
+    }
+
+    function renderDebriefTab(box) {
+      const st = collectEcuAndDebriefStats();
+      const plusRows = Object.keys(PLUS_LABELS).map(id => {
+        const cnt = st.plusCounts[id] || 0;
+        const pct = st.debriefCnt ? Math.round((cnt / st.debriefCnt) * 100) : 0;
+        return '<div class="dist-row"><span style="flex:1.4;">' + esc(PLUS_LABELS[id]) + '</span><div class="dist-bar"><div class="dist-fill green" style="width:' + pct + '%;"></div></div><span style="min-width:62px;text-align:right;">' + cnt + '× (' + pct + '%)</span></div>';
+      }).join('');
+
+      const deltaRows = Object.keys(DELTA_LABELS).map(id => {
+        const cnt = st.deltaCounts[id] || 0;
+        const pct = st.debriefCnt ? Math.round((cnt / st.debriefCnt) * 100) : 0;
+        return '<div class="dist-row"><span style="flex:1.4;">' + esc(DELTA_LABELS[id]) + '</span><div class="dist-bar"><div class="dist-fill yellow" style="width:' + pct + '%;"></div></div><span style="min-width:62px;text-align:right;">' + cnt + '× (' + pct + '%)</span></div>';
+      }).join('');
+
+      const ecuModRows = ECU_KEYS.map(k => {
+        const t = TASK_META.find(x => x.k === k);
+        const list = students.map(s => s.tasks[k]).filter(Boolean);
+        const pCnt = list.filter(d => d.pathUsed === 'probier').length;
+        const sCnt = list.filter(d => d.pathUsed === 'struktur').length;
+        const bCnt = list.filter(d => d.pathUsed === 'beide').length;
+        const scCnt = list.filter(d => d.selfCheckUsed).length;
+        return '<tr><td><b>' + k + '</b></td><td>' + esc(t.title) + '</td><td>' + pCnt + '</td><td>' + sCnt + '</td><td>' + bCnt + '</td><td><b>' + scCnt + ' / ' + list.length + '</b></td></tr>';
+      }).join('');
+
+      const notesHtml = st.customNotes.length
+        ? st.customNotes.map(n => '<div class="quote-note"><b>' + esc(n.name) + ':</b> „' + esc(n.text) + '“</div>').join('')
+        : '<div style="font-size:0.8rem;color:var(--muted);font-weight:700;">Keine eigenen Freitext-Merksätze eingetragen.</div>';
+
+      box.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:0.85rem;margin-bottom:0.9rem;">'
+        + '<div class="meta-box"><h3>➕ PLUS – Geknackte Hürden (Mehrfachauswahl)</h3>' + plusRows + '</div>'
+        + '<div class="meta-box"><h3>🎯 DELTA – Wichtigste Regel #1 fürs nächste Mal</h3>' + deltaRows + '</div>'
+        + '</div>'
+        + '<div class="meta-box" style="margin-bottom:0.9rem;"><h3>🛣️ Differenzierte Lernwege &amp; Selbstkontrolle je ECU-Modul</h3>'
+        + '<div class="table-wrap"><table><thead><tr><th>Modul</th><th>Thema</th><th>Probierweg</th><th>Strukturweg</th><th>Beide Wege</th><th>Selbsttest-Bonus (Selbstkontrolle)</th></tr></thead><tbody>' + ecuModRows + '</tbody></table></div></div>'
+        + '<div class="meta-box"><h3>💬 Eigene Merksätze aus der Klasse (für das Tafel-Debriefing)</h3>' + notesHtml + '</div>';
+    }
+
+    function exportCsv() {
+      if (!students.length) return;
+      const header = [
+        'Schueler', 'ExportZeit', 'Coins_Rest', 'Coins_Verdient', 'Aura', 'Rang',
+        'Klare_Sprache', 'Probefahrt_Modus', 'Challenges_Geloest', 'Debriefing_Sicherheit', 'Debriefing_Delta',
+        'Aufgabe', 'Typ', 'Lernbarriere', 'Geloest', 'Versuche', 'Zech_Tipp_Stufe', 'Sekunden',
+        'Loesungsweg', 'Selbstkontrolle_PruefProfi', 'Fehleingaben'
+      ];
+      const lines = [header.join(';')];
+      students.forEach(s => {
+        const chDone = CHALLENGE_KEYS.filter(c => s.challenges && s.challenges[c]).length;
+        const df = s.debriefing || {};
+        TASK_META.forEach(t => {
+          const d = s.tasks[t.k];
+          if (!d) return;
+          const b = BARRIERS[t.b];
+          const row = [
+            s.name, s.exportedAt, s.coins, s.earnedCoins, s.aura, s.rank,
+            s.plainLang ? 'Ja' : 'Nein', s.probeMode, chDone, df.confidence || '', df.delta ? (DELTA_LABELS[df.delta] || df.delta) : '',
+            t.k, t.isEcu ? 'ECU-Highlight' : (t.type === 'story' ? 'Pflicht' : 'Extra'), b.name,
+            d.solved ? 'Ja' : 'Nein', d.attempts || 0, d.maxHint || 0, d.sec || 0,
+            d.pathUsed ? pathLabel(d.pathUsed) : '', d.selfCheckUsed ? 'Ja' : '',
+            (d.wrong || []).join(' | ')
+          ].map(v => {
+            let s = String(v == null ? '' : v);
+            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+            return '"' + s.replace(/"/g, '""') + '"';
+          });
+          lines.push(row.join(';'));
+        });
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'klassen_auswertung_ronnie_fos11_v7_4.csv';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast('Excel-CSV (23 Aufgaben + ECU + Debriefing) heruntergeladen!');
+    }
+
+    function printClassReport() {
+      if (!students.length) return;
+      const prevTab = currentTab;
+      const prevBarrier = barrierFilter;
+      const prevType = typeFilter;
+      currentTab = 'tasks';
+      barrierFilter = 'all';
+      typeFilter = 'all';
+      renderBarriers();
+      renderEcuMetaPanel();
+      renderTab();
+      const now = new Date();
+      document.getElementById('print-meta').innerHTML =
+        'Erstellt: ' + now.toLocaleDateString('de-DE') + ' ' + now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr<br/>'
+        + 'Ausgewertete Azubis: ' + students.length + ' · 23 Aufgaben';
+      window.print();
+      currentTab = prevTab;
+      barrierFilter = prevBarrier;
+      typeFilter = prevType;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === currentTab));
+      renderBarriers();
+      renderEcuMetaPanel();
+      renderTab();
+    }
+
+    /* ========================================================================
+       DEMO-KLASSENSATZ (12 REALISTISCHE FOS-11-AZUBIS INKL. M.1–M.4 & DEBRIEFING)
+       ======================================================================== */
+    function loadDemoClass() {
+      const t = (att, wrong, hint, sec, solved = true, extra = {}) => Object.assign({ attempts: att, wrong, maxHint: hint, sec, solved }, extra);
+      const em = (att, wrong, hint, sec, pathUsed, selfCheckUsed, solved = true) => t(att, wrong, hint, sec, solved, { pathUsed, selfCheckUsed });
+
+      students = [
+        {
+          id: 'd01', name: 'EM_01 (Emilio)', exportedAt: '2026-12-21T08:42:00Z', coins: 67, earnedCoins: 800, aura: 3250, rank: 'Peak-Legende',
+          plainLang: false, rr67Bonus: true, safetyDone: true, ecuClues: 8, probeMode: 'arcade', kevinFile: 3,
+          transfers: { T1: true, T2: true, T3: true, T4: true },
+          challenges: { C1: true, C2: true, C3: true, C4: true, C5: true, C6: true },
+          debriefing: { plus: ['vao','units','constancy','brackets','denom','percent'], delta: 'd_probe', custom: 'Immer erst Probezahl a = 5 einsetzen!', confidence: 4, saved: true },
+          tasks: {
+            '1.1': t(3, ['A'], 1, 64), '1.2': t(3, ['0,03', '40'], 2, 138), '1.3': t(3, ['300'], 1, 96), '1.4': t(2, [], 1, 58),
+            '2.1': t(2, ['1,6'], 1, 92), '2.2': t(2, [], 0, 44), '3.1': t(2, [], 0, 38), '3.2': t(3, ['R=P/U²'], 2, 128),
+            '3.3': t(2, [], 0, 52), '4.1': t(1, [], 1, 74), '4.2': t(2, ['44'], 1, 68), '4.3': t(2, [], 1, 65),
+            'M.1': em(2, ['4 · m = r'], 1, 94, 'probier', true), 'M.2': em(2, ['I=250'], 1, 108, 'probier', true),
+            'M.3': em(2, ['2a+2'], 1, 118, 'beide', true), 'M.4': em(1, [], 0, 92, 'probier', true),
+            'F.1': t(2, [], 0, 62), 'F.2': t(2, [], 0, 48),
+            'E.1': t(2, [], 0, 54), 'E.2': t(3, ['0,04'], 1, 112), 'E.3': t(3, ['86,4'], 2, 108), 'E.4': t(2, [], 1, 86), 'E.5': t(3, ['1,25'], 2, 124)
+          }
+        },
+        {
+          id: 'd02', name: 'LK_02 (Lina)', exportedAt: '2026-12-21T08:39:00Z', coins: 112, earnedCoins: 755, aura: 2690, rank: 'Peak-Legende',
+          plainLang: false, probeMode: 'arcade', kevinFile: 3,
+          transfers: { T1: true, T2: true, T3: true, T4: true },
+          challenges: { C1: true, C2: true, C3: true, C4: true, C5: true },
+          debriefing: { plus: ['vao','constancy','brackets','denom'], delta: 'd_denom', custom: 'R zuerst aus dem Nenner hochholen.', confidence: 4, saved: true },
+          tasks: {
+            '1.1': t(2, [], 0, 38), '1.2': t(1, [], 0, 54), '1.3': t(2, [], 0, 62), '1.4': t(2, [], 0, 46),
+            '2.1': t(1, [], 0, 49), '2.2': t(2, [], 0, 36), '3.1': t(2, [], 0, 31), '3.2': t(2, [], 1, 78),
+            '3.3': t(2, [], 0, 40), '4.1': t(1, [], 0, 52), '4.2': t(1, [], 0, 34), '4.3': t(2, [], 0, 48),
+            'M.1': em(1, [], 0, 58, 'struktur', true), 'M.2': em(1, [], 0, 64, 'struktur', true),
+            'M.3': em(1, [], 0, 72, 'struktur', true), 'M.4': em(1, [], 0, 79, 'struktur', true),
+            'F.1': t(2, [], 0, 44), 'F.2': t(2, [], 0, 39),
+            'E.1': t(2, [], 0, 42), 'E.2': t(2, [], 0, 74), 'E.3': t(2, [], 1, 71), 'E.4': t(3, ['100'], 1, 95), 'E.5': t(2, [], 1, 89)
+          }
+        },
+        {
+          id: 'd03', name: 'TS_03 (Tarek)', exportedAt: '2026-12-21T08:45:00Z', coins: 65, earnedCoins: 295, aura: 890, rank: 'Schrauber-King',
+          plainLang: true, probeMode: 'autopilot', kevinFile: 1,
+          transfers: { T1: true },
+          challenges: {},
+          debriefing: { plus: ['units','constancy'], delta: 'd_units', custom: 'mA immer durch 1000 teilen!', confidence: 2, saved: true },
+          tasks: {
+            '1.1': t(4, ['A', '2 falsch'], 2, 118), '1.2': t(4, ['0,03', '0,03', '40'], 3, 205), '1.3': t(4, ['Plan A', '300'], 3, 174), '1.4': t(3, ['2,7'], 2, 132),
+            '2.1': t(3, ['1,6', '1000'], 2, 148), '2.2': t(3, ['0,5'], 2, 110), '3.1': t(3, ['0,05'], 1, 88), '3.2': t(4, ['R=P/U²', '2'], 3, 196),
+            '3.3': t(3, ['36'], 2, 122), '4.1': t(2, ['2b+2h+8'], 2, 134), '4.2': t(2, ['44'], 1, 85), '4.3': t(2, ['14'], 2, 128),
+            'M.1': em(3, ['4 · m = r', 'm = r + 4'], 2, 152, 'probier', true),
+            'M.2': em(3, ['x=12', 'WWA:10,10,10'], 3, 176, 'probier', true),
+            'M.3': em(3, ['2a-2', 'L(5)=35'], 3, 188, 'probier', false, false)
+          }
+        },
+        {
+          id: 'd04', name: 'MR_04 (Mert)', exportedAt: '2026-12-21T08:41:00Z', coins: 88, earnedCoins: 545, aura: 1890, rank: 'Meister-Kandidat',
+          plainLang: false, probeMode: 'arcade', kevinFile: 2,
+          transfers: { T1: true, T2: true },
+          challenges: { C2: true, C4: true },
+          debriefing: { plus: ['vao','brackets','denom'], delta: 'd_text', custom: 'Kurbel-Probe verhindert 4m=r.', confidence: 3, saved: true },
+          tasks: {
+            '1.1': t(2, [], 0, 45), '1.2': t(2, ['0,03'], 1, 94), '1.3': t(3, ['300'], 1, 88), '1.4': t(2, [], 1, 59),
+            '2.1': t(2, ['1,6'], 1, 79), '2.2': t(2, [], 0, 42), '3.1': t(2, [], 0, 35), '3.2': t(3, ['R=P·U²'], 2, 116),
+            '3.3': t(3, ['36'], 1, 84), '4.1': t(1, [], 0, 61), '4.2': t(1, [], 0, 41), '4.3': t(2, [], 1, 69),
+            'M.1': em(2, ['4 · m = r'], 1, 88, 'probier', true), 'M.2': em(2, ['y=nein'], 1, 92, 'beide', true),
+            'M.3': em(2, ['2a+2'], 1, 106, 'probier', true), 'M.4': em(2, ['cards:f1+f2+f4'], 2, 124, 'probier', true),
+            'F.1': t(3, ['2,78'], 1, 88), 'F.2': t(3, ['0,25'], 1, 72),
+            'E.1': t(2, [], 0, 51), 'E.3': t(3, ['86,4'], 2, 119)
+          }
+        },
+        {
+          id: 'd05', name: 'JH_05 (Jana)', exportedAt: '2026-12-21T08:40:00Z', coins: 94, earnedCoins: 645, aura: 2310, rank: 'Meister-Kandidat',
+          plainLang: false, probeMode: 'arcade', kevinFile: 3,
+          transfers: { T1: true, T2: true, T3: true },
+          challenges: { C1: true, C2: true, C3: true },
+          debriefing: { plus: ['vao','units','constancy','brackets'], delta: 'd_probe', custom: '', confidence: 4, saved: true },
+          tasks: {
+            '1.1': t(2, [], 0, 40), '1.2': t(2, ['40'], 1, 82), '1.3': t(2, [], 0, 66), '1.4': t(2, [], 0, 51),
+            '2.1': t(1, [], 0, 55), '2.2': t(2, [], 0, 38), '3.1': t(2, [], 0, 34), '3.2': t(2, [], 1, 84),
+            '3.3': t(2, [], 0, 47), '4.1': t(1, [], 0, 58), '4.2': t(1, [], 0, 39), '4.3': t(2, [], 0, 54),
+            'M.1': em(1, [], 0, 62, 'struktur', true), 'M.2': em(1, [], 0, 70, 'beide', true),
+            'M.3': em(2, ['2a+6'], 1, 95, 'probier', true), 'M.4': em(1, [], 0, 82, 'struktur', true),
+            'F.1': t(2, [], 0, 51), 'F.2': t(2, [], 0, 44),
+            'E.1': t(2, [], 0, 47), 'E.2': t(2, [], 1, 88), 'E.3': t(3, ['86,4'], 2, 102), 'E.4': t(2, [], 1, 79)
+          }
+        },
+        {
+          id: 'd06', name: 'KW_06 (Kevin)', exportedAt: '2026-12-21T08:44:00Z', coins: 42, earnedCoins: 225, aura: 540, rank: 'Werkstatt-Azubi',
+          plainLang: true, probeMode: 'autopilot', kevinFile: 0,
+          transfers: {},
+          challenges: {},
+          debriefing: { plus: ['units'], delta: 'd_text', custom: 'Nicht einfach Wörter abschreiben!', confidence: 2, saved: true },
+          tasks: {
+            '1.1': t(3, ['3 falsch'], 1, 95), '1.2': t(3, ['0,03', '3'], 2, 152), '1.3': t(3, ['Plan A'], 2, 134), '1.4': t(3, ['2,7'], 2, 118),
+            '2.1': t(2, ['1,6'], 1, 98), '2.2': t(2, [], 1, 64), '3.1': t(2, [], 0, 48), '3.2': t(4, ['R=P/U²', '18'], 3, 185),
+            '3.3': t(3, ['36'], 2, 110), '4.1': t(2, ['2b+2h+8'], 2, 124), '4.2': t(2, ['52'], 1, 90), '4.3': t(2, [], 2, 114),
+            'M.1': em(3, ['4 · m = r'], 2, 144, 'probier', true),
+            'M.2': em(3, ['x=30', 'I=250'], 3, 162, 'probier', false, false)
+          }
+        },
+        {
+          id: 'd07', name: 'AB_07 (Amina)', exportedAt: '2026-12-21T08:38:00Z', coins: 145, earnedCoins: 760, aura: 2880, rank: 'Peak-Legende',
+          plainLang: false, probeMode: 'arcade', kevinFile: 3,
+          transfers: { T1: true, T2: true, T3: true, T4: true },
+          challenges: { C1: true, C2: true, C3: true, C5: true, C6: true },
+          debriefing: { plus: ['vao','units','constancy','brackets','denom','percent'], delta: 'd_denom', custom: '6-3-2-Probe bei jeder Umstellung.', confidence: 4, saved: true },
+          tasks: {
+            '1.1': t(2, [], 0, 34), '1.2': t(1, [], 0, 48), '1.3': t(2, [], 0, 59), '1.4': t(2, [], 0, 44),
+            '2.1': t(1, [], 0, 46), '2.2': t(2, [], 0, 32), '3.1': t(2, [], 0, 29), '3.2': t(2, [], 0, 70),
+            '3.3': t(2, [], 0, 41), '4.1': t(1, [], 0, 49), '4.2': t(1, [], 0, 33), '4.3': t(2, [], 0, 46),
+            'M.1': em(1, [], 0, 54, 'struktur', true), 'M.2': em(1, [], 0, 61, 'struktur', true),
+            'M.3': em(1, [], 0, 69, 'beide', true), 'M.4': em(1, [], 0, 74, 'struktur', true),
+            'F.1': t(2, [], 0, 45), 'F.2': t(2, [], 0, 38),
+            'E.1': t(2, [], 0, 39), 'E.2': t(3, ['60+80'], 1, 92), 'E.3': t(2, [], 0, 68), 'E.4': t(2, [], 0, 74), 'E.5': t(3, ['1,25'], 1, 105)
+          }
+        },
+        {
+          id: 'd08', name: 'NL_08 (Nico)', exportedAt: '2026-12-21T08:43:00Z', coins: 64, earnedCoins: 435, aura: 1620, rank: 'Schrauber-King',
+          plainLang: false, probeMode: 'autopilot', kevinFile: 2,
+          transfers: { T1: true },
+          challenges: { C2: true, C5: true },
+          debriefing: { plus: ['constancy','brackets'], delta: 'd_probe', custom: '2a ist 2 mal a, nicht 25!', confidence: 3, saved: true },
+          tasks: {
+            '1.1': t(3, ['A'], 1, 68), '1.2': t(2, ['40'], 1, 98), '1.3': t(3, ['300'], 2, 112), '1.4': t(2, [], 1, 65),
+            '2.1': t(1, [], 0, 61), '2.2': t(2, [], 0, 45), '3.1': t(2, [], 0, 40), '3.2': t(3, ['36'], 2, 134),
+            '3.3': t(2, [], 1, 64), '4.1': t(1, [], 1, 79), '4.2': t(1, [], 0, 43), '4.3': t(3, ['14'], 2, 108),
+            'M.1': em(2, ['4 · m = r'], 1, 102, 'probier', true), 'M.2': em(2, ['I=2,5'], 1, 114, 'probier', true),
+            'M.3': em(3, ['2a-2', 'L(5)=35'], 2, 148, 'probier', true), 'M.4': em(2, ['dyn:half'], 2, 136, 'beide', true),
+            'F.1': t(2, [], 0, 58), 'F.2': t(2, [], 0, 50),
+            'E.2': t(3, ['0,04'], 2, 126)
+          }
+        },
+        {
+          id: 'd09', name: 'SB_09 (Selin)', exportedAt: '2026-12-21T08:41:00Z', coins: 78, earnedCoins: 590, aura: 2040, rank: 'Meister-Kandidat',
+          plainLang: false, probeMode: 'arcade', kevinFile: 3,
+          transfers: { T1: true, T3: true },
+          challenges: { C3: true, C4: true, C6: true },
+          debriefing: { plus: ['units','brackets','denom','percent'], delta: 'd_units', custom: '', confidence: 3, saved: true },
+          tasks: {
+            '1.1': t(2, [], 0, 41), '1.2': t(2, ['0,03'], 1, 88), '1.3': t(2, [], 1, 76), '1.4': t(3, ['2,7'], 1, 84),
+            '2.1': t(1, [], 0, 52), '2.2': t(2, [], 0, 39), '3.1': t(2, [], 0, 36), '3.2': t(2, [], 1, 91),
+            '3.3': t(2, [], 0, 48), '4.1': t(1, [], 0, 62), '4.2': t(2, ['44'], 1, 66), '4.3': t(2, [], 0, 58),
+            'M.1': em(1, [], 0, 74, 'beide', true), 'M.2': em(2, ['y=nein'], 1, 86, 'probier', true),
+            'M.3': em(2, ['2a+2'], 1, 98, 'probier', true), 'M.4': em(2, ['cards:f1+f2+f4'], 1, 108, 'probier', true),
+            'F.1': t(2, [], 0, 53), 'F.2': t(3, ['0,25'], 1, 69),
+            'E.1': t(2, [], 0, 49), 'E.3': t(3, ['86,4'], 2, 114), 'E.4': t(3, ['316'], 2, 121)
+          }
+        },
+        {
+          id: 'd10', name: 'DP_10 (Dennis)', exportedAt: '2026-12-21T08:45:00Z', coins: 48, earnedCoins: 370, aura: 1320, rank: 'Schrauber-King',
+          plainLang: true, probeMode: 'arcade', kevinFile: 1,
+          transfers: {},
+          challenges: { C5: true },
+          debriefing: { plus: ['vao','constancy'], delta: 'd_denom', custom: 'Minus vor Klammer dreht alle Zeichen um!', confidence: 3, saved: true },
+          tasks: {
+            '1.1': t(2, [], 0, 52), '1.2': t(3, ['0,03', '40'], 2, 144), '1.3': t(3, ['Plan C'], 2, 118), '1.4': t(2, [], 1, 72),
+            '2.1': t(2, ['1,6'], 1, 90), '2.2': t(2, [], 0, 46), '3.1': t(2, [], 0, 42), '3.2': t(3, ['R=P/U²'], 2, 138),
+            '3.3': t(3, ['36'], 1, 89), '4.1': t(2, ['2b+2h+8'], 1, 96), '4.2': t(1, [], 0, 48), '4.3': t(2, [], 1, 76),
+            'M.1': em(2, ['4 · m = r'], 1, 110, 'probier', true), 'M.2': em(2, ['x=12'], 2, 124, 'probier', true),
+            'M.3': em(2, ['2a+2'], 2, 132, 'probier', false), 'M.4': em(3, ['cards:f1+f2+f4', 'dyn:half'], 2, 148, 'probier', true),
+            'F.1': t(3, ['2,78'], 1, 91), 'F.2': t(2, [], 0, 54)
+          }
+        },
+        {
+          id: 'd11', name: 'FM_11 (Felix)', exportedAt: '2026-12-21T08:44:00Z', coins: 30, earnedCoins: 240, aura: 680, rank: 'Werkstatt-Azubi',
+          plainLang: true, probeMode: 'autopilot', kevinFile: 1,
+          transfers: {},
+          challenges: {},
+          debriefing: { plus: ['constancy'], delta: 'd_probe', custom: '', confidence: 2, saved: false },
+          tasks: {
+            '1.1': t(3, ['A'], 1, 78), '1.2': t(3, ['0,03', '0,3'], 2, 160), '1.3': t(4, ['Plan A', '300'], 3, 165), '1.4': t(2, [], 1, 81),
+            '2.1': t(3, ['1,6', '16'], 2, 129), '2.2': t(2, [], 1, 58), '3.1': t(2, [], 0, 45), '3.2': t(3, ['R=P/U²'], 3, 178),
+            '3.3': t(2, [], 1, 72), '4.1': t(1, [], 1, 86), '4.2': t(2, ['44'], 1, 79), '4.3': t(2, [], 1, 92),
+            'M.1': em(2, ['4 · m = r'], 2, 134, 'probier', true),
+            'M.2': em(3, ['WWA:10,10,10', 'I=0,025'], 2, 156, 'probier', true),
+            'M.3': em(2, ['2a-2'], 2, 142, 'probier', false, false)
+          }
+        },
+        {
+          id: 'd12', name: 'SO_12 (Sofia)', exportedAt: '2026-12-21T08:40:00Z', coins: 82, earnedCoins: 635, aura: 2290, rank: 'Meister-Kandidat',
+          plainLang: false, probeMode: 'arcade', kevinFile: 3,
+          transfers: { T1: true, T2: true, T4: true },
+          challenges: { C1: true, C2: true, C3: true, C4: true },
+          debriefing: { plus: ['vao','units','constancy','brackets','denom'], delta: 'd_probe', custom: 'Zahlenprobe geht am schnellsten.', confidence: 4, saved: true },
+          tasks: {
+            '1.1': t(2, [], 0, 39), '1.2': t(1, [], 0, 56), '1.3': t(2, [], 0, 64), '1.4': t(2, [], 0, 49),
+            '2.1': t(1, [], 0, 51), '2.2': t(2, [], 0, 37), '3.1': t(2, [], 0, 33), '3.2': t(2, [], 1, 86),
+            '3.3': t(2, [], 0, 45), '4.1': t(1, [], 0, 55), '4.2': t(1, [], 0, 37), '4.3': t(2, [], 0, 52),
+            'M.1': em(1, [], 0, 64, 'struktur', true), 'M.2': em(1, [], 0, 68, 'beide', true),
+            'M.3': em(1, [], 0, 78, 'struktur', true), 'M.4': em(2, ['dyn:quad'], 1, 96, 'probier', true),
+            'F.1': t(2, [], 0, 49), 'F.2': t(2, [], 0, 41),
+            'E.1': t(2, [], 0, 44), 'E.2': t(3, ['0,04'], 1, 98), 'E.3': t(2, [], 1, 78), 'E.4': t(3, ['316'], 2, 116)
+          }
+        }
+      ];
+      barrierFilter = 'all';
+      typeFilter = 'all';
+      renderAll();
+      showToast('Demo-Klassensatz (12 Azubis · 23 Aufgaben + ECU + Debriefing) geladen!');
+    }
+  </script>
+</body>
+</html>
