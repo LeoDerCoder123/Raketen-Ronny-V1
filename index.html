@@ -2147,35 +2147,97 @@
       from { transform: translateX(-4px); opacity: 0.65; }
       to { transform: translateX(4px); opacity: 0.95; }
     }
-    .radar-meter-wrap {
-      margin: 0 auto 0.5rem;
-      max-width: 340px;
-      text-align: left;
-    }
-    .radar-meter-lbls {
+    .radar-level-row {
       display: flex;
       justify-content: space-between;
-      font-size: 0.68rem;
-      font-weight: 900;
-      color: var(--muted);
-      margin-bottom: 0.2rem;
+      align-items: center;
+      gap: 0.4rem;
+      margin: 0 auto 0.48rem;
+      max-width: 340px;
+      flex-wrap: wrap;
     }
-    .radar-meter-track {
-      height: 11px;
-      border: 2px solid var(--ink);
+    .radar-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.16rem 0.56rem;
       border-radius: 999px;
-      background: #E2E8F0;
+      border: 2px solid var(--ink);
+      font-size: 0.72rem;
+      font-weight: 900;
+      background: #FFFFFF;
+      color: var(--ink);
+    }
+    .radar-pill.lv-2 { background: #FEF9C3; color: #713F12; }
+    .radar-pill.lv-3 { background: #FFEDD5; color: #9A3412; }
+    .radar-pill.lv-4 { background: #FEE2E2; color: #991B1B; }
+    .radar-pill.lv-5 { background: #18181B; color: #FACC15; border-color: #DC2626; }
+    .radar-pill.combo-on { background: #DBEAFE; color: #1E3A8A; }
+    .radar-pill.combo-max { background: #FACC15; color: #18181B; }
+    .radar-scene-box[data-state="bluff"] { background: #E0F2FE; }
+    .radar-svg .layer-bluff { display: none; }
+    .radar-scene-box[data-state="bluff"] .layer-bluff { display: inline; }
+    .radar-scene-box[data-state="bluff"] .radar-beacon-dome { fill: #38BDF8; }
+    .radar-bluff-walk {
+      animation: radarBluffWalk 0.85s linear forwards;
+    }
+    @keyframes radarBluffWalk {
+      from { transform: translateX(-18px); opacity: 0.85; }
+      to { transform: translateX(26px); opacity: 0.15; }
+    }
+    .radar-float-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
       overflow: hidden;
+      z-index: 5;
     }
-    .radar-meter-fill {
-      height: 100%;
-      width: 15%;
-      background: #16A34A;
-      transition: width 0.1s linear, background 0.2s ease;
+    .radar-float-pop {
+      position: absolute;
+      left: 50%;
+      top: 14%;
+      transform: translate(-50%, 0);
+      font-weight: 900;
+      font-size: 0.76rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: #FEF08A;
+      color: var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      white-space: nowrap;
+      max-width: 92%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      animation: radarFloatUp 0.85s ease-out forwards;
     }
-    .radar-stage[data-state="warn"] .radar-meter-fill { background: #EAB308; }
-    .radar-stage[data-state="danger"] .radar-meter-fill,
-    .radar-stage[data-state="busted"] .radar-meter-fill { background: #DC2626; }
+    .radar-float-pop.ok { background: #BBF7D0; color: #14532D; }
+    .radar-float-pop.bluff { background: #BAE6FD; color: #0C4A6E; }
+    .radar-float-pop.warn { background: #FED7AA; color: #7C2D12; }
+    @keyframes radarFloatUp {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.85); }
+      20% { opacity: 1; transform: translate(-50%, -4px) scale(1.05); }
+      100% { opacity: 0; transform: translate(-50%, -34px) scale(0.95); }
+    }
+    .radar-stop-link {
+      display: block;
+      margin: 0.45rem auto 0;
+      background: none;
+      border: 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .radar-spoon-bob {
+      transform-origin: 100px 62px;
+      animation: radarSpoonBob 0.36s ease-in-out infinite alternate;
+    }
+    @keyframes radarSpoonBob {
+      from { transform: translateY(0) rotate(-6deg); }
+      to { transform: translateY(-5px) rotate(10deg); }
+    }
     .radar-state-badge {
       display: inline-block;
       margin-bottom: 0.32rem;
@@ -2187,6 +2249,7 @@
       background: #BBF7D0;
       color: #14532D;
     }
+    .radar-stage[data-state="bluff"] .radar-state-badge { background: #BAE6FD; color: #0C4A6E; }
     .radar-stage[data-state="warn"] .radar-state-badge { background: #FEF08A; color: #713F12; }
     .radar-stage[data-state="danger"] .radar-state-badge,
     .radar-stage[data-state="busted"] .radar-state-badge { background: #DC2626; color: #FFFFFF; }
@@ -8224,12 +8287,44 @@
       }, 260);
     }
 
-    // MINIGAME B: „MEISTER-RADAR / CHEF-ALARM“ (Persistentes animiertes Ligne-Claire-SVG + Warnleuchte + Annäherungsbalken)
-    let mgRadar = { running: false, score: 0, state: 'safe', tick: 0, nextSwitch: 18, busted: false, banked: false };
+    // MINIGAME B: „MEISTER-RADAR / CHEF-ALARM“ (Ohne Spoiler-Balken! 5 Alarm-Stufen, Bluffs, Doppel-Checks & Kombo)
+    let mgRadar = {
+      running: false, score: 0, state: 'safe', elapsedMs: 0, phaseDurMs: 2200,
+      lastTs: 0, scoreAccMs: 0, holdStreakMs: 0, idleMs: 0, dangerElapsedMs: 0,
+      combo: 1, level: 1, isBluff: false, pendingDouble: false, closeCallArmed: false,
+      closeCalls: 0, bluffsSurvived: 0, busted: false, banked: false, recorded: false,
+      newRecord: false, goalToastShown: false, lastNote: ''
+    };
     let mgRadarHolding = false;
+
+    function radarLevelForScore(score) {
+      if (score >= 240) return { lv: 5, name: 'Paranoia', safe: [650, 1450], warn: [250, 350], danger: [680, 1150], bluffP: 0.42, doubleP: 0.40, tickPts: 3 };
+      if (score >= 150) return { lv: 4, name: 'Heiß',     safe: [850, 1850], warn: [330, 480], danger: [750, 1250], bluffP: 0.38, doubleP: 0.32, tickPts: 3 };
+      if (score >= 90)  return { lv: 3, name: 'Nervös',   safe: [1100, 2300], warn: [460, 680], danger: [850, 1350], bluffP: 0.32, doubleP: 0.24, tickPts: 2 };
+      if (score >= 40)  return { lv: 2, name: 'Aufmerksam', safe: [1400, 2750], warn: [650, 950], danger: [920, 1450], bluffP: 0.24, doubleP: 0.08, tickPts: 2 };
+      return { lv: 1, name: 'Entspannt', safe: [1750, 3100], warn: [920, 1300], danger: [950, 1500], bluffP: 0.0, doubleP: 0.0, tickPts: 2 };
+    }
+
+    function radarRandRange(arr) {
+      return Math.round(arr[0] + Math.random() * (arr[1] - arr[0]));
+    }
+
+    function spawnRadarPopup(text, cls) {
+      const layer = document.getElementById('radar-float-layer');
+      if (!layer) return;
+      while (layer.children.length >= 1) {
+        layer.removeChild(layer.firstChild);
+      }
+      const el = document.createElement('div');
+      el.className = 'radar-float-pop' + (cls ? ' ' + cls : '');
+      el.textContent = text;
+      layer.appendChild(el);
+      setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 880);
+    }
 
     function radarSceneSvg(state, holding) {
       return '<div id="radar-scene-box" class="radar-scene-box" data-state="' + state + '" data-holding="' + (holding ? '1' : '0') + '">'
+        + '<div id="radar-float-layer" class="radar-float-layer" aria-hidden="true"></div>'
         + '<svg class="radar-svg" viewBox="0 0 320 132" aria-hidden="true">'
         + '<defs>'
         + '<linearGradient id="radWarnBeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FACC15" stop-opacity="0.72"/><stop offset="100%" stop-color="#FACC15" stop-opacity="0"/></linearGradient>'
@@ -8249,11 +8344,11 @@
         + '<circle cx="62" cy="41" r="15" fill="#FDE68A" stroke="#18181B" stroke-width="2.5"/>'
         + '<path d="M 48 36 Q 62 22 76 35 L 74 39 Q 62 28 48 38 Z" fill="#18181B"/>'
         + '<rect x="46" y="56" width="32" height="18" rx="6" fill="#2563EB" stroke="#18181B" stroke-width="2.3"/>'
-        // Holding: Puddingbecher mit Löffel/Gabel
+        // Holding: Puddingbecher mit wackelnder Gabel
         + '<g class="layer-holding">'
         + '<polygon points="86,62 114,62 109,78 91,78" fill="#78350F" stroke="#18181B" stroke-width="2.2"/>'
         + '<ellipse cx="100" cy="62" rx="13" ry="4" fill="#FFFDF7" stroke="#18181B" stroke-width="1.6"/>'
-        + '<line x1="104" y1="48" x2="100" y2="62" stroke="#94A3B8" stroke-width="2.4" stroke-linecap="round"/>'
+        + '<line class="radar-spoon-bob" x1="104" y1="46" x2="100" y2="62" stroke="#94A3B8" stroke-width="2.6" stroke-linecap="round"/>'
         + '<rect x="82" y="34" width="38" height="16" rx="6" fill="#FEF08A" stroke="#18181B" stroke-width="1.8"/>'
         + '<text x="101" y="45" font-size="8.5" font-weight="900" text-anchor="middle" fill="#713F12">PUDDING</text>'
         + '</g>'
@@ -8269,6 +8364,11 @@
         + '<rect x="134" y="34" width="66" height="22" rx="7" fill="#FEF08A" stroke="#18181B" stroke-width="2"/>'
         + '<text x="167" y="48" font-size="8.5" font-weight="900" text-anchor="middle" fill="#18181B">Psst – Schritte!</text>'
         + '</g>'
+        // Bluff: Nur vorbeigegangen
+        + '<g class="layer-bluff">'
+        + '<rect x="128" y="34" width="76" height="22" rx="7" fill="#BAE6FD" stroke="#18181B" stroke-width="2"/>'
+        + '<text x="166" y="48" font-size="8.2" font-weight="900" text-anchor="middle" fill="#0C4A6E">Nur vorbei!</text>'
+        + '</g>'
         // Rundumleuchte über der Tür
         + '<rect x="241" y="22" width="26" height="6" rx="2" fill="#334155" stroke="#18181B" stroke-width="2"/>'
         + '<path class="radar-beacon-dome" d="M 245 22 L 247 10 Q 254 5 261 10 L 263 22 Z" stroke="#18181B" stroke-width="2.2"/>'
@@ -8278,7 +8378,7 @@
         // Safe: ruhiges Milchglas
         + '<g class="layer-safe">'
         + '<rect x="236" y="48" width="36" height="14" rx="4" fill="#DCFCE7" stroke="#15803D" stroke-width="1.5"/>'
-        + '<text x="254" y="58" font-size="8.5" font-weight="900" text-anchor="middle" fill="#15803D">SICHER</text>'
+        + '<text x="254" y="58" font-size="8.5" font-weight="900" text-anchor="middle" fill="#15803D">RUHIG</text>'
         + '</g>'
         // Warn: Schatten & Schallwellen vor der Tür
         + '<g class="layer-warn">'
@@ -8291,7 +8391,14 @@
         + '<path d="M 203 42 Q 195 53 203 64" fill="none" stroke="#CA8A04" stroke-width="2.2" stroke-linecap="round"/>'
         + '</g>'
         + '</g>'
-        // Danger: Türspalt + Meister-Kappe & Klemmbrett
+        // Bluff: Schatten läuft quer vorbei
+        + '<g class="layer-bluff">'
+        + '<g class="radar-bluff-walk">'
+        + '<circle cx="250" cy="50" r="7.5" fill="#64748B" opacity="0.55"/>'
+        + '<path d="M 239 68 Q 250 56 261 68 Z" fill="#64748B" opacity="0.55"/>'
+        + '</g>'
+        + '</g>'
+        // Danger: Türspalt + Meister-Kappe
         + '<g class="layer-danger">'
         + '<rect x="220" y="32" width="12" height="68" fill="#18181B"/>'
         + '<rect x="228" y="38" width="52" height="32" rx="4" fill="#FECACA" stroke="#DC2626" stroke-width="2.2"/>'
@@ -8305,24 +8412,43 @@
         + '</svg></div>';
     }
 
-    function radarProgressPct() {
-      const ratio = Math.min(1, Math.max(0, mgRadar.tick / Math.max(1, mgRadar.nextSwitch)));
-      if (mgRadar.state === 'danger' || mgRadar.busted) return Math.round(86 + ratio * 14);
-      if (mgRadar.state === 'warn') return Math.round(48 + ratio * 34);
-      return Math.round(10 + ratio * 32);
-    }
-
     function radarStateLabel(state, busted) {
       if (busted) return 'ERWISCHT · CHEF-ALARM AUSGELÖST!';
-      if (state === 'danger') return 'CHEF-ALARM! MEISTER AM FENSTER!';
-      if (state === 'warn') return 'SCHRITTE IM FLUR!';
-      return 'SICHER · HALLE RUHIG';
+      if (state === 'danger') return 'CHEF-ALARM! SOFORT LOSLASSEN!';
+      if (state === 'warn') return 'SCHRITTE AM FENSTER!';
+      if (state === 'bluff') return 'FEHLALARM · NUR VORBEIGEGANGEN!';
+      return 'FREIE BAHN · LÖFFELN!';
+    }
+
+    function saveRadarRunStats() {
+      if (!S.highscores) S.highscores = { wrench: 0, radar: 0, scope: 0, sprint: 0, sprintDist: 0, wuppertal: 0 };
+      if (mgRadar.score > (S.highscores.radar || 0)) {
+        S.highscores.radar = mgRadar.score;
+        mgRadar.newRecord = true;
+        save();
+      }
+      if (window.ECUHighlight && !mgRadar.recorded) {
+        mgRadar.recorded = true;
+        ECUHighlight.recordRadarPoints(mgRadar.score);
+      }
+      if (mgRadar.score >= 80) unlockSticker('radar');
     }
 
     function setRadarHold(val) {
       if (!mgRadar.running) return;
-      if (val && !mgRadarHolding) playSound('click');
-      mgRadarHolding = !!val;
+      const next = !!val;
+      if (next && !mgRadarHolding) {
+        playSound('click');
+        mgRadar.idleMs = 0;
+      } else if (!next && mgRadarHolding) {
+        if (mgRadar.state === 'warn') {
+          mgRadar.closeCallArmed = true;
+          mgRadar.savedHoldStreakMs = mgRadar.holdStreakMs;
+        } else {
+          mgRadar.holdStreakMs = 0;
+        }
+      }
+      mgRadarHolding = next;
       const btn = document.getElementById('radar-hold');
       if (btn) btn.classList.toggle('holding', mgRadarHolding);
       updateRadarDom();
@@ -8333,10 +8459,8 @@
       stopInteractiveTimers();
       mgRadar.running = false;
       mgRadar.banked = true;
-      if (!S.highscores) S.highscores = { wrench: 0, radar: 0, scope: 0, sprint: 0, sprintDist: 0, wuppertal: 0 };
-      if (mgRadar.score > S.highscores.radar) { S.highscores.radar = mgRadar.score; save(); }
-      if (window.ECUHighlight && !mgRadar.recorded) { mgRadar.recorded = true; ECUHighlight.recordRadarPoints(mgRadar.score); }
-      if (mgRadar.score >= 80) unlockSticker('radar');
+      mgRadarHolding = false;
+      saveRadarRunStats();
       playSound('fanfare');
       spawnConfetti(30);
       if (activeDrawer === 'mg_radar') renderDrawer();
@@ -8347,42 +8471,47 @@
       const bestEl = document.getElementById('radar-hud-best');
       const stage = document.getElementById('radar-stage');
       const sceneBox = document.getElementById('radar-scene-box');
-      const meterFill = document.getElementById('radar-meter-fill');
       const badge = document.getElementById('radar-badge');
       const st = document.getElementById('radar-status');
-      const goalBanner = document.getElementById('radar-goal-banner');
+      const lvPill = document.getElementById('radar-lv-pill');
+      const comboPill = document.getElementById('radar-combo-pill');
+      const cfg = radarLevelForScore(mgRadar.score);
+      const curState = mgRadar.busted ? 'busted' : mgRadar.state;
       if (scoreEl) scoreEl.textContent = 'Punkte: ' + mgRadar.score;
       if (bestEl) bestEl.textContent = 'Rekord: ' + ((S.highscores && S.highscores.radar) || 0);
-      if (stage) stage.setAttribute('data-state', mgRadar.busted ? 'busted' : mgRadar.state);
+      if (stage) stage.setAttribute('data-state', curState);
       if (sceneBox) {
-        sceneBox.setAttribute('data-state', mgRadar.busted ? 'busted' : mgRadar.state);
+        sceneBox.setAttribute('data-state', curState);
         sceneBox.setAttribute('data-holding', mgRadarHolding ? '1' : '0');
       }
-      if (meterFill) meterFill.style.width = radarProgressPct() + '%';
+      if (lvPill) {
+        lvPill.className = 'radar-pill lv-' + cfg.lv;
+        lvPill.textContent = 'Stufe ' + cfg.lv + ' · ' + cfg.name;
+      }
+      if (comboPill) {
+        comboPill.className = 'radar-pill' + (mgRadar.combo >= 3 ? ' combo-max' : mgRadar.combo === 2 ? ' combo-on' : '');
+        comboPill.textContent = 'Kombo ×' + mgRadar.combo;
+      }
       if (badge) badge.textContent = radarStateLabel(mgRadar.state, mgRadar.busted);
       if (st) {
-        st.textContent = mgRadar.state === 'danger' ? 'MEISTER SCHAUT REIN! Finger weg – ernst aufs DIN-Blatt starren!'
-          : mgRadar.state === 'warn' ? 'Schritte im Flur! Gleich loslassen…'
-          : mgRadarHolding ? 'Heimlich am Pudding löffeln… (+Punkte laufen!)' : 'Emilio starrt hochkonzentriert aufs DIN-Blatt.';
-      }
-      if (goalBanner && mgRadar.score >= 80 && !goalBanner.dataset.shown) {
-        goalBanner.dataset.shown = '1';
-        goalBanner.innerHTML = '<div class="fb fb-ok" style="margin-bottom:0.55rem;">🏆 <b>80+ Punkte!</b> Sticker „Meister-Radar“ gesichert – du kannst jetzt sauber beenden oder weiter auf Rekordjagd gehen!</div>'
-          + '<button type="button" class="btn btn-g" style="width:100%;margin-bottom:0.5rem;" onclick="bankRadarScore()">✅ Schicht sauber beenden &amp; Punkte sichern</button>';
+        st.textContent = mgRadar.state === 'danger' ? 'Tür offen! Finger weg, bis er wieder weg ist!'
+          : mgRadar.state === 'warn' ? 'Schatten im Milchglas – Risiko oder schnell loslassen?'
+          : mgRadar.state === 'bluff' ? (mgRadar.lastNote || 'Fehlalarm! Er ist nur vorbeigegangen!')
+          : mgRadarHolding ? 'Heimlich Pudding löffeln… je länger, desto höher die Kombo!'
+          : (mgRadar.idleMs >= 2600 ? 'Pudding wird warm! Halte gedrückt, sonst sinkt die Kombo.' : 'DIN-Blatt hoch – halte gedrückt, um Punkte zu sammeln.');
       }
     }
 
     function renderRadarGame(box) {
       const hs = (S.highscores && S.highscores.radar) || 0;
+      const cfg = radarLevelForScore(mgRadar.score);
       const curState = mgRadar.busted ? 'busted' : mgRadar.state;
       const statusTxt = mgRadar.busted
-        ? 'ERWISCHT! Meister: „Schöner Pudding, Emilio – und dein Schaltplan steht auf dem Kopf!“'
+        ? (mgRadar.newRecord ? '🏆 NEUER REKORD: ' : 'Erwischt bei ') + mgRadar.score + ' Pkt.! Meister: „Schöner Pudding – und dein Schaltplan steht auf dem Kopf!“'
         : mgRadar.banked
-          ? '✅ SAUBER ABGELIEFERT! ' + mgRadar.score + ' Punkte sicher nach Hause gebracht – kein Arbeitszeitbetrug nachweisbar!'
-          : !mgRadar.running ? 'Halte den Button (oder Leertaste) gedrückt, um heimlich Pudding zu essen. Sobald die Warnleuchte angeht: sofort loslassen!'
-          : mgRadar.state === 'danger' ? 'MEISTER SCHAUT REIN! Finger weg – ernst aufs DIN-Blatt starren!'
-          : mgRadar.state === 'warn' ? 'Schritte im Flur! Gleich loslassen…'
-          : mgRadarHolding ? 'Heimlich am Pudding löffeln… (+Punkte laufen!)' : 'Emilio starrt hochkonzentriert aufs DIN-Blatt.';
+          ? '✅ Sicher beendet: ' + mgRadar.score + ' Pkt. (' + mgRadar.closeCalls + '× knapp entkommen, ' + mgRadar.bluffsSurvived + '× eiskalt).'
+          : !mgRadar.running ? '<b>Halten = Pudding löffeln</b> (+Punkte &amp; Kombo). <b>Loslassen = DIN-Blatt hoch</b>, sobald der Meister die Tür aufreißt!'
+          : 'DIN-Blatt hoch – halte gedrückt, um Punkte zu sammeln.';
 
       const sceneHtml = mgRadar.busted
         ? '<div class="radar-busted-wrap"><div class="radar-busted-stamp">CHEF-ALARM AUSGELÖST!</div>'
@@ -8390,22 +8519,16 @@
         : radarSceneSvg(curState, mgRadarHolding);
 
       box.innerHTML = '<div class="drawer-head"><h3>' + uiIcon('radar', 21) + ' Chef-Alarm (Meister-Radar)</h3><button class="btn" aria-label="Schließen" onclick="closeDrawer()">✕</button></div>'
-        + '<div class="mg-hud"><span id="radar-hud-score">Punkte: ' + mgRadar.score + '</span><span id="radar-hud-best">Rekord: ' + hs + '</span><span>Ziel: 80 Pkt.</span></div>'
+        + '<div class="mg-hud"><span id="radar-hud-score">Punkte: ' + mgRadar.score + '</span><span id="radar-hud-best">Rekord: ' + hs + '</span><span>Sticker: 80</span></div>'
         + '<div id="radar-stage" class="radar-stage" data-state="' + curState + '">'
         + '<div class="radar-hazard-bar" aria-hidden="true"></div>'
-        + sceneHtml
-        + '<div class="radar-meter-wrap">'
-        + '<div class="radar-meter-lbls"><span>Ruhe</span><span>Schritte</span><span>TÜR GEHT AUF!</span></div>'
-        + '<div class="radar-meter-track"><div id="radar-meter-fill" class="radar-meter-fill" style="width:' + (mgRadar.running ? radarProgressPct() : (mgRadar.busted ? 100 : 12)) + '%;"></div></div>'
+        + '<div class="radar-level-row">'
+        + '<span id="radar-lv-pill" class="radar-pill lv-' + cfg.lv + '">Stufe ' + cfg.lv + ' · ' + cfg.name + '</span>'
+        + '<span id="radar-combo-pill" class="radar-pill' + (mgRadar.combo >= 3 ? ' combo-max' : mgRadar.combo === 2 ? ' combo-on' : '') + '">Kombo ×' + mgRadar.combo + '</span>'
         + '</div>'
+        + sceneHtml
         + '<span id="radar-badge" class="radar-state-badge">' + radarStateLabel(mgRadar.state, mgRadar.busted) + '</span>'
         + '<div id="radar-status" style="font-weight:800;font-size:0.86rem;min-height:2.4em;">' + statusTxt + '</div>'
-        + '</div>'
-        + '<div id="radar-goal-banner" ' + (mgRadar.running && mgRadar.score >= 80 ? 'data-shown="1"' : '') + '>'
-        + (mgRadar.running && mgRadar.score >= 80
-            ? '<div class="fb fb-ok" style="margin-bottom:0.55rem;">🏆 <b>80+ Punkte!</b> Sticker „Meister-Radar“ gesichert – du kannst jetzt sauber beenden oder weiter auf Rekordjagd gehen!</div>'
-              + '<button type="button" class="btn btn-g" style="width:100%;margin-bottom:0.5rem;" onclick="bankRadarScore()">✅ Schicht sauber beenden &amp; Punkte sichern</button>'
-            : '')
         + '</div>'
         + (mgRadar.running
           ? '<button type="button" id="radar-hold" class="radar-hold-btn ' + (mgRadarHolding ? 'holding' : '') + '"'
@@ -8415,55 +8538,149 @@
             + ' onpointerleave="setRadarHold(false)"'
             + ' onpointercancel="setRadarHold(false)">'
             + '🍮 GEDRÜCKT HALTEN (Maus / Touch / Leertaste)</button>'
-          : '<button type="button" class="btn btn-g btn-lg" style="width:100%;justify-content:center;" onclick="startRadarGame()">▶️ Schicht-Simulator starten!</button>');
+            + '<button type="button" class="radar-stop-link" onclick="bankRadarScore()">Runde vorzeitig beenden &amp; sichern</button>'
+          : '<button type="button" class="btn btn-g btn-lg" style="width:100%;justify-content:center;" onclick="startRadarGame()">' + (mgRadar.busted || mgRadar.banked ? '🔁 Nochmal spielen!' : '▶️ Los geht’s!') + '</button>');
+      if (mgRadar.running) updateRadarDom();
     }
 
     function startRadarGame() {
       stopInteractiveTimers();
-      mgRadar = { running: true, score: 0, state: 'safe', tick: 0, nextSwitch: 14 + Math.floor(Math.random() * 14), busted: false, banked: false, recorded: false };
+      const cfg0 = radarLevelForScore(0);
+      mgRadar = {
+        running: true, score: 0, state: 'safe', elapsedMs: 0, phaseDurMs: radarRandRange(cfg0.safe),
+        lastTs: Date.now(), scoreAccMs: 0, holdStreakMs: 0, idleMs: 0, dangerElapsedMs: 0,
+        combo: 1, level: 1, isBluff: false, pendingDouble: false, closeCallArmed: false,
+        closeCalls: 0, bluffsSurvived: 0, busted: false, banked: false, recorded: false,
+        newRecord: false, goalToastShown: false, lastNote: ''
+      };
       mgRadarHolding = false;
       playSound('click');
       renderDrawer();
       mgTimer = setInterval(() => {
-        mgRadar.tick++;
-        if (mgRadar.state === 'safe' && mgRadarHolding) {
-          mgRadar.score += 3;
-          if (mgRadar.score >= 80 && (!S.stickers || !S.stickers.radar)) {
-            unlockSticker('radar');
-            spawnConfetti(28);
-          }
-        } else if (mgRadar.state === 'warn' && mgRadarHolding) {
-          mgRadar.score += 1;
-        } else if (mgRadar.state === 'danger' && mgRadarHolding) {
-          stopInteractiveTimers();
-          mgRadar.running = false;
-          mgRadar.busted = true;
-          playSound('alarm');
-          if (!S.highscores) S.highscores = { wrench: 0, radar: 0, scope: 0 };
-          if (mgRadar.score > S.highscores.radar) { S.highscores.radar = mgRadar.score; save(); }
-          if (window.ECUHighlight && !mgRadar.recorded) { mgRadar.recorded = true; ECUHighlight.recordRadarPoints(mgRadar.score); }
-          if (activeDrawer === 'mg_radar') renderDrawer();
-          return;
+        if (!mgRadar.running) return;
+        const now = Date.now();
+        const dt = Math.min(120, Math.max(10, now - (mgRadar.lastTs || now)));
+        mgRadar.lastTs = now;
+        mgRadar.elapsedMs += dt;
+
+        const cfg = radarLevelForScore(mgRadar.score);
+        if (cfg.lv > mgRadar.level) {
+          mgRadar.level = cfg.lv;
+          spawnRadarPopup('STUFE ' + cfg.lv + ' · ' + cfg.name.toUpperCase() + '!', 'warn');
+          playSound('aura');
         }
-        if (mgRadar.tick >= mgRadar.nextSwitch) {
-          mgRadar.tick = 0;
+
+        if (mgRadar.state === 'danger') {
+          mgRadar.dangerElapsedMs += dt;
+          if (mgRadarHolding && mgRadar.dangerElapsedMs >= 160) {
+            stopInteractiveTimers();
+            mgRadar.running = false;
+            mgRadar.busted = true;
+            mgRadarHolding = false;
+            playSound('alarm');
+            saveRadarRunStats();
+            if (activeDrawer === 'mg_radar') renderDrawer();
+            return;
+          }
+        } else {
+          if (mgRadarHolding) {
+            mgRadar.idleMs = 0;
+            mgRadar.holdStreakMs += dt;
+            const prevCombo = mgRadar.combo;
+            mgRadar.combo = mgRadar.holdStreakMs >= 3600 ? 3 : mgRadar.holdStreakMs >= 1700 ? 2 : 1;
+            if (mgRadar.combo > prevCombo) spawnRadarPopup('KOMBO ×' + mgRadar.combo + '!', 'ok');
+            mgRadar.scoreAccMs += dt;
+            if (mgRadar.scoreAccMs >= 120) {
+              mgRadar.scoreAccMs -= 120;
+              const gain = cfg.tickPts * mgRadar.combo;
+              mgRadar.score += gain;
+              if (mgRadar.score % 12 < gain) spawnRadarPopup('+' + gain, '');
+              if (mgRadar.score >= 80 && !mgRadar.goalToastShown) {
+                mgRadar.goalToastShown = true;
+                unlockSticker('radar');
+                spawnConfetti(26);
+                spawnRadarPopup('🏆 80 PKT. STICKER!', 'ok');
+              }
+            }
+          } else {
+            mgRadar.scoreAccMs = 0;
+            if (mgRadar.state === 'safe') {
+              mgRadar.idleMs += dt;
+              if (mgRadar.idleMs >= 3200 && mgRadar.combo > 1) {
+                mgRadar.combo = 1;
+              }
+            }
+          }
+        }
+
+        // Phasenwechsel (kein sichtbarer Countdown!)
+        if (mgRadar.elapsedMs >= mgRadar.phaseDurMs) {
+          mgRadar.elapsedMs = 0;
           if (mgRadar.state === 'safe') {
             mgRadar.state = 'warn';
-            mgRadar.nextSwitch = 7 + Math.floor(Math.random() * 5);
+            mgRadar.closeCallArmed = false;
+            mgRadar.isBluff = Math.random() < cfg.bluffP;
+            mgRadar.phaseDurMs = radarRandRange(cfg.warn);
             playSound('click');
           } else if (mgRadar.state === 'warn') {
-            mgRadar.state = 'danger';
-            mgRadar.nextSwitch = 9 + Math.floor(Math.random() * 8);
-            playSound('alarm');
-          } else {
+            if (mgRadar.isBluff) {
+              mgRadar.state = 'bluff';
+              mgRadar.phaseDurMs = 780;
+              if (mgRadarHolding) {
+                mgRadar.score += 8;
+                mgRadar.bluffsSurvived++;
+                mgRadar.lastNote = 'Eiskalt durchgezogen! +8 Pkt. Bluff-Bonus!';
+                spawnRadarPopup('BLUFF! +8', 'bluff');
+                playSound('ok');
+              } else {
+                mgRadar.combo = 1;
+                mgRadar.holdStreakMs = 0;
+                mgRadar.lastNote = 'Fehlalarm – er ist nur vorbeigegangen!';
+                spawnRadarPopup('Nur vorbei…', 'bluff');
+              }
+              mgRadar.closeCallArmed = false;
+              mgRadar.savedHoldStreakMs = 0;
+            } else {
+              mgRadar.state = 'danger';
+              mgRadar.dangerElapsedMs = 0;
+              mgRadar.pendingDouble = Math.random() < cfg.doubleP;
+              mgRadar.phaseDurMs = radarRandRange(cfg.danger);
+              if (mgRadar.closeCallArmed && !mgRadarHolding) {
+                mgRadar.score += 12;
+                mgRadar.closeCalls++;
+                mgRadar.holdStreakMs = Math.max(mgRadar.holdStreakMs, mgRadar.savedHoldStreakMs || 0);
+                spawnRadarPopup('KNAPP! +12', 'ok');
+              }
+              mgRadar.closeCallArmed = false;
+              mgRadar.savedHoldStreakMs = 0;
+              playSound('alarm');
+            }
+          } else if (mgRadar.state === 'bluff') {
             mgRadar.state = 'safe';
-            mgRadar.nextSwitch = 14 + Math.floor(Math.random() * 14);
+            mgRadar.phaseDurMs = radarRandRange(cfg.safe);
+          } else {
+            // danger -> entweder schneller Doppel-Check oder zurück zu safe
+            if (mgRadar.pendingDouble) {
+              mgRadar.pendingDouble = false;
+              mgRadar.state = 'warn';
+              mgRadar.isBluff = false;
+              mgRadar.phaseDurMs = Math.max(240, Math.round(radarRandRange(cfg.warn) * 0.85));
+              spawnRadarPopup('DOPPEL-CHECK!', 'warn');
+              playSound('click');
+            } else {
+              mgRadar.state = 'safe';
+              mgRadar.phaseDurMs = radarRandRange(cfg.safe);
+            }
           }
-          if (!S.highscores) S.highscores = { wrench: 0, radar: 0, scope: 0 };
-          if (mgRadar.score > S.highscores.radar) { S.highscores.radar = mgRadar.score; save(); }
+          if (!S.highscores) S.highscores = { wrench: 0, radar: 0, scope: 0, sprint: 0, sprintDist: 0, wuppertal: 0 };
+          if (mgRadar.score > (S.highscores.radar || 0)) {
+            S.highscores.radar = mgRadar.score;
+            mgRadar.newRecord = true;
+            save();
+          }
         }
         updateRadarDom();
-      }, 110);
+      }, 50);
     }
 
     // MINIGAME C: „OSZILLOSKOP / PRÜFSTAND-TUNER“ (dt-zeitbasiert + echte Sinuswelle + LOCKED-Freeze)
@@ -12551,6 +12768,7 @@
 
     function autoPauseSprintOnHide() {
       if (sprintOpen && sp && sp.mode === 'playing') toggleSprintPause();
+      if (mgRadar.running && mgRadarHolding) setRadarHold(false);
     }
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) autoPauseSprintOnHide();
