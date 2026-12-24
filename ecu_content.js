@@ -379,6 +379,7 @@ window.ECU_CONTENT = {
         {
           "id": "m1_plate",
           "img": "ecu_m1_getriebe",
+          "aspect": "4 / 3",
           "label": {
             "normal": "Typenschild Riemengetriebe",
             "plain": "Hinweis 1: Typenschild am Getriebe"
@@ -393,15 +394,15 @@ window.ECU_CONTENT = {
               {
                 "id": "plate",
                 "label": "Typenschild",
-                "cx": 50,
-                "cy": 46,
+                "cx": 50.6,
+                "cy": 46.3,
                 "scale": 2.3,
                 "boxes": [
                   {
-                    "left": 37.8,
-                    "top": 35.8,
-                    "width": 23.8,
-                    "height": 20.2,
+                    "left": 40.5,
+                    "top": 37.2,
+                    "width": 20.2,
+                    "height": 18.2,
                     "tag": "Typenschild 4 : 1"
                   }
                 ]
@@ -412,6 +413,7 @@ window.ECU_CONTENT = {
         {
           "id": "m1_note",
           "img": "ecu_m1_getriebe",
+          "aspect": "4 / 3",
           "label": {
             "normal": "Kevins fettiger Schmier-Zettel",
             "plain": "Hinweis 2: Kevins Notizzettel"
@@ -426,15 +428,15 @@ window.ECU_CONTENT = {
               {
                 "id": "note",
                 "label": "Kevins Zettel",
-                "cx": 73,
-                "cy": 64,
+                "cx": 74.2,
+                "cy": 64.2,
                 "scale": 2.15,
                 "boxes": [
                   {
-                    "left": 62.6,
-                    "top": 50.0,
-                    "width": 21.4,
-                    "height": 28.2,
+                    "left": 63.4,
+                    "top": 49.5,
+                    "width": 21.6,
+                    "height": 29.5,
                     "tag": "Kevins Zettel"
                   }
                 ]
@@ -605,6 +607,7 @@ window.ECU_CONTENT = {
         {
           "id": "m2_diagram",
           "img": "ecu_m2_bms",
+          "aspect": "16 / 9",
           "label": {
             "normal": "BMS-Platinenansicht (Symbolbild)",
             "plain": "Hinweis 1: Batterie-Platine"
@@ -619,15 +622,15 @@ window.ECU_CONTENT = {
               {
                 "id": "cells",
                 "label": "3× x + 6 V",
-                "cx": 50,
-                "cy": 54,
-                "scale": 1.38,
+                "cx": 49.9,
+                "cy": 54.9,
+                "scale": 1.48,
                 "boxes": [
                   {
-                    "left": 24.5,
-                    "top": 33.5,
-                    "width": 52.0,
-                    "height": 41.0,
+                    "left": 24.4,
+                    "top": 33.8,
+                    "width": 51.0,
+                    "height": 42.2,
                     "tag": "GESAMT = 36 V · 3× x + 6 V"
                   }
                 ]
@@ -635,15 +638,15 @@ window.ECU_CONTENT = {
               {
                 "id": "ypin",
                 "label": "Abgriff y",
-                "cx": 82,
-                "cy": 41,
-                "scale": 2.0,
+                "cx": 83.5,
+                "cy": 36.8,
+                "scale": 2.2,
                 "boxes": [
                   {
-                    "left": 77.5,
-                    "top": 33.0,
-                    "width": 12.0,
-                    "height": 14.5,
+                    "left": 77.0,
+                    "top": 31.5,
+                    "width": 13.0,
+                    "height": 10.5,
                     "tag": "y = ?"
                   }
                 ]
@@ -654,6 +657,7 @@ window.ECU_CONTENT = {
         {
           "id": "m2_sticker",
           "img": "ecu_m2_bms",
+          "aspect": "16 / 9",
           "label": {
             "normal": "Kevins Zettel & Balancer-Aufkleber",
             "plain": "Hinweis 2: Zettel & Aufkleber"
@@ -668,22 +672,22 @@ window.ECU_CONTENT = {
               {
                 "id": "both",
                 "label": "Beide Fundstücke",
-                "cx": 56,
-                "cy": 68,
-                "scale": 1.12,
+                "cx": 60.5,
+                "cy": 64.5,
+                "scale": 1.25,
                 "boxes": [
                   {
                     "left": 74.8,
-                    "top": 46.0,
-                    "width": 19.2,
-                    "height": 29.0,
+                    "top": 44.5,
+                    "width": 22.2,
+                    "height": 32.5,
                     "tag": "Kevins Zettel"
                   },
                   {
-                    "left": 21.8,
-                    "top": 75.5,
-                    "width": 17.8,
-                    "height": 11.2,
+                    "left": 24.0,
+                    "top": 74.5,
+                    "width": 16.2,
+                    "height": 9.5,
                     "tag": "I_bal = 250 mA"
                   }
                 ]
@@ -691,15 +695,15 @@ window.ECU_CONTENT = {
               {
                 "id": "note",
                 "label": "Kevins Zettel",
-                "cx": 84.0,
-                "cy": 60.0,
-                "scale": 1.9,
+                "cx": 85.9,
+                "cy": 60.8,
+                "scale": 1.95,
                 "boxes": [
                   {
                     "left": 74.8,
-                    "top": 46.0,
-                    "width": 19.2,
-                    "height": 29.0,
+                    "top": 44.5,
+                    "width": 22.2,
+                    "height": 32.5,
                     "tag": "x + x + x + 6 = 36"
                   }
                 ]
@@ -707,15 +711,15 @@ window.ECU_CONTENT = {
               {
                 "id": "ibal",
                 "label": "Balancer-Aufkleber",
-                "cx": 30.8,
-                "cy": 80.5,
-                "scale": 2.1,
+                "cx": 32.1,
+                "cy": 79.2,
+                "scale": 2.25,
                 "boxes": [
                   {
-                    "left": 21.8,
-                    "top": 75.5,
-                    "width": 17.8,
-                    "height": 11.2,
+                    "left": 24.0,
+                    "top": 74.5,
+                    "width": 16.2,
+                    "height": 9.5,
                     "tag": "I_bal = 250 mA"
                   }
                 ]
@@ -917,6 +921,7 @@ window.ECU_CONTENT = {
         {
           "id": "m3_manual",
           "img": "ecu_m3_platine",
+          "aspect": "4 / 3",
           "label": {
             "normal": "Original-Werkstatthandbuch",
             "plain": "Hinweis 1: Werkstatthandbuch"
@@ -931,22 +936,22 @@ window.ECU_CONTENT = {
               {
                 "id": "page",
                 "label": "Seite 42",
-                "cx": 26,
-                "cy": 52,
-                "scale": 1.32,
+                "cx": 31.0,
+                "cy": 61.0,
+                "scale": 1.35,
                 "boxes": [
                   {
-                    "left": 25.5,
-                    "top": 29.5,
-                    "width": 20.0,
-                    "height": 19.5,
+                    "left": 24.5,
+                    "top": 38.5,
+                    "width": 17.5,
+                    "height": 18.0,
                     "tag": "a = 5 cm"
                   },
                   {
-                    "left": 12.2,
-                    "top": 61.5,
-                    "width": 38.6,
-                    "height": 25.0,
+                    "left": 13.2,
+                    "top": 65.5,
+                    "width": 37.0,
+                    "height": 20.5,
                     "tag": "L(a)-Formel"
                   }
                 ]
@@ -954,15 +959,15 @@ window.ECU_CONTENT = {
               {
                 "id": "formula",
                 "label": "Formel-Box",
-                "cx": 31,
-                "cy": 74,
+                "cx": 31.7,
+                "cy": 75.8,
                 "scale": 2.05,
                 "boxes": [
                   {
-                    "left": 12.2,
-                    "top": 61.5,
-                    "width": 38.6,
-                    "height": 25.0,
+                    "left": 13.2,
+                    "top": 65.5,
+                    "width": 37.0,
+                    "height": 20.5,
                     "tag": "L(a) = 3·(a+2) − (a−4)"
                   }
                 ]
@@ -973,6 +978,7 @@ window.ECU_CONTENT = {
         {
           "id": "m3_script",
           "img": "ecu_m3_platine",
+          "aspect": "4 / 3",
           "label": {
             "normal": "Kevins ECU-Code-Ausdruck",
             "plain": "Hinweis 2: Kevins Ausdruck"
@@ -987,22 +993,22 @@ window.ECU_CONTENT = {
               {
                 "id": "both",
                 "label": "LCD & Zettel",
-                "cx": 75,
-                "cy": 61,
+                "cx": 74.5,
+                "cy": 64.5,
                 "scale": 1.65,
                 "boxes": [
                   {
-                    "left": 57.5,
-                    "top": 35.5,
-                    "width": 38.5,
-                    "height": 32.5,
+                    "left": 59.8,
+                    "top": 40.0,
+                    "width": 30.2,
+                    "height": 22.8,
                     "tag": "ECU-Display"
                   },
                   {
-                    "left": 68.0,
-                    "top": 65.2,
-                    "width": 20.5,
-                    "height": 25.0,
+                    "left": 66.8,
+                    "top": 64.2,
+                    "width": 19.6,
+                    "height": 25.5,
                     "tag": "Kevins Notiz"
                   }
                 ]
@@ -1010,16 +1016,32 @@ window.ECU_CONTENT = {
               {
                 "id": "lcd",
                 "label": "ECU-Display",
-                "cx": 76.5,
-                "cy": 52.0,
-                "scale": 2.1,
+                "cx": 74.9,
+                "cy": 51.4,
+                "scale": 2.25,
                 "boxes": [
                   {
-                    "left": 57.5,
-                    "top": 35.5,
-                    "width": 38.5,
-                    "height": 32.5,
+                    "left": 59.8,
+                    "top": 40.0,
+                    "width": 30.2,
+                    "height": 22.8,
                     "tag": "3a + 2 − a − 4 = 2a − 2"
+                  }
+                ]
+              },
+              {
+                "id": "note",
+                "label": "Kevins Notiz",
+                "cx": 76.6,
+                "cy": 77.0,
+                "scale": 2.2,
+                "boxes": [
+                  {
+                    "left": 66.8,
+                    "top": 64.2,
+                    "width": 19.6,
+                    "height": 25.5,
+                    "tag": "Passt schon! – Kevin"
                   }
                 ]
               }
@@ -1211,6 +1233,7 @@ window.ECU_CONTENT = {
         {
           "id": "m4_notes",
           "img": "ecu_m4_matrix",
+          "aspect": "4 / 3",
           "label": {
             "normal": "Werkstatt-Klemmbrett (K1–K3)",
             "plain": "Hinweis 1: Deine 3 Notizzettel"
@@ -1225,15 +1248,15 @@ window.ECU_CONTENT = {
               {
                 "id": "pin",
                 "label": "ECU-Display",
-                "cx": 37.5,
-                "cy": 25.5,
+                "cx": 35.2,
+                "cy": 26.5,
                 "scale": 1.95,
                 "boxes": [
                   {
-                    "left": 18.2,
-                    "top": 6.5,
-                    "width": 38.6,
-                    "height": 38.2,
+                    "left": 14.5,
+                    "top": 10.5,
+                    "width": 41.5,
+                    "height": 32.0,
                     "tag": "[K1] − [K2] − [K3]"
                   }
                 ]
@@ -1244,6 +1267,7 @@ window.ECU_CONTENT = {
         {
           "id": "m4_cards",
           "img": "ecu_m4_matrix",
+          "aspect": "4 / 3",
           "label": {
             "normal": "Prüfstand-Formelbuch & Lastregler",
             "plain": "Hinweis 2: Formeln & Testzahlen"
@@ -1258,22 +1282,22 @@ window.ECU_CONTENT = {
               {
                 "id": "all",
                 "label": "Zettel & 6 Karten",
-                "cx": 51.5,
-                "cy": 60,
+                "cx": 52.0,
+                "cy": 60.5,
                 "scale": 1.15,
                 "boxes": [
                   {
                     "left": 47.6,
-                    "top": 26.0,
-                    "width": 18.2,
-                    "height": 22.8,
+                    "top": 26.2,
+                    "width": 18.6,
+                    "height": 23.2,
                     "tag": "TEST-Zettel"
                   },
                   {
-                    "left": 9.8,
-                    "top": 44.5,
-                    "width": 83.6,
-                    "height": 51.5,
+                    "left": 10.2,
+                    "top": 49.6,
+                    "width": 84.5,
+                    "height": 45.8,
                     "tag": "6 Formelkarten"
                   }
                 ]
@@ -1281,15 +1305,15 @@ window.ECU_CONTENT = {
               {
                 "id": "test",
                 "label": "TEST-Zettel",
-                "cx": 56.7,
-                "cy": 37.5,
+                "cx": 56.9,
+                "cy": 37.8,
                 "scale": 2.35,
                 "boxes": [
                   {
                     "left": 47.6,
-                    "top": 26.0,
-                    "width": 18.2,
-                    "height": 22.8,
+                    "top": 26.2,
+                    "width": 18.6,
+                    "height": 23.2,
                     "tag": "U=6 V · R=2 Ω · P=18 W"
                   }
                 ]

@@ -51,6 +51,7 @@
   let driveModalOpen = false;
   let drivePaused = false;
   let driveModalResult = null; // null | 'collision' | 'breakdown' | 'pass' | 'win'
+  let justUnlockedModuleId = null;
   let bgTrackImg = null;
   function getBgTrackImg() {
     if (!bgTrackImg) {
@@ -62,6 +63,15 @@
   function isAutopilotUnlocked(st) {
     if (!st || !st.ecu) return false;
     return Number(st.ecu.driveFails || 0) >= 3 || !!st.ecu.autopilotOverride;
+  }
+  function isPresenterOpen() {
+    return typeof presenterOpen !== 'undefined' && presenterOpen === true;
+  }
+  function isModuleFaultUnlocked(st, mid) {
+    if (isPresenterOpen()) return true;
+    if (!st || !ECU_KEYS.includes(mid)) return false;
+    if (st.done && st.done[mid]) return true;
+    return !!(st.ecu && st.ecu.faultTriggered && st.ecu.faultTriggered[mid]);
   }
   const ecuCoolCounts = {};
   let ecuCoolTimer = null;
@@ -305,6 +315,22 @@
     if (typeof st.ecu.drafts['M.3'].evalMoved !== 'boolean') st.ecu.drafts['M.3'].evalMoved = false;
     if (typeof st.ecu.drafts['M.3'].strukPick !== 'string') st.ecu.drafts['M.3'].strukPick = '';
     if (typeof st.ecu.drafts['M.4'].strukPick !== 'string') st.ecu.drafts['M.4'].strukPick = '';
+    if (!st.ecu.faultTriggered || typeof st.ecu.faultTriggered !== 'object') {
+      st.ecu.faultTriggered = {};
+    }
+    ECU_KEYS.forEach(mid => {
+      const prefix = mid.toLowerCase().replace('.', '') + '_';
+      const hasClue = Object.keys(st.ecu.clues || {}).some(cid => cid.startsWith(prefix) && st.ecu.clues[cid]);
+      const att = (st.diag && st.diag[mid] && Number(st.diag[mid].attempts || 0)) || 0;
+      const dr = st.ecu.drafts[mid];
+      const hasDraft = !!(dr && (
+        (mid === 'M.1' && (dr.pick || dr.crankR > 0 || dr.q1 || dr.q2 || dr.selfTestRan)) ||
+        (mid === 'M.2' && (dr.xRaw || dr.xSolved || dr.yPick || dr.iRaw || dr.sliderMoved || dr.strukPick)) ||
+        (mid === 'M.3' && ((dr.spots && dr.spots.length) || dr.spotSolved || dr.coefA || dr.constAbs || dr.termSolved || dr.lenRaw || dr.evalMoved || dr.strukPick)) ||
+        (mid === 'M.4' && ((dr.pin && dr.pin.some(Boolean)) || dr.pinSolved || (dr.cards && dr.cards.length) || dr.cardsSolved || dr.dynPick || dr.strukPick))
+      ));
+      st.ecu.faultTriggered[mid] = !!(st.ecu.faultTriggered[mid] || st.done[mid] || att > 0 || hasClue || hasDraft);
+    });
     return st;
   }
 
@@ -745,12 +771,16 @@
     driveModalOpen = false;
     const modal = document.getElementById('ecu-drive-modal');
     if (modal) modal.remove();
-    const hadFault = !!(obdState && !obdState.isSymptomOnly) || !!obdState;
+    const hadFault = !!(obdState && !obdState.isSymptomOnly) || !!obdState || !!justUnlockedModuleId;
+    if (justUnlockedModuleId) {
+      briefingCollapsed = true;
+      justUnlockedModuleId = null;
+    }
     renderEcuIntoActiveHost();
     if (hadFault) {
       setTimeout(() => {
-        const obdEl = document.getElementById('ecu-obd-box') || document.getElementById('ecu-module-host');
-        if (obdEl) try { obdEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+        const modEl = document.getElementById('ecu-module-host') || document.getElementById('ecu-obd-box');
+        if (modEl) try { modEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
       }, 60);
     }
   }
@@ -1227,6 +1257,11 @@
 
     if (!finalCheck.ok) {
       stopTestDrive();
+      if (!st.ecu.faultTriggered) st.ecu.faultTriggered = {};
+      const wasTriggered = !!st.ecu.faultTriggered[mid];
+      st.ecu.faultTriggered[mid] = true;
+      if (!wasTriggered) justUnlockedModuleId = mid;
+      safeSave();
       safePlay((sec && sec.breakdownFx && sec.breakdownFx.sound) || 'err');
       const brLine = content.testDriveAtmosphere && content.testDriveAtmosphere.radioLines.breakdown[mid];
       if (brLine) radioMsg = txt(brLine);
@@ -1741,15 +1776,115 @@
   /* ------------------------------------------------------------------------
      5. UI-RENDERING: ECU-GENERALPROBE (M.1 – M.4)
      ------------------------------------------------------------------------ */
+  function rectOverlapArea(a, b) {
+    const x = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
+    const y = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+    return x * y;
+  }
+
+  function adjustFocusTagPositions(stageEl) {
+    const stg = stageEl || document.getElementById('ecu-zoom-stage');
+    if (!stg) return;
+    const boxes = Array.from(stg.querySelectorAll('.ecu-focus-box'));
+    if (!boxes.length) return;
+    const sr = stg.getBoundingClientRect();
+    if (sr.width < 10 || sr.height < 10) return;
+
+    const placedTags = [];
+    const baseStates = boxes.map(box => {
+      const tag = box.querySelector('.ecu-focus-tag');
+      if (!tag) return null;
+      return {
+        box,
+        tag,
+        origRight: tag.classList.contains('is-right-aligned')
+      };
+    }).filter(Boolean);
+
+    const boxRects = boxes.map(b => b.getBoundingClientRect());
+    const variants = [
+      [],
+      ['is-right-aligned'],
+      ['is-below'],
+      ['is-below', 'is-right-aligned'],
+      ['is-inside'],
+      ['is-inside', 'is-right-aligned'],
+      ['is-inside-bottom'],
+      ['is-inside-bottom', 'is-right-aligned']
+    ];
+
+    baseStates.forEach((item, idx) => {
+      const { tag, origRight } = item;
+      const sibRects = boxRects.filter((_, j) => j !== idx);
+      let bestClasses = origRight ? ['is-right-aligned'] : [];
+      let bestPenalty = Infinity;
+
+      const order = origRight
+        ? variants.slice().sort((a, b) => (b.includes('is-right-aligned') ? 1 : 0) - (a.includes('is-right-aligned') ? 1 : 0))
+        : variants;
+
+      for (let v = 0; v < order.length; v++) {
+        const clsList = order[v];
+        tag.classList.remove('is-inside', 'is-below', 'is-inside-bottom', 'is-right-aligned');
+        clsList.forEach(c => tag.classList.add(c));
+        const tr = tag.getBoundingClientRect();
+
+        const outStage = (tr.left < sr.left - 1 || tr.right > sr.right + 1 || tr.top < sr.top - 1 || tr.bottom > sr.bottom + 1);
+        let overlapSib = 0;
+        for (let j = 0; j < sibRects.length; j++) {
+          overlapSib += rectOverlapArea(tr, sibRects[j]);
+        }
+        let overlapTag = 0;
+        for (let j = 0; j < placedTags.length; j++) {
+          overlapTag += rectOverlapArea(tr, placedTags[j]);
+        }
+
+        const penalty = (outStage ? 1e6 : 0) + overlapSib * 10 + overlapTag * 20;
+        if (penalty === 0) {
+          bestClasses = clsList;
+          bestPenalty = 0;
+          break;
+        }
+        if (penalty < bestPenalty) {
+          bestPenalty = penalty;
+          bestClasses = clsList;
+        }
+      }
+
+      tag.classList.remove('is-inside', 'is-below', 'is-inside-bottom', 'is-right-aligned');
+      bestClasses.forEach(c => tag.classList.add(c));
+      placedTags.push(tag.getBoundingClientRect());
+    });
+  }
+
+  function syncZoomStageAspect(img) {
+    if (!img) return;
+    const s = img.closest ? img.closest('.ecu-zoom-stage') : null;
+    if (!s) return;
+    if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+      s.style.aspectRatio = img.naturalWidth + ' / ' + img.naturalHeight;
+    }
+    s.classList.add('is-loaded');
+    adjustFocusTagPositions(s);
+  }
+
+  function hydrateCachedZoomStages() {
+    const imgs = document.querySelectorAll('.ecu-zoom-stage .ecu-zoom-img');
+    imgs.forEach(img => {
+      if (img.complete && img.naturalWidth > 0) syncZoomStageAspect(img);
+    });
+    const stg = document.getElementById('ecu-zoom-stage');
+    if (stg) adjustFocusTagPositions(stg);
+  }
+
   function renderEcuIntoActiveHost() {
-    const st = getS();
+    const st = ensureEcuState();
     if (!st) return;
     if (st.view === 'ecu') {
       const app = document.getElementById('app');
       if (app) renderEcuView(app);
     } else if (st.view === 'task' && ECU_KEYS.includes(st.taskKey)) {
-      const card = document.getElementById('task-card');
-      if (card) renderEcuModuleCard(card, st.taskKey);
+      API.open(st.taskKey);
     }
   }
 
@@ -1762,10 +1897,11 @@
       return;
     }
 
-    if (!activeModuleId || !ECU_KEYS.includes(activeModuleId)) {
-      activeModuleId = ECU_KEYS.includes(st.taskKey) ? st.taskKey : firstUnsolvedModule();
+    if (!activeModuleId || !ECU_KEYS.includes(activeModuleId) || !isModuleFaultUnlocked(st, activeModuleId)) {
+      activeModuleId = firstUnsolvedModule();
     }
     st.taskKey = activeModuleId;
+    const modUnlocked = isModuleFaultUnlocked(st, activeModuleId);
 
     const allDone = ecuAllDone();
     const langBtnLbl = st.plainLang ? content.ui.togglePlainLang.labelOn : content.ui.togglePlainLang.labelOff;
@@ -1773,7 +1909,11 @@
     let html = '<div class="ecu-toolbar">'
       + '<div class="ecu-toolbar-group">'
       + '<button type="button" class="btn" onclick="ECUHighlight.exitToHub()">← Zur Garage</button>'
-      + '<button type="button" class="btn btn-y" onclick="ECUHighlight.openHintsForActive()">' + (typeof uiIcon === 'function' ? uiIcon('bulb', 16) : '💡') + ' Tipps (' + activeModuleId + ')</button>'
+      + '<button type="button" class="btn btn-y" id="ecu-hints-btn" '
+      + (modUnlocked ? '' : 'disabled title="Tipps öffnen sich erst nach dem ersten Fehler auf der Teststrecke" ')
+      + 'onclick="ECUHighlight.openHintsForActive()">'
+      + (modUnlocked ? ((typeof uiIcon === 'function' ? uiIcon('bulb', 16) : '💡') + ' Tipps (' + activeModuleId + ')') : '🔒 Tipps (erst nach Fehler)')
+      + '</button>'
       + '</div>'
       + '<div class="ecu-toolbar-group">'
       + '<button type="button" class="ecu-lang-btn' + (st.plainLang ? ' is-on' : '') + '" title="' + escHtml(content.ui.togglePlainLang.tooltip) + '" onclick="ECUHighlight.togglePlainLang()">' + escHtml(langBtnLbl) + '</button>';
@@ -1853,15 +1993,14 @@
 
     const modHost = document.getElementById('ecu-module-host');
     if (modHost) renderEcuModuleCard(modHost, activeModuleId);
+    hydrateCachedZoomStages();
     drawTestDriveCanvas(!!(obdState && !obdState.isSymptomOnly));
   }
 
   function renderCompactTrackStripHtml(content, st) {
-    const firstOpen = firstUnsolvedModule();
-    const firstOpenIdx = ECU_KEYS.indexOf(firstOpen);
     const showAll = ecuAllDone();
-    // Überraschungs-Prinzip: Vor Abschluss nur gelöste + aktuell entdeckten Stopp anzeigen!
-    const visibleSectors = content.sectors.filter((sec, idx) => showAll || idx <= firstOpenIdx || !!st.done[sec.id]);
+    // Überraschungs-Prinzip & lineare Sperre: Nur gelöste oder bereits ausgelöste Fehler-Sektoren anzeigen!
+    const visibleSectors = content.sectors.filter(sec => showAll || !!st.done[sec.id] || isModuleFaultUnlocked(st, sec.id));
     const pills = visibleSectors.map(sec => {
       const done = !!st.done[sec.id];
       const isCur = activeModuleId === sec.id;
@@ -2002,8 +2141,9 @@
     const boxes = (refView && Array.isArray(refView.boxes)) ? refView.boxes : [];
     const isSpotlight = !isFull && boxes.length === 1;
     const boxesHtml = boxes.map(b => {
-      const tagInside = (b.top - y0) < (11 / scale);
-      const tagCls = 'ecu-focus-tag' + (tagInside ? ' is-inside' : '');
+      const tagInside = (b.top - y0) < (12 / scale);
+      const tagRight = ((b.left - x0) * scale > 56) || ((b.left + b.width - x0) * scale > 92);
+      const tagCls = 'ecu-focus-tag' + (tagInside ? ' is-inside' : '') + (tagRight ? ' is-right-aligned' : '');
       const style = 'left:' + b.left + '%;top:' + b.top + '%;width:' + b.width + '%;height:' + b.height + '%;';
       return '<div class="ecu-focus-box' + (isSpotlight ? ' is-spot' : '') + (isFull ? ' is-overview' : '') + '" style="' + style + '">'
         + (b.tag ? '<span class="' + tagCls + '">' + escHtml(b.tag) + '</span>' : '')
@@ -2024,13 +2164,14 @@
       : '';
 
     const imgTag = '<img class="ecu-zoom-img" src="bilder/' + escHtml(cl.img) + '.jpeg" alt="' + escHtml(txt(cl.label)) + '"'
-      + ' onload="var s=this.closest(\'.ecu-zoom-stage\');if(s)s.classList.add(\'is-loaded\');"'
+      + ' onload="ECUHighlight._syncZoomStageAspect(this)"'
       + ' onerror="this.style.display=\'none\';var s=this.closest(\'.ecu-zoom-stage\');if(s){s.classList.add(\'is-error\');var fb=s.querySelector(\'.ecu-zoom-fb\');if(fb)fb.style.display=\'flex\';}" />';
 
     const txStyle = 'transform:scale(' + lay.scale.toFixed(3) + ') translate(' + (-lay.x0).toFixed(3) + '%,' + (-lay.y0).toFixed(3) + '%);--ecu-z:' + lay.scale.toFixed(3) + ';';
+    const aspectStyle = 'aspect-ratio:' + escHtml(cl.aspect || '4 / 3') + ';';
 
     return barHtml
-      + '<div id="ecu-zoom-stage" class="ecu-zoom-stage' + (lay.isFull ? ' is-full' : ' is-zoomed') + '">'
+      + '<div id="ecu-zoom-stage" class="ecu-zoom-stage' + (lay.isFull ? ' is-full' : ' is-zoomed') + '" style="' + aspectStyle + '">'
       + '<div id="ecu-zoom-canvas" class="ecu-zoom-canvas" style="' + txStyle + '">'
       + imgTag
       + '<div id="ecu-focus-layer" class="ecu-focus-layer" aria-hidden="true">' + lay.boxesHtml + '</div>'
@@ -2045,6 +2186,29 @@
     const content = C();
     const mod = content && content.modules && content.modules[mid];
     if (!st || !mod) return;
+
+    if (!isModuleFaultUnlocked(st, mid)) {
+      const secIdx = Math.max(0, ECU_KEYS.indexOf(mid));
+      const startM = secIdx * 500;
+      const targetM = (secIdx + 1) * 500;
+      const pctDone = Math.round((secIdx / ECU_KEYS.length) * 100);
+      card.innerHTML = '<div class="ecu-lock-gate-card">'
+        + '<div class="ecu-lock-gate-head">'
+        + '<span class="comic-tag" style="margin-bottom:0;">🔒 Testfahrt erforderlich</span>'
+        + '<span class="ecu-lock-gate-range">Abschnitt: ' + startM.toLocaleString('de-DE') + ' m → ' + targetM.toLocaleString('de-DE') + ' m</span>'
+        + '</div>'
+        + '<h2 style="margin-bottom:0.4rem;">Erst Probefahrt starten, bis ein Fehler auftritt!</h2>'
+        + '<div class="speech avatar-bubble" style="margin:0.5rem 0 0.7rem;">'
+        + (typeof avatarHtml === 'function' ? avatarHtml('ronnie', true) : '')
+        + '<div><b>Raketen-Ronnie:</b> „Bevor wir auf Verdacht am Bordcomputer schrauben, fahren Emilio und du erstmal die Teststrecke hinter Halle 4 ab. Sobald der Scooter muckt, zeigt das OBD-Gerät den echten Fehler – und genau dann schaltet sich hier die Diagnose frei!“</div>'
+        + '</div>'
+        + '<div class="ecu-lock-gate-bar" aria-hidden="true"><div class="ecu-lock-gate-fill" style="width:' + Math.max(8, pctDone) + '%;"></div></div>'
+        + '<div style="display:flex;flex-wrap:wrap;gap:0.55rem;align-items:center;">'
+        + '<button type="button" id="ecu-gate-drive-btn" class="btn btn-g btn-lg" onclick="ECUHighlight.startDrive(false)">🚀 Testfahrt starten (ab ' + startM.toLocaleString('de-DE') + ' m)</button>'
+        + '<span style="font-size:0.78rem;font-weight:800;color:var(--muted);">Ziel: Probefahrt fahren, bis die nächste Störung auftritt.</span>'
+        + '</div></div>';
+      return;
+    }
 
     const done = !!st.done[mid];
     const profiActive = !!st.ecu.selfCheck[mid];
@@ -3064,18 +3228,32 @@
       if (!st) return;
       syncEcuHints();
       stopTestDrive();
-      activeModuleId = (optModId && ECU_KEYS.includes(optModId)) ? optModId : firstUnsolvedModule();
+      const firstOpen = firstUnsolvedModule();
+      let targetMid = (optModId && ECU_KEYS.includes(optModId)) ? optModId : firstOpen;
+      if (!isModuleFaultUnlocked(st, targetMid)) {
+        if (optModId && optModId !== firstOpen) {
+          safeToast('Erst Probefahrt fahren, bis der nächste Fehler auftritt!');
+        }
+        targetMid = firstOpen;
+      }
+      activeModuleId = targetMid;
       obdState = null;
       collisionState = null;
       lastCheckpointMsg = '';
       m2ScaleFb = null;
       st.view = 'ecu';
       st.taskKey = activeModuleId;
-      briefingCollapsed = Object.keys(st.ecu.clues || {}).length > 0 || ECU_KEYS.some(k => st.done[k]) || !!(optModId && optModId !== 'M.1');
+      briefingCollapsed = Object.keys(st.ecu.clues || {}).length > 0
+        || ECU_KEYS.some(k => st.done[k])
+        || isModuleFaultUnlocked(st, activeModuleId);
       safeSave();
       if (typeof render === 'function') render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
+    isModuleFaultUnlocked: function (mid) {
+      return isModuleFaultUnlocked(ensureEcuState(), mid);
+    },
+    _syncZoomStageAspect: syncZoomStageAspect,
 
     openDebriefing: function () {
       const st = ensureEcuState();
@@ -3151,6 +3329,7 @@
       driveModalOpen = false;
       drivePaused = false;
       driveModalResult = null;
+      justUnlockedModuleId = null;
       const _m = document.getElementById('ecu-drive-modal');
       if (_m) _m.remove();
       activeModuleId = null;
@@ -3188,6 +3367,10 @@
 
     openHintsForActive: function () {
       const st = ensureEcuState();
+      if (!isModuleFaultUnlocked(st, activeModuleId)) {
+        safeToast('Tipps öffnen sich erst, sobald der Fehler auf der Teststrecke aufgetreten ist!');
+        return;
+      }
       syncEcuHints();
       if (st) st.taskKey = activeModuleId;
       if (typeof openDrawer === 'function') openDrawer('hints');
@@ -3248,6 +3431,12 @@
     selectModule: function (mid) {
       const st = ensureEcuState();
       if (!st || !ECU_KEYS.includes(mid)) return;
+      if (!isModuleFaultUnlocked(st, mid)) {
+        safeToast('Erst Probefahrt fahren, bis der nächste Fehler auftritt!');
+        activeModuleId = firstUnsolvedModule();
+        renderEcuIntoActiveHost();
+        return;
+      }
       stopTestDrive();
       if (typeof clearHintTimerOnly === 'function') clearHintTimerOnly();
       pendingSubmit = false;
@@ -3265,7 +3454,7 @@
 
     openClue: function (cid) {
       const st = ensureEcuState();
-      if (!st) return;
+      if (!st || !isModuleFaultUnlocked(st, activeModuleId)) return;
       st.ecu.clues[cid] = true;
       if (activeClueId === cid) {
         activeClueId = null;
@@ -3295,11 +3484,39 @@
       const cl = mod && mod.clues && mod.clues.find(x => x.id === activeClueId);
       if (stageEl && canvasEl && focusEl && cl) {
         const lay = computeZoomLayout(cl, activeClueZoomId);
+        const prevTransform = window.getComputedStyle(canvasEl).transform;
+        const targetTransform = 'scale(' + lay.scale.toFixed(3) + ') translate(' + (-lay.x0).toFixed(3) + '%,' + (-lay.y0).toFixed(3) + '%)';
+
         stageEl.classList.toggle('is-full', lay.isFull);
         stageEl.classList.toggle('is-zoomed', !lay.isFull);
-        canvasEl.style.transform = 'scale(' + lay.scale.toFixed(3) + ') translate(' + (-lay.x0).toFixed(3) + '%,' + (-lay.y0).toFixed(3) + '%)';
+
+        canvasEl.style.transition = 'none';
+        canvasEl.style.transform = targetTransform;
         canvasEl.style.setProperty('--ecu-z', lay.scale.toFixed(3));
         focusEl.innerHTML = lay.boxesHtml;
+        void canvasEl.offsetWidth;
+        adjustFocusTagPositions(stageEl);
+
+        if (canvasEl.__ecuTagTransEnd) {
+          canvasEl.removeEventListener('transitionend', canvasEl.__ecuTagTransEnd);
+          canvasEl.__ecuTagTransEnd = null;
+        }
+        if (prevTransform && prevTransform !== 'none' && prevTransform !== targetTransform) {
+          canvasEl.style.transform = prevTransform;
+          void canvasEl.offsetWidth;
+          canvasEl.style.transition = '';
+          canvasEl.style.transform = targetTransform;
+          canvasEl.__ecuTagTransEnd = function (ev) {
+            if (ev && ev.propertyName && ev.propertyName !== 'transform') return;
+            canvasEl.removeEventListener('transitionend', canvasEl.__ecuTagTransEnd);
+            canvasEl.__ecuTagTransEnd = null;
+            adjustFocusTagPositions(stageEl);
+          };
+          canvasEl.addEventListener('transitionend', canvasEl.__ecuTagTransEnd);
+        } else {
+          canvasEl.style.transition = '';
+        }
+
         if (pillEl) {
           pillEl.classList.toggle('hidden', lay.isFull);
           pillEl.textContent = lay.isFull ? '' : (lay.scale.toFixed(1).replace('.', ',') + '× Detail-Zoom');
@@ -3846,6 +4063,10 @@
   });
   window.addEventListener('blur', function () {
     pauseDriveIfActive();
+  });
+  window.addEventListener('resize', function () {
+    const stg = document.getElementById('ecu-zoom-stage');
+    if (stg) adjustFocusTagPositions(stg);
   });
 
   window.ECUHighlight = API;

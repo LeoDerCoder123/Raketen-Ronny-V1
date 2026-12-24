@@ -1236,6 +1236,37 @@
   .ecu-mode-btn { padding: 0.28rem 0.5rem; font-size: 0.72rem; }
   .ecu-pin-input { width: 66px !important; min-width: 66px !important; }
   .ecu-term-builder input { width: 62px !important; min-width: 62px !important; }
+  .ecu-socket-slot { min-width: 140px; flex: 1 1 160px; }
+  .ecu-drive-modal-backdrop { padding: 0.45rem; }
+  .ecu-drive-modal-card { padding: 0.55rem; }
+  .ecu-drive-modal-head { gap: 0.35rem; }
+  .ecu-drive-modal-head .ecu-hud-badge { font-size: 0.72rem; padding: 0.14rem 0.42rem; }
+  .ecu-drive-modal-card #ecu-duck-btn,
+  .ecu-drive-modal-card #ecu-jump-btn {
+    min-width: 0;
+    flex: 1 1 135px;
+    min-height: 44px;
+    padding: 0.52rem 0.68rem;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ecu-track-panel { padding: 0.65rem; }
+  .ecu-formula-grid { grid-template-columns: repeat(2, 1fr); gap: 0.45rem; }
+}
+@media (max-width: 768px), (pointer: coarse) {
+  .ecu-sign-btn { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+  .ecu-zoom-chip, .ecu-gloss-chip, .ecu-lang-btn {
+    min-height: 42px;
+    padding: 0.36rem 0.72rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ecu-mode-btn { min-height: 42px; padding: 0.36rem 0.62rem; }
+  .ecu-path-tab, .ecu-conf-btn, .ecu-check-tile, .ecu-spot-chip { min-height: 44px; }
+  .ecu-jump-btn, #ecu-duck-btn { min-height: 44px; }
 }
 
 /* --------------------------------------------------------------------------
@@ -1286,7 +1317,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: fill;
   user-select: none;
 }
 .ecu-zoom-fb {
@@ -1351,6 +1382,71 @@
   bottom: auto;
   top: calc(4px / var(--ecu-z, 1));
   left: calc(4px / var(--ecu-z, 1));
+}
+.ecu-focus-tag.is-below {
+  bottom: auto;
+  top: calc(100% + (5px / var(--ecu-z, 1)));
+  left: 0;
+}
+.ecu-focus-tag.is-inside-bottom {
+  top: auto;
+  bottom: calc(4px / var(--ecu-z, 1));
+  left: calc(4px / var(--ecu-z, 1));
+}
+.ecu-focus-tag.is-right-aligned {
+  left: auto;
+  right: 0;
+}
+.ecu-focus-tag.is-inside.is-right-aligned,
+.ecu-focus-tag.is-inside-bottom.is-right-aligned {
+  left: auto;
+  right: calc(4px / var(--ecu-z, 1));
+}
+
+/* Lineare Testfahrt-Sperre (R3) */
+.ecu-lock-gate-card {
+  background: #FFFBEB;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  padding: 1rem 1.05rem;
+  box-shadow: var(--shadow-sm);
+}
+.ecu-lock-gate-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.5rem;
+}
+.ecu-lock-gate-range {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 900;
+  background: #18181B;
+  color: #FEF08A;
+  border-radius: 8px;
+  padding: 0.2rem 0.55rem;
+  border: 2px solid var(--ink);
+}
+.ecu-lock-gate-bar {
+  height: 12px;
+  background: #E4E4E7;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 0.6rem 0 0.75rem;
+}
+.ecu-lock-gate-fill {
+  height: 100%;
+  background: repeating-linear-gradient(
+    -45deg,
+    #FACC15,
+    #FACC15 8px,
+    #EAB308 8px,
+    #EAB308 16px
+  );
+  transition: width 0.35s ease;
 }
 .ecu-zoom-pill {
   position: absolute;

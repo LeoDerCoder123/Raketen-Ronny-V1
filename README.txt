@@ -1,5 +1,5 @@
 ====================================================================
-  Raketen-Ronnies Tuning-Werkstatt – Version 7.4 (Offline / Moodle)
+  Raketen-Ronnies Tuning-Werkstatt – Version 7.4.6 (Offline / Moodle)
 ====================================================================
 
 SCHNELLSTART
@@ -18,7 +18,14 @@ INHALT DIESES PAKETS
 - bilder/                 Comic-Bilder, Items & Hintergründe
 - videos/                 Optionale Kurzvideos
 
-NEUERUNGEN IN VERSION 7.4
+NEUERUNGEN IN VERSION 7.4.6
+- Optimiert für Smartphone-Hochformat, iPad und Desktop (44-px-Touchflächen,
+  überlappungsfreie Garagen-Anzeige, voll lesbare Spielbanner & DIN-Pläne).
+- Präzise kalibrierte gelbe Markierungen auf allen Indiz-Bildern (M.1–M.4)
+  sowie strikt lineare Probefahrt-Sperre: Jedes ECU-Rätsel schaltet erst
+  nach der echten Panne auf der Teststrecke frei.
+- Animierter „Chef-Alarm“ (Meister-Radar) mit pulsierender Rundumleuchte,
+  Annäherungsbalken und Türschatten statt schlichter Lampe.
 - Durchgängige, natürliche Werkstatt-Sprache ohne Fachjargon für Lernende.
 - Aufgeräumte ECU-Ansicht: kompakter Fortschritts-Streifen (M.1–M.4),
   einklappbares Briefing und einklappbare Fachbegriffe.
@@ -32,8 +39,9 @@ NEUERUNGEN IN VERSION 7.4
   3 Herzen, Sterne & RONNIE-STRONG-Turbo-Schild (~18 s Fahrt, ca. 11 s
   bei direkter Wiederholung nach einem Rechenfehler) plus Auto-Ausweichen
   im Autopilot und sanftes Ausrollen mit 4 Pannen-Symptomen (E01–E04).
-- Nach Finale F.2: „Highscore-Modus: Schulweg-Sprint“ für die
-  Rekordjagd mit dem jetzt fehlerfrei laufenden Raketen-Scooter.
+- Nach Finale F.2: „Endlos-Highscore-Modus: Schulweg-Sprint“ ohne
+  Streckenlimit – mit 4 Tempostufen, Schul-Checkpoints alle 1,5 km,
+  Flow-Combo (×1 bis ×4) und dauerhafter Rekord-Speicherung.
 - Faire Autopilot-Regel: „Autopilot (Ronnie fährt)“ schaltet sich erst
   nach 3 fehlgeschlagenen Fahrversuchen frei (bleibt auch beim Neuladen
   erhalten).
