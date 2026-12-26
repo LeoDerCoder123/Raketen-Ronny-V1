@@ -2358,6 +2358,96 @@
       box-shadow: 2px 2px 0 var(--ink);
       animation: popInCard 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
+    .mg-mode-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45rem;
+      margin-bottom: 0.65rem;
+    }
+    @media (max-width: 420px) {
+      .mg-mode-row { grid-template-columns: 1fr; }
+    }
+    .mg-mode-btn {
+      min-height: 44px;
+      padding: 0.45rem 0.6rem;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-weight: 900;
+      font-size: 0.78rem;
+      line-height: 1.25;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: var(--shadow-sm);
+      text-align: center;
+    }
+    .mg-mode-btn.active {
+      background: var(--yellow);
+      box-shadow: 0 0 0 2.5px var(--blue);
+    }
+    .mg-lock-note {
+      margin-bottom: 0.65rem;
+      padding: 0.48rem 0.65rem;
+      border: 2px dashed var(--ink);
+      border-radius: 10px;
+      background: #F4F4F5;
+      color: #3F3F46;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+    .wrench-timer-track {
+      height: 11px;
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      background: #E4E4E7;
+      overflow: hidden;
+      margin-bottom: 0.55rem;
+    }
+    .wrench-timer-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #16A34A, #4ADE80);
+      transition: width 0.09s linear, background 0.2s ease;
+    }
+    .wrench-timer-fill.is-low {
+      background: linear-gradient(90deg, #DC2626, #F97316);
+    }
+    .wrench-status-banner {
+      margin-bottom: 0.6rem;
+      padding: 0.48rem 0.65rem;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      line-height: 1.35;
+      min-height: 2.4em;
+      display: flex;
+      align-items: center;
+      background: #EFF6FF;
+      color: #1E3A8A;
+    }
+    .wrench-status-banner.is-ok {
+      background: #DCFCE7;
+      border-color: #15803D;
+      color: #14532D;
+    }
+    .wrench-status-banner.is-bad {
+      background: #FEE2E2;
+      border-color: #DC2626;
+      color: #991B1B;
+    }
+    .scope-mode-badge {
+      display: inline-block;
+      margin-left: 0.35rem;
+      padding: 0.08rem 0.45rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--ink);
+      background: #FDE047;
+      color: var(--ink);
+      font-size: 0.68rem;
+      font-weight: 900;
+      vertical-align: middle;
+    }
 
     /* Kontext-Sprechblasen direkt über angeklickten Garage-Objekten */
     .garage-bubble {
@@ -3794,6 +3884,108 @@
       .ws-gauge-top { font-size: 0.66rem; }
       .ws-score-pill { font-size: 0.78rem; padding: 0.18rem 0.42rem; }
     }
+    /* Zyklus 1: Aktive Werkstatt-Checkliste, Grenzprobe 3.2 & Adaptiver Rücksprung */
+    .werkstatt-plan {
+      background: #FFFDF7;
+      border: 2.5px solid var(--ink);
+      border-radius: 11px;
+      margin: 0.7rem 0 0.85rem;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .werkstatt-plan summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 0.55rem 0.8rem;
+      min-height: 44px;
+      background: #FEF9C3;
+      font-weight: 900;
+      font-size: 0.84rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      user-select: none;
+    }
+    .werkstatt-plan summary::-webkit-details-marker { display: none; }
+    .werkstatt-plan[open] summary { border-bottom: 2px solid var(--ink); }
+    .werkstatt-plan summary .wp-arrow { transition: transform 0.15s ease; font-size: 0.78rem; }
+    .werkstatt-plan[open] summary .wp-arrow { transform: rotate(180deg); }
+    .werkstatt-plan-body {
+      padding: 0.6rem 0.8rem;
+      display: grid;
+      gap: 0.42rem;
+    }
+    .wp-steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.4rem;
+    }
+    @media (max-width: 680px) {
+      .wp-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 400px) {
+      .wp-steps { grid-template-columns: 1fr; }
+    }
+    .wp-step {
+      background: #FFFFFF;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      padding: 0.38rem 0.5rem;
+      font-size: 0.77rem;
+      line-height: 1.32;
+    }
+    .wp-step b { display: block; font-size: 0.79rem; color: #1E3A8A; margin-bottom: 0.1rem; }
+    .wp-note {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .grenzprobe-box {
+      background: #EFF6FF;
+      border: 2.5px solid #1D4ED8;
+      border-radius: 12px;
+      padding: 0.75rem 0.88rem;
+      margin: 0.8rem 0 0.9rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .grenzprobe-box.done {
+      background: #F0FDF4;
+      border-color: var(--green);
+    }
+    .grenz-opts {
+      display: grid;
+      gap: 0.4rem;
+      margin: 0.55rem 0;
+    }
+    .backjump-wrap {
+      margin-top: 0.7rem;
+    }
+    .backjump-box {
+      margin-top: 0.55rem;
+      background: #FFFBEB;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 0.72rem 0.85rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .backjump-box svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0.35rem auto 0;
+    }
+    .why-check-box {
+      margin-top: 0.45rem;
+      padding: 0.45rem 0.68rem;
+      background: #FFFBEB;
+      border: 2px solid var(--ink);
+      border-radius: 9px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: #18181B;
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -3803,7 +3995,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="ecu_highlight.css?v=7.4.6" />
+  <link rel="stylesheet" href="ecu_highlight.css?v=7.5" />
 </head>
 <body>
   <!-- TOPBAR -->
@@ -4145,6 +4337,8 @@
       return ids;
     }
 
+    const KEVIN_CASE_IDS = ['k1', 'k2', 'k3', 'k4'];
+
     function initState() {
       return {
         view: 'intro',
@@ -4172,12 +4366,12 @@
         neonOff: false,
         ledColorIdx: 0,
         safetyDone: false,
-        kevinFile: { solved: {}, done: false },
+        kevinFile: { solved: {}, done: false, auraGranted: false },
         sixSevenBadge: false,
         cleanStreak: 0,
         stickers: {},
         transfers: {},
-        highscores: { wrench: 0, radar: 0, scope: 0, sprint: 0, sprintDist: 0, wuppertal: 0 },
+        highscores: { wrench: 0, wrenchTurbo: 0, radar: 0, scope: 0, scopePro: 0, sprint: 0, sprintDist: 0, wuppertal: 0 },
         wsurf: {
           bank: 0,
           upgrades: { magnet: 0, spring: 0, schwebe: 0, shield: 0, blaster: 0 },
@@ -4214,6 +4408,10 @@
     let activeLoupe = null;
     let demoVolt33 = 36;
     let transferWrong = {};
+    let checklistOpenState = {};
+    let backjumpOpen = {};
+    let grenz32Pick = null;
+    let grenz32Wrong = '';
 
     const STICKER_DEFS = [
       { id: 'clean',    icon: '🔧', name: 'Sauber-Schrauber', desc: '3 Aufgaben sauber ohne Fehler in Folge gelöst' },
@@ -4223,7 +4421,7 @@
       { id: 'wrench',   icon: '🔑', name: '10er-Jäger', desc: 'Mind. 60 Punkte bei „Wo ist der 10er-Schlüssel?“' },
       { id: 'radar',    icon: '🕵️', name: 'Profi-Tarnung', desc: 'Mind. 80 Punkte beim Meister-Radar-Minispiel' },
       { id: 'scope',    icon: '📈', name: 'Prüfstand-Kalibrierer', desc: 'Alle 3 Runden am Oszilloskop getroffen' },
-      { id: 'detective', icon: '🕵️‍♂️', name: 'Fehler-Detektiv', desc: 'Alle 3 Fehler in Kevins Geheimakte entlarvt' },
+      { id: 'detective', icon: '🕵️‍♂️', name: 'Fehler-Detektiv', desc: 'Alle 4 Fehler in Kevins Geheimakte entlarvt' },
       { id: 'sixseven', icon: '🏆', name: 'Six-Seven-Legende', desc: '12/12 Shop-Items & exakt 67 Rest-Coins' }
     ];
 
@@ -4250,9 +4448,13 @@
             const base = initState();
             return Object.assign(base, p, {
               stickers: Object.assign({}, base.stickers, p.stickers || {}),
-              kevinFile: Object.assign({ solved: {}, done: false }, p.kevinFile || {}, {
-                solved: Object.assign({}, (p.kevinFile && p.kevinFile.solved) || {})
-              }),
+              kevinFile: (function () {
+                const rawK = p.kevinFile || {};
+                const solvedK = Object.assign({}, rawK.solved || {});
+                const auraGranted = (typeof rawK.auraGranted === 'boolean') ? rawK.auraGranted : !!rawK.done;
+                const allSolved = KEVIN_CASE_IDS.every(id => !!solvedK[id]);
+                return { solved: solvedK, done: allSolved, auraGranted: auraGranted };
+              })(),
               transfers: Object.assign({}, base.transfers, p.transfers || {}),
               challenges: Object.assign({}, base.challenges, p.challenges || {}),
               cumStats: Object.assign({}, base.cumStats, p.cumStats || {}),
@@ -4286,6 +4488,10 @@
           try { showToast('⚠️ Browser-Speicher blockiert/voll – Fortschritt nur bis zum Schließen des Tabs!'); } catch (_) {}
         }
       }
+    }
+
+    function pl(normal, plain) {
+      return (S && S.plainLang && plain) ? plain : normal;
     }
 
     let lastSoundMs = 0;
@@ -5107,6 +5313,8 @@
       clearTimers();
       if (window.ECUHighlight) ECUHighlight.stopTestDrive();
       mcPick = null;
+      grenz32Pick = null;
+      grenz32Wrong = '';
       showChapterScene = false;
       activeLoupe = null;
       S.view = view;
@@ -5568,7 +5776,7 @@
         : '';
 
       const kevinDone = !!(S.kevinFile && S.kevinFile.done);
-      const kevinBox = '<button type="button" id="g-prop-kevin" class="garage-prop' + (kevinDone ? '' : ' kevin-folder-pulse') + '" style="left:16.2%;top:43.2%;width:5.3%;" title="' + (kevinDone ? 'Kevins Geheimakte gelöst ✓ (3/3 Fehler)' : 'Kevins Geheimakte: 3 typische Rechenfehler entlarven (+100 Bonus-Aura!)') + '" onclick="playSound(\'relay\');openDrawer(\'kevin\')">'
+      const kevinBox = '<button type="button" id="g-prop-kevin" class="garage-prop' + (kevinDone ? '' : ' kevin-folder-pulse') + '" style="left:16.2%;top:43.2%;width:5.3%;" title="' + (kevinDone ? 'Kevins Geheimakte gelöst ✓ (4/4 Fehler)' : 'Kevins Geheimakte: 4 typische Rechenfehler entlarven (+100 Bonus-Aura!)') + '" onclick="playSound(\'relay\');openDrawer(\'kevin\')">'
         + '<svg viewBox="0 0 70 58" width="100%">'
         + '<path d="M 6 12 H 26 L 32 18 H 64 V 52 H 6 Z" fill="' + (kevinDone ? '#16A34A' : '#EF4444') + '" stroke="#18181B" stroke-width="3.2" stroke-linejoin="round"/>'
         + '<rect x="13" y="21" width="44" height="24" rx="2" fill="#FEF9C3" stroke="#18181B" stroke-width="2"/>'
@@ -5752,6 +5960,169 @@
         'E.1': rE1, 'E.2': rE2, 'E.3': rE3, 'E.4': rE4, 'E.5': rE5
       };
       if (map[k]) map[k](card);
+      mountWerkstattChecklist(card, k);
+      mountAdaptiveBackjump(card, k);
+    }
+
+    const CHECKLIST_TASKS = ['1.2','1.3','1.4','2.1','2.2','3.1','3.2','3.3','4.1','4.2','4.3','F.1','F.2'];
+    const BACKJUMP_G1 = ['1.2','1.4','2.1','F.1','F.2'];
+    const BACKJUMP_G2 = ['2.2','3.1','3.2','3.3'];
+    const BACKJUMP_G3 = ['4.2','4.3'];
+
+    function mountWerkstattChecklist(card, k) {
+      if (!card || !CHECKLIST_TASKS.includes(k)) return;
+      const isOpen = checklistOpenState[k] !== undefined ? !!checklistOpenState[k] : (k === '1.2');
+      const det = document.createElement('details');
+      det.id = 'werkstatt-plan-details';
+      det.className = 'werkstatt-plan';
+      if (isOpen) det.open = true;
+      det.innerHTML = '<summary><span>📋 Dein 4-Schritte-Werkstattplan <span style="font-weight:700;color:var(--muted);font-size:0.75rem;">(Laufzettel)</span></span><span class="wp-arrow">▼</span></summary>'
+        + '<div class="werkstatt-plan-body">'
+        + '<div class="wp-steps">'
+        + '<div class="wp-step"><b>1. Größen &amp; Einheiten</b><span>Gesuchte Größe markieren; mA, mW, cm vorab umrechnen.</span></div>'
+        + '<div class="wp-step"><b>2. Waage / Formel</b><span>Passende Formel wählen &amp; mit 6 = 2·3-Probe umstellen.</span></div>'
+        + '<div class="wp-step"><b>3. Rechnen</b><span>Werte mit sauberen Einheiten einsetzen &amp; ausrechnen.</span></div>'
+        + '<div class="wp-step"><b>4. Probe</b><span>Gegenprobe in Ausgangsformel &amp; Scooter-Realitätscheck.</span></div>'
+        + '</div>'
+        + '<div class="wp-note">Arbeits-Checkliste für diese Aufgabe – Umrechnungspfeile &amp; Rechner-Tipps stehen oben im <b>Spickzettel</b>.</div>'
+        + '</div>';
+      const candidates = card.querySelectorAll('.input-row, .choice-grid, .pool');
+      let anchor = null;
+      for (let i = 0; i < candidates.length; i++) {
+        if (!candidates[i].closest('.hidden, .bin')) {
+          anchor = candidates[i];
+          break;
+        }
+      }
+      if (anchor && anchor.previousElementSibling && anchor.previousElementSibling.classList.contains('diag-kind-bar')) {
+        anchor = anchor.previousElementSibling;
+      }
+      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(det, anchor);
+      else card.appendChild(det);
+      det.addEventListener('toggle', () => { checklistOpenState[k] = det.open; });
+    }
+
+    function backjumpContentHtml(k) {
+      if (BACKJUMP_G1.includes(k)) {
+        const schemaLine = k === '1.2' ? '<b>U = R · I</b> &nbsp;→&nbsp; R = ' + frac('U', 'I') + ' &nbsp;(mit U in <b>V</b>, I in <b>A</b>!)'
+          : k === '1.4' ? '<b>P = U · I</b> &nbsp;(mit U direkt am Bauteil in <b>V</b> und I in <b>A</b>!)'
+          : k === '2.1' ? '<b>M = F · l</b> &nbsp;→&nbsp; F = ' + frac('M', 'l') + ' &nbsp;(mit l in <b>m</b>!)'
+          : k === 'F.1' ? '<b>s = v · t</b> &nbsp;→&nbsp; v = ' + frac('s', 't') + ' &nbsp;(s in <b>m</b>, t in <b>s</b> → km/h mit <b>· 3,6</b>)'
+          : '<b>E = P · t</b> &nbsp;→&nbsp; t = ' + frac('E', 'P') + ' &nbsp;(Ergebnis in <b>h</b> → min mit <b>· 60</b>)';
+        const unitSvg = '<svg viewBox="0 0 380 120" width="100%" style="max-width:380px;">'
+          + '<defs>'
+          + '<marker id="bj-arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 9 5 L 0 9 z" fill="#2563EB"/></marker>'
+          + '</defs>'
+          + '<rect x="6" y="10" width="96" height="34" rx="7" fill="#FEF9C3" stroke="#18181B" stroke-width="2"/>'
+          + '<text x="54" y="31" font-size="11" font-weight="900" text-anchor="middle" fill="#18181B">mA · mW</text>'
+          + '<line x1="104" y1="27" x2="146" y2="27" stroke="#2563EB" stroke-width="2.3" marker-end="url(#bj-arr-b)"/>'
+          + '<text x="125" y="21" font-size="9.5" font-weight="900" text-anchor="middle" fill="#1D4ED8">: 1000</text>'
+          + '<rect x="150" y="10" width="84" height="34" rx="7" fill="#DCFCE7" stroke="#18181B" stroke-width="2"/>'
+          + '<text x="192" y="31" font-size="11" font-weight="900" text-anchor="middle" fill="#14532D">A · W</text>'
+          + '<rect x="262" y="10" width="50" height="34" rx="7" fill="#FEF3C7" stroke="#18181B" stroke-width="2"/>'
+          + '<text x="287" y="31" font-size="11" font-weight="900" text-anchor="middle" fill="#18181B">h</text>'
+          + '<line x1="314" y1="27" x2="334" y2="27" stroke="#2563EB" stroke-width="2.2" marker-end="url(#bj-arr-b)"/>'
+          + '<text x="324" y="21" font-size="8.5" font-weight="900" text-anchor="middle" fill="#1D4ED8">·60</text>'
+          + '<rect x="338" y="10" width="36" height="34" rx="7" fill="#DBEAFE" stroke="#18181B" stroke-width="2"/>'
+          + '<text x="356" y="31" font-size="10.5" font-weight="900" text-anchor="middle" fill="#1E3A8A">min</text>'
+          + '<rect x="6" y="68" width="58" height="34" rx="7" fill="#FEF3C7" stroke="#18181B" stroke-width="2"/>'
+          + '<text x="35" y="89" font-size="11" font-weight="900" text-anchor="middle" fill="#18181B">cm</text>'
+          + '<line x1="66" y1="85" x2="108" y2="85" stroke="#2563EB" stroke-width="2.3" marker-end="url(#bj-arr-b)"/>'
+          + '<text x="87" y="79" font-size="9.5" font-weight="900" text-anchor="middle" fill="#1D4ED8">: 100</text>'
+          + '<rect x="112" y="68" width="52" height="34" rx="7" fill="#DCFCE7" stroke="#18181B" stroke-width="2"/>'
+          + '<text x="138" y="89" font-size="11" font-weight="900" text-anchor="middle" fill="#14532D">m</text>'
+          + '<rect x="192" y="68" width="58" height="34" rx="7" fill="#FEF3C7" stroke="#18181B" stroke-width="2"/>'
+          + '<text x="221" y="89" font-size="11" font-weight="900" text-anchor="middle" fill="#18181B">m/s</text>'
+          + '<line x1="252" y1="85" x2="298" y2="85" stroke="#2563EB" stroke-width="2.3" marker-end="url(#bj-arr-b)"/>'
+          + '<text x="275" y="79" font-size="9.5" font-weight="900" text-anchor="middle" fill="#1D4ED8">· 3,6</text>'
+          + '<rect x="302" y="68" width="72" height="34" rx="7" fill="#DBEAFE" stroke="#18181B" stroke-width="2"/>'
+          + '<text x="338" y="89" font-size="11" font-weight="900" text-anchor="middle" fill="#1E3A8A">km/h</text>'
+          + '</svg>';
+        return '<div style="font-weight:900;font-size:0.86rem;color:#1E3A8A;margin-bottom:0.25rem;">📐 Anschauliche Hilfe: Einheiten-Pfeile &amp; Grundschema</div>'
+          + '<div style="font-size:0.83rem;line-height:1.5;">' + schemaLine + '<br/><span style="color:var(--muted);font-size:0.78rem;">Merke: U = R · I und s = v · t folgen demselben Mal-Prinzip. Erst alle Einheiten angleichen, dann teilen!</span></div>'
+          + unitSvg;
+      }
+      if (BACKJUMP_G2.includes(k)) {
+        const waageSvg = '<svg viewBox="0 0 380 116" width="100%" style="max-width:380px;">'
+          + '<rect x="8" y="8" width="364" height="100" rx="10" fill="#FFFFFF" stroke="#18181B" stroke-width="2"/>'
+          + '<line x1="190" y1="22" x2="190" y2="62" stroke="#18181B" stroke-width="3"/>'
+          + '<polygon points="174,76 206,76 190,60" fill="#CBD5E1" stroke="#18181B" stroke-width="2"/>'
+          + '<line x1="88" y1="30" x2="292" y2="30" stroke="#18181B" stroke-width="3.5" stroke-linecap="round"/>'
+          + '<rect x="52" y="34" width="72" height="28" rx="7" fill="#FEF08A" stroke="#18181B" stroke-width="2"/>'
+          + '<text x="88" y="52" font-size="13" font-weight="900" text-anchor="middle" fill="#18181B">6</text>'
+          + '<rect x="242" y="34" width="100" height="28" rx="7" fill="#DBEAFE" stroke="#18181B" stroke-width="2"/>'
+          + '<text x="292" y="52" font-size="13" font-weight="900" text-anchor="middle" fill="#1E3A8A">2 · 3</text>'
+          + '<text x="190" y="96" font-size="10.5" font-weight="900" text-anchor="middle" fill="#15803D">Probe: 2 = 6 : 3  und  3 = 6 : 2  (nie andersherum!)</text>'
+          + '</svg>';
+        return '<div style="font-weight:900;font-size:0.86rem;color:#1E3A8A;margin-bottom:0.25rem;">⚖️ Anschauliche Hilfe: Das 6 = 2 · 3-Waage-Schema</div>'
+          + '<div style="font-size:0.83rem;line-height:1.5;">'
+          + '• <b>Produktformel (a = b · c):</b> Gesucht ist b → durch c teilen (<code>b = a / c</code>). Prüfe sofort mit <code>6 = 2 · 3</code>!<br/>'
+          + '• <b>Größe im Nenner (a = ' + frac('b', 'c') + '):</b> Erst <code>· c</code> auf beiden Seiten, dann <code>: a</code> → <code>c = ' + frac('b', 'a') + '</code>.'
+          + '</div>'
+          + waageSvg;
+      }
+      if (BACKJUMP_G3.includes(k)) {
+        const cadHelpSvg = '<svg viewBox="0 0 380 144" width="100%" style="max-width:380px;">'
+          + '<rect x="6" y="6" width="368" height="132" rx="10" fill="#F8FAFC" stroke="#18181B" stroke-width="2"/>'
+          + '<rect x="52" y="28" width="136" height="86" rx="8" fill="#CBD5E1" stroke="#1D4ED8" stroke-width="2.4"/>'
+          + '<rect x="78" y="46" width="84" height="50" rx="5" fill="#E0F2FE" stroke="#18181B" stroke-width="2"/>'
+          + '<text x="120" y="75" font-size="11" font-weight="900" text-anchor="middle" fill="#0F172A">Handy b × h</text>'
+          + '<text x="65" y="75" font-size="9" font-weight="900" text-anchor="middle" fill="#B91C1C">+2</text>'
+          + '<text x="175" y="75" font-size="9" font-weight="900" text-anchor="middle" fill="#B91C1C">+2</text>'
+          + '<text x="120" y="40" font-size="9" font-weight="900" text-anchor="middle" fill="#B91C1C">+2 cm oben &amp; unten</text>'
+          + '<text x="120" y="21" font-size="10.5" font-weight="900" text-anchor="middle" fill="#1D4ED8">Außenbreite = b + 4</text>'
+          + '<text x="206" y="74" font-size="10" font-weight="900" fill="#1D4ED8">h + 4</text>'
+          + '<rect x="242" y="28" width="120" height="86" rx="8" fill="#FEF9C3" stroke="#18181B" stroke-width="2"/>'
+          + '<text x="302" y="48" font-size="10" font-weight="900" text-anchor="middle" fill="#18181B">Einsetzprobe:</text>'
+          + '<text x="302" y="66" font-size="9.5" font-weight="800" text-anchor="middle" fill="#334155">Test: b = 1, h = 1</text>'
+          + '<text x="302" y="84" font-size="9.5" font-weight="800" text-anchor="middle" fill="#1D4ED8">Außen: 5 × 5 cm</text>'
+          + '<text x="302" y="102" font-size="10" font-weight="900" text-anchor="middle" fill="#15803D">U = 20 cm ✓</text>'
+          + '</svg>';
+        return '<div style="font-weight:900;font-size:0.86rem;color:#1E3A8A;margin-bottom:0.25rem;">📐 Anschauliche Hilfe: CAD-Außenmaß (b+4) / (h+4) &amp; Einsetzprobe</div>'
+          + '<div style="font-size:0.83rem;line-height:1.5;">'
+          + 'Außenbreite <b>(b + 4)</b> + Außenhöhe <b>(h + 4)</b> jeweils zweimal ergibt <code>U = 2b + 2h + 16</code>. '
+          + (k === '4.3' ? 'Setze die bekannten Zahlen ein, fasse rechts zusammen und löse rückwärts nach <b>b</b> auf!' : 'Setze deine Werte für <b>b</b> und <b>h</b> ein und mach die Gegenprobe!')
+          + '</div>'
+          + cadHelpSvg;
+      }
+      return '';
+    }
+
+    function mountAdaptiveBackjump(card, k) {
+      if (!card) return;
+      if (!BACKJUMP_G1.includes(k) && !BACKJUMP_G2.includes(k) && !BACKJUMP_G3.includes(k)) return;
+      let slot = document.getElementById('adaptive-backjump-slot');
+      if (!slot) {
+        slot = document.createElement('div');
+        slot.id = 'adaptive-backjump-slot';
+        card.appendChild(slot);
+      }
+      updateAdaptiveBackjump(k);
+    }
+
+    function updateAdaptiveBackjump(k) {
+      const slot = document.getElementById('adaptive-backjump-slot');
+      if (!slot) return;
+      if (S.done[k]) { slot.innerHTML = ''; return; }
+      const d = S.diag[k];
+      const wrongCnt = (d && Array.isArray(d.wrong)) ? d.wrong.length : 0;
+      if (wrongCnt < 2) { slot.innerHTML = ''; return; }
+      const html = backjumpContentHtml(k);
+      if (!html) { slot.innerHTML = ''; return; }
+      const isOpen = !!backjumpOpen[k];
+      slot.innerHTML = '<div class="backjump-wrap">'
+        + '<button type="button" class="btn btn-b" id="btn-backjump-' + k + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '" onclick="toggleAdaptiveBackjump(\'' + k + '\')">🔍 Kurz zur anschaulichen Hilfe zurück</button>'
+        + '<div id="backjump-box-' + k + '" class="backjump-box' + (isOpen ? '' : ' hidden') + '">' + html + '</div>'
+        + '</div>';
+    }
+
+    function toggleAdaptiveBackjump(k) {
+      backjumpOpen[k] = !backjumpOpen[k];
+      const box = document.getElementById('backjump-box-' + k);
+      const btn = document.getElementById('btn-backjump-' + k);
+      if (box) box.classList.toggle('hidden', !backjumpOpen[k]);
+      if (btn) btn.setAttribute('aria-expanded', backjumpOpen[k] ? 'true' : 'false');
+      playSound('click');
     }
 
     function nextBtn(nextKey, label) {
@@ -5764,37 +6135,46 @@
         q: 'Wackelkontakt-Check: Angenommen R2 (60 Ω) fällt in deiner Parallelschaltung plötzlich aus (Unterbrechung). Was passiert mit dem Strom durch die LED?',
         opts: [
           { id: 'A', ok: true,  txt: 'Der Vorwiderstand verdoppelt sich auf 60 Ω → der Strom halbiert sich auf 150 mA (LED leuchtet dunkler, R1 bleibt bei 1,35 W).' },
-          { id: 'B', ok: false, txt: 'R1 übernimmt automatisch die vollen 300 mA und brennt sofort durch.' },
-          { id: 'C', ok: false, txt: 'Die Spannung an der LED springt sofort auf 12 V.' }
+          { id: 'B', ok: false, txt: 'R1 übernimmt automatisch die vollen 300 mA und brennt sofort durch.', err: 'Nicht so schnell: R1 hat weiterhin 60 Ω (doppelt so viel wie 30 Ω zusammen). Mach die Zahlenprobe mit I = U_R / R1 = 9 V / 60 Ω – fließt dann mehr oder weniger Strom als vorher?' },
+          { id: 'C', ok: false, txt: 'Die Spannung an der LED springt sofort auf 12 V.', err: 'Die LED liegt noch immer in Reihe mit R1 – beide teilen sich weiterhin die 12 V (3 V an der LED, 9 V an R1). Prüfe mit I = 9 V / 60 Ω, wie stark der Strom fließt!' }
         ],
         explain: 'Ohne R2 liegt nur noch ein einzelner 60-Ω-Widerstand vor der LED: I = 9 V / 60 Ω = 0,15 A (150 mA). R1 bleibt kühl, die LED wird nur halb so hell.'
       },
       T2: {
         q: 'Hebelgesetz-Check: Am selben Hinterrad (M = 40 Nm) nimmst du einen doppelt so langen Schlüssel (100 cm statt 50 cm). Wie ändert sich deine nötige Handkraft F?',
         opts: [
-          { id: 'A', ok: false, txt: 'Sie verdoppelt sich auf 160 N.' },
+          { id: 'A', ok: false, txt: 'Sie verdoppelt sich auf 160 N.', err: 'Achtung umgekehrt! Bei einem längeren Hebel brauchst du WENIGER Kraft, nicht mehr. Mach die Zahlenprobe mit F = M / l = 40 Nm / 1,0 m!' },
           { id: 'B', ok: true,  txt: 'Sie halbiert sich auf 40 N (doppelter Hebelarm = halbe Kraft).' },
-          { id: 'C', ok: false, txt: 'Sie bleibt bei 80 N, weil M = 40 Nm gleich bleibt.' }
+          { id: 'C', ok: false, txt: 'Sie bleibt bei 80 N, weil M = 40 Nm gleich bleibt.', err: 'M = 40 Nm bleibt gleich, aber M = F · l! Wenn l sich von 0,5 m auf 1,0 m verdoppelt, muss sich F anpassen: Prüfe 80 N · 1,0 m = 80 Nm (viel zu viel!).' }
         ],
         explain: 'M = F · l = 40 Nm bleibt konstant. Bei l = 1,0 m reicht F = 40 Nm / 1,0 m = 40 N – genau umgekehrt proportional!'
       },
       T3: {
         q: 'Spannungs-Check: Jemand klemmt versehentlich einen schwächeren 18-V-Akku (halbe Spannung!) an R = 72 Ω an. Wie verändert sich die Leistung P gegenüber 36 V (18 W)?',
         opts: [
-          { id: 'A', ok: false, txt: 'Sie sinkt genau auf die Hälfte (9 W).' },
+          { id: 'A', ok: false, txt: 'Sie sinkt genau auf die Hälfte (9 W).', err: 'Vorsicht, U steht im Quadrat (U²)! Halbe Spannung halbiert nicht nur den Druck, sondern auch den Strom. Mach die Zahlenprobe: P = 18² / 72 = 324 / 72!' },
           { id: 'B', ok: true,  txt: 'Sie sinkt auf ein Viertel (4,5 W), weil U quadriert in P = U² / R steht.' },
-          { id: 'C', ok: false, txt: 'Sie bleibt bei 18 W, weil R = 72 Ω unverändert ist.' }
+          { id: 'C', ok: false, txt: 'Sie bleibt bei 18 W, weil R = 72 Ω unverändert ist.', err: 'Die Leistung hängt von Spannung UND Widerstand ab (P = U² / R). Setze U = 18 V und R = 72 Ω direkt als Probe in 18² / 72 ein!' }
         ],
         explain: 'Halbe Spannung bedeutet auch halber Strom – beides zusammen ergibt (0,5)² = 0,25 der Leistung: 18² / 72 = 4,5 W!'
       },
       T4: {
         q: 'CNC-Transfer: Für eine dickere Outdoor-Hülle stellst du 3 cm Klemmrand an allen 4 Seiten ein (statt 2 cm). Wie lautet dann der korrekte Umfangs-Term?',
         opts: [
-          { id: 'A', ok: false, txt: 'U = 2b + 2h + 18' },
+          { id: 'A', ok: false, txt: 'U = 2b + 2h + 18', err: 'Mit +18 passt die Rand-Zählung nicht: An jeder Seite stehen 3 cm über, also +6 cm bei der Breite und +6 cm bei der Höhe. Mach die Probe mit b = 1, h = 1: Jede Außenkante ist 7 cm → 4 · 7 = 28 cm (dein Term liefert nur 22 cm)!' },
           { id: 'B', ok: true,  txt: 'U = 2b + 2h + 24' },
-          { id: 'C', ok: false, txt: 'U = 3b + 3h + 16' }
+          { id: 'C', ok: false, txt: 'U = 3b + 3h + 16', err: 'Der Klemmrand verändert die Zahl am Ende, nicht die Faktoren vor b und h (es bleiben je 2 Breiten und 2 Höhen)! Probe mit b = 1, h = 1: Außen 7 × 7 cm → U = 28 cm, dein Term liefert 22 cm.' }
         ],
         explain: 'Außenbreite (b + 6) und Außenhöhe (h + 6) jeweils mal 2 ergibt 2(b + 6 + h + 6) = 2b + 2h + 24.'
+      },
+      T5: {
+        q: 'Strom-Limit-Check: Ein Leistungswiderstand (R = 8 Ω) verträgt maximal P_max = 72 W. Wie groß ist der maximal zulässige Strom I_max (aus P = I² · R)?',
+        opts: [
+          { id: 'A', ok: false, txt: 'I_max = 4,5 A (72 : 8 = 9, dann : 2 wegen dem Hoch-2).', err: 'Genau die : 2-Falle! Mach sofort die Einsetzprobe in P = I² · R: 4,5² · 8 = 20,25 · 8 = 162 W – mehr als doppelt so viel wie 72 W! Welche Gegenoperation hebt „hoch 2“ wirklich auf?' },
+          { id: 'B', ok: true,  txt: 'I_max = 3 A (I = √(72 / 8) = √9 = 3 A; Probe: 3² · 8 = 72 W).' },
+          { id: 'C', ok: false, txt: 'I_max = 9 A (einfach P / R = 72 / 8 ohne Wurzel).', err: '9 ist erst I², noch nicht I! Mach die Einsetzprobe in P = I² · R: 9² · 8 = 81 · 8 = 648 W (sofort abgeraucht!). Welche Rechenart macht aus I² wieder I?' }
+        ],
+        explain: 'Aus P = I² · R folgt I² = P / R = 72 / 8 = 9. Die Gegenoperation zu „hoch 2“ ist die Quadratwurzel (nicht : 2!): I_max = √9 = 3 A.'
       }
     };
 
@@ -5803,6 +6183,7 @@
       if (!t) return '';
       const solved = !!(S.transfers && S.transfers[tid]);
       const wrongId = transferWrong[tid] || '';
+      const wrongOpt = wrongId ? t.opts.find(x => x.id === wrongId) : null;
       const draftId = transferDraft[tid] || '';
       return '<div class="transfer-card">'
         + '<div class="transfer-tag">' + uiIcon('bolt', 13) + ' Meister-Transfer (Optional · +40 Aura)</div>'
@@ -5816,7 +6197,7 @@
         + '</div>'
         + (!solved ? '<div style="margin-top:0.5rem;"><button type="button" class="btn btn-y" id="btn-tr-' + tid + '" onclick="checkTransfer(\'' + tid + '\')">Prüfen</button></div>' : '')
         + (solved ? '<div style="margin-top:0.5rem;font-size:0.82rem;font-weight:800;color:#14532D;">✓ ' + t.explain + '</div>'
-          : wrongId ? '<div style="margin-top:0.45rem;font-size:0.8rem;font-weight:800;color:#B91C1C;">Noch nicht ganz – überlege kurz anhand der Formel und prüfe deine nächste Wahl bewusst!</div>' : '')
+          : wrongId ? '<div style="margin-top:0.45rem;font-size:0.8rem;font-weight:800;color:#B91C1C;">⚠️ ' + ((wrongOpt && wrongOpt.err) || 'Noch nicht ganz – überlege kurz anhand der Formel und prüfe deine nächste Wahl bewusst!') + '</div>' : '')
         + '</div>';
     }
 
@@ -5976,8 +6357,8 @@
       } else {
         logAttempt('1.1', false, mcPick); playSound('err');
         const msg11 = mcPick === 'A'
-          ? 'Mit den Zahlen 12 und 0,3 ist alles okay – schau dir die Buchstaben/Zeichen VOR dem Gleichheitszeichen an!'
-          : 'Gleichheitszeichen gehören natürlich in jede Formel – vergleiche die Zeichen vor dem „=“ mit deinen beiden Fächern oben!';
+          ? 'Mit den Zahlen 12 und 0,3 stimmt alles – der Fehler steckt in den Zeichen VOR dem „=“. Vergleiche jedes Zeichen links vom „=“ (U, A, Ω) mit deinen beiden Sortier-Fächern oben: Steht dort das Formelzeichen oder schon die Einheit?'
+          : 'Das Gleichheitszeichen „=“ ist in jeder Formel Pflicht (links Größe, rechts Zahl + Einheit). Schau auf die drei linken Zeichen U, A und Ω im Protokoll und prüfe an deiner Sortierung oben, welche beiden davon Einheiten statt Formelzeichen sind!';
         fb.innerHTML = '<div class="fb fb-err">⚠️ ' + msg11 + '</div>';
         startCooldown('btn-11b', 'Antwort prüfen');
       }
@@ -6057,7 +6438,7 @@
       if (approx(v, 30, 0.05)) {
         logAttempt('1.2', true); rewardTask('1.2', 10, 55, 35); render();
       } else {
-        logAttempt('1.2', false, raw); playSound('err');
+        logAttempt('1.2', false, raw); playSound('err'); trackNumericSpam('1.2');
         let msg = 'Prüfe Spannung direkt am Widerstand (U_R) und die Einheit Ampere!';
         if (approx(v, 0.03, 0.005)) msg = '💨 Genau den Fehler hat der Praktikant gemacht: 300 mA zuerst in Ampere umrechnen (durch 1000)!';
         else if (approx(v, 40, 0.1)) msg = 'Achtung: 3 V fallen an der LED ab – wie viel Spannung bleibt direkt am Vorwiderstand R_V?';
@@ -6065,6 +6446,7 @@
         else if (approx(v, 2.7, 0.08)) msg = 'Du hast U_R und I multipliziert (das ergibt die Leistung P in Watt!) – für R gilt U geteilt durch I.';
         else if (v > 1000) msg = 'Viel zu groß! Hast du 300 mA mit 1000 multipliziert statt durch 1000 zu teilen?';
         fb.innerHTML = '<div class="fb fb-err">⚠️ ' + msg + '</div>';
+        updateAdaptiveBackjump('1.2');
       }
     }
 
@@ -6100,7 +6482,12 @@
         logAttempt('1.3', true); S.sub['1.3_plan'] = true; save(); playSound('ok'); render();
       } else {
         logAttempt('1.3', false, 'Plan ' + mcPick); playSound('err');
-        fb.innerHTML = '<div class="fb fb-err">⚠️ Prüfe genau: Wo stehen die beiden 60-Ω-Widerstände parallel zueinander UND zusammen in Reihe vor der LED?</div>';
+        const msg13a = mcPick === 'A'
+          ? 'In Plan A liegen R1 und R2 hintereinander (Reihenschaltung): Da addieren sich die Widerstände auf 60 + 60 = 120 Ω! Suche den Plan, in dem sich der Strom vor der LED auf zwei parallele 60-Ω-Zweige aufteilt (Probe: 1/60 + 1/60 = 2/60 → 30 Ω).'
+          : mcPick === 'C'
+            ? 'Achtung Kurzschluss-Gefahr in Plan C! Dort hängen R1, R2 und die LED alle parallel direkt an vollen 12 V (die 3-V-LED brennt sofort durch!). Der Vorwiderstand-Block muss zusammen VOR der LED sitzen – prüfe, welcher Plan zuerst die Parallel-Schleife und dahinter die LED zeigt.'
+            : 'In Plan D liegt R2 parallel zur LED statt parallel zu R1 – so teilt sich R1 gar nicht auf 30 Ω herunter! Verfolge den Strompfad ab der 12-V-Quelle: Erst muss der Strom durch zwei parallele 60-Ω-Wege und danach komplett durch die LED.';
+        fb.innerHTML = '<div class="fb fb-err">⚠️ ' + msg13a + '</div>';
         startCooldown('btn-13a', 'Schaltplan prüfen');
       }
     }
@@ -6114,8 +6501,12 @@
       if (approx(v, 150, 0.5)) {
         logAttempt('1.3', true); rewardTask('1.3', 10, 55, 35); render();
       } else {
-        logAttempt('1.3', false, raw); playSound('err');
-        fb.innerHTML = '<div class="fb fb-err">⚠️ Bei zwei gleichen parallelen Widerständen teilt sich I_ges = 300 mA gleichmäßig auf beide Zweige auf (Angabe in mA!).</div>';
+        logAttempt('1.3', false, raw); playSound('err'); trackNumericSpam('1.3');
+        let msg13b = 'Bei zwei gleichen parallelen Widerständen teilt sich I_ges = 300 mA gleichmäßig auf beide Zweige auf (Angabe in mA!).';
+        if (approx(v, 300, 1)) msg13b = '300 mA ist der Gesamtstrom I_ges VOR der Verzweigung! Auf zwei gleiche 60-Ω-Zweige teilt sich der Strom gleichmäßig auf – mach die Probe: I1 + I2 = 300 mA.';
+        else if (approx(v, 600, 2)) msg13b = '600 mA wäre doppelt so groß wie der Gesamtstrom (300 · 2)! In einer Verzweigung teilt sich I_ges = 300 mA auf beide Zweige auf.';
+        else if (approx(v, 0.15, 0.01)) msg13b = 'Fast! 0,15 ist der richtige Zweigstrom in Ampere (A) – gefragt ist der Wert aber in Milliampere (mA, also · 1000).';
+        fb.innerHTML = '<div class="fb fb-err">⚠️ ' + msg13b + '</div>';
       }
     }
 
@@ -6143,7 +6534,7 @@
         + '<button class="choice" onclick="pickMC(this,\'NEIN\')" ' + (done ? 'disabled' : '') + '>Nein, 1,35 W ist größer als 2 W – die Bauteile brennen durch.</button>'
         + '</div>'
         + '<button class="btn btn-y" id="btn-14b" onclick="chk14b()" ' + (done ? 'disabled' : '') + '>Entscheidung prüfen</button>'
-        + '<div id="fb-14b">' + (done ? '<div class="fb fb-ok">✓ System 1 (Beleuchtung) ist komplett grün!<div class="payoff">Emilio: „Scheinwerfer ballert taghell und bleibt kühl! Moment… warum klackert und eiert das Hinterrad beim Vorschieben so heftig?!“</div>' + transferCardHtml('T1') + nextBtn('2.1', 'Weiter zu System 2: Schraube locker →') + '</div>' : '') + '</div>'
+        + '<div id="fb-14b">' + (done ? '<div class="fb fb-ok">✓ System 1 (Beleuchtung) ist komplett grün!<div class="why-check-box"><b>💬 Warum stimmt das?</b> ' + pl('Weil jeder der beiden 60-Ω-Zweige nur den halben Strom (150 mA = 0,15 A) bei 9 V trägt – so bleibt die Leistung je Widerstand mit 1,35 W sicher unter 2 W.', 'Jeder Widerstand bekommt nur 0,15 A bei 9 V. 9 · 0,15 = 1,35 W ist kleiner als das 2-W-Limit.') + '</div><div class="payoff">Emilio: „Scheinwerfer ballert taghell und bleibt kühl! Moment… warum klackert und eiert das Hinterrad beim Vorschieben so heftig?!“</div>' + transferCardHtml('T1') + nextBtn('2.1', 'Weiter zu System 2: Schraube locker →') + '</div>' : '') + '</div>'
         + '</div>';
     }
 
@@ -6156,12 +6547,13 @@
       if (approx(v, 1.35, 0.02)) {
         logAttempt('1.4', true); S.sub['1.4a'] = true; save(); playSound('ok'); render();
       } else {
-        logAttempt('1.4', false, raw); playSound('err');
+        logAttempt('1.4', false, raw); playSound('err'); trackNumericSpam('1.4');
         let msg = 'Rechne I_1 = 150 mA in Ampere um und multipliziere mit U_R = 9 V!';
         if (approx(v, 2.7, 0.05)) msg = '2,7 W ist die Gesamtleistung BEIDER Widerstände – gesucht ist P_1 an EINEM!';
         else if (approx(v, 1350, 20)) msg = '1350 W wäre so heiß wie ein Wasserkocher! Rechne 150 mA erst durch 1000 in Ampere um.';
         else if (approx(v, 1.8, 0.05)) msg = 'Du hast mit U_ges = 12 V gerechnet – am Vorwiderstand fallen aber nur U_R = 9 V ab!';
         fb.innerHTML = '<div class="fb fb-err">⚠️ ' + msg + '</div>';
+        updateAdaptiveBackjump('1.4');
       }
     }
 
@@ -6172,8 +6564,9 @@
         logAttempt('1.4', true); rewardTask('1.4', 10, 55, 35); render();
       } else {
         logAttempt('1.4', false, mcPick); playSound('err');
-        fb.innerHTML = '<div class="fb fb-err">⚠️ Vergleiche 1,35 W mit dem Limit 2 W!</div>';
+        fb.innerHTML = '<div class="fb fb-err">⚠️ Schau auf dein Ergebnis aus Schritt (a) und prüfe es direkt am Bauteil-Limit: Ist deine berechnete Leistung kleiner oder größer als 2,0 W? Mach die Zahlenprobe (Vergleich mit 2,0 W) und wähle danach die passende Entscheidung!</div>';
         startCooldown('btn-14b', 'Entscheidung prüfen');
+        updateAdaptiveBackjump('1.4');
       }
     }
 
@@ -6246,12 +6639,13 @@
       if (approx(v, 160, 0.2)) {
         logAttempt('2.1', true); rewardTask('2.1', 20, 55, 35); render();
       } else {
-        logAttempt('2.1', false, raw); playSound('err');
+        logAttempt('2.1', false, raw); playSound('err'); trackNumericSpam('2.1');
         let msg = 'Rechne 25 cm zuerst in Meter um und stelle M = F · l nach F um!';
         if (approx(v, 1.6, 0.05)) msg = '1,6 N ist leichter als ein Smartphone! Hast du cm in m umgerechnet (durch 100)?';
         else if (approx(v, 10, 0.2)) msg = 'Du hast M · l gerechnet statt M geteilt durch l – prüfe mit der Waage (M = F · l | : l)!';
         else if (approx(v, 1000, 5)) msg = 'Du hast 40 · 25 multipliziert – erst cm in m umrechnen und dann M durch l teilen!';
         fb.innerHTML = '<div class="fb fb-err">⚠️ ' + msg + '</div>';
+        updateAdaptiveBackjump('2.1');
       }
     }
 
@@ -6281,7 +6675,7 @@
           ).join('')
         + '</div>'
         + '<button class="btn btn-y" id="btn-22b" onclick="chk22b()" ' + (done ? 'disabled' : '') + '>Schlüssel ansetzen</button>'
-        + '<div id="fb-22b">' + (done ? '<div class="fb fb-ok">✓ KLICK! System 2 (Hinterrad) sitzt bombenfest!<div class="payoff">Emilio: „Da braucht nicht mal der Meister nachziehen!“ Jetzt steht der Scooter stabil genug fürs Herzstück: Onkel Ronnies 720-W-Raketen-Booster am Heck!</div>' + transferCardHtml('T2') + nextBtn('3.1', 'Weiter zu System 3: Raketen-Booster →') + '</div>' : '') + '</div>'
+        + '<div id="fb-22b">' + (done ? '<div class="fb fb-ok">✓ KLICK! System 2 (Hinterrad) sitzt bombenfest!<div class="why-check-box"><b>💬 Warum stimmt das?</b> ' + pl('Weil das Drehmoment M = F · l ein Produkt ist: Verdoppelt man den Hebelarm von 25 cm auf 50 cm, reicht exakt die halbe Handkraft (80 N statt 160 N) für dieselben 40 Nm.', 'Doppelter Hebel (50 cm statt 25 cm) heißt halbe Kraft (80 N statt 160 N). So bleiben 80 N · 0,5 m = 40 Nm.') + '</div><div class="payoff">Emilio: „Da braucht nicht mal der Meister nachziehen!“ Jetzt steht der Scooter stabil genug fürs Herzstück: Onkel Ronnies 720-W-Raketen-Booster am Heck!</div>' + transferCardHtml('T2') + nextBtn('3.1', 'Weiter zu System 3: Raketen-Booster →') + '</div>' : '') + '</div>'
         + '</div>';
     }
 
@@ -6294,10 +6688,14 @@
       if (approx(v, 50, 0.2)) {
         logAttempt('2.2', true); S.sub['2.2a'] = true; save(); playSound('ok'); render();
       } else {
-        logAttempt('2.2', false, raw); playSound('err');
+        logAttempt('2.2', false, raw); playSound('err'); trackNumericSpam('2.2');
         let msg = 'Stelle M = F · l nach l um und wandle Meter in cm um!';
-        if (approx(v, 0.5, 0.02)) msg = 'Fast! 0,5 ist in Metern – gefragt sind Zentimeter (cm).';
+        if (approx(v, 0.5, 0.02)) msg = 'Fast! 0,5 ist in Metern – gefragt sind Zentimeter (cm, also · 100).';
+        else if (approx(v, 12.5, 0.2)) msg = '12,5 cm ist viel zu kurz! Mach die Probe in M = F · l: 80 N · 0,125 m sind nur 10 Nm (du hast die 25 cm halbiert statt verdoppelt).';
+        else if (approx(v, 200, 1)) msg = '200 cm entsteht, wenn du F durch M teilst (80 : 40 = 2 m)! Stell M = F · l sauber nach l um: l = M / F (Probe: 6 = 2 · 3).';
+        else if (approx(v, 1.25, 0.05)) msg = 'Mit l = 1,25 cm wäre M = 80 · 0,0125 = 1 Nm! Rechne l = M / F zuerst in Metern aus und wandle danach in cm um (· 100).';
         fb.innerHTML = '<div class="fb fb-err">⚠️ ' + msg + '</div>';
+        updateAdaptiveBackjump('2.2');
       }
     }
 
@@ -6309,8 +6707,14 @@
         logAttempt('2.2', true); rewardTask('2.2', 25, 55, 35); render();
       } else {
         logAttempt('2.2', false, mcPick); playSound('err');
-        fb.innerHTML = '<div class="fb fb-err">⚠️ Das passt nicht zu deinem berechneten Wert (50 cm)!</div>';
+        const msg22b = mcPick === '12.5'
+          ? 'Mit 12,5 cm ist der Hebelarm viel zu kurz! Mach die Zahlenprobe in M = F · l: 80 N · 0,125 m = 10 Nm – das reicht nicht für 40 Nm. Vergleiche mit deinem Ergebnis aus Schritt (a)!'
+          : mcPick === '35'
+            ? '35 cm reicht für 40 Nm leider nicht aus! Zahlenprobe: 80 N · 0,35 m = 28 Nm (< 40 Nm), die Mutter bleibt locker. Schau genau auf deine berechnete Mindestlänge aus Schritt (a)!'
+            : '80 cm ist länger als nötig (80 N · 0,8 m = 64 Nm – damit überdrehst du die Mutter!). Greife exakt zu deiner in Schritt (a) berechneten Mindestlänge!';
+        fb.innerHTML = '<div class="fb fb-err">⚠️ ' + msg22b + '</div>';
         startCooldown('btn-22b', 'Schlüssel ansetzen');
+        updateAdaptiveBackjump('2.2');
       }
     }
 
@@ -6357,11 +6761,12 @@
       if (approx(v, 20, 0.1)) {
         logAttempt('3.1', true); S.sub['3.1a'] = true; save(); playSound('ok'); render();
       } else {
-        logAttempt('3.1', false, raw); playSound('err');
+        logAttempt('3.1', false, raw); playSound('err'); trackNumericSpam('3.1');
         let msg31 = 'Prüfe dein Umstellen von P = U · I nach I (Rückwärtsprobe: 36 · I = 720).';
         if (approx(v, 0.05, 0.01)) msg31 = 'Du hast U durch P geteilt (falsch herum!) – bei P = U · I teilst du P durch U.';
         else if (v > 5000) msg31 = 'Du hast 720 · 36 multipliziert – für I musst du P durch U teilen!';
         fb.innerHTML = '<div class="fb fb-err">⚠️ ' + msg31 + '</div>';
+        updateAdaptiveBackjump('3.1');
       }
     }
 
@@ -6372,8 +6777,70 @@
         logAttempt('3.1', true); rewardTask('3.1', 15, 55, 35); render();
       } else {
         logAttempt('3.1', false, mcPick); playSound('err');
-        fb.innerHTML = '<div class="fb fb-err">⚠️ Wähle die Sicherung, die exakt zum berechneten Strom (20 A) passt!</div>';
+        const msg31b = mcPick === '5'
+          ? 'Die 5-A-Sicherung brennt beim ersten Einschalten sofort durch, weil der berechnete Booster-Strom aus Schritt (a) deutlich höher liegt! Vergleiche 5 A mit deinem Ergebnis aus (a).'
+          : mcPick === '10'
+            ? 'Die 10-A-Sicherung ist noch zu schwach und löst unter Volllast sofort aus! Prüfe deinen berechneten Betriebsstrom aus Schritt (a) und wähle die genau passende Sicherung.'
+            : 'Die 40-A-Sicherung ist viel größer als nötig – bei einem Defekt würde das Kabel glühen, bevor sie auslöst! Schau auf deinen berechneten Stromwert aus Schritt (a) und wähle die exakt passende Sicherung.';
+        fb.innerHTML = '<div class="fb fb-err">⚠️ ' + msg31b + '</div>';
         startCooldown('btn-31b', 'Sicherung stecken');
+        updateAdaptiveBackjump('3.1');
+      }
+    }
+
+    function grenz32InnerHtml() {
+      const ok = !!(S.sub && S.sub['3.2_grenz']) || !!S.sub['3.2_puz'] || !!S.done['3.2'];
+      if (ok) {
+        return '<div class="grenzprobe-box done">'
+          + '<div style="font-size:0.84rem;font-weight:900;color:#14532D;">✓ Genau erkannt! Deshalb geht es hier über die Waage:</div>'
+          + '<div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-top:0.35rem;font-size:0.82rem;line-height:1.45;">'
+          + '<span style="font-family:var(--mono);font-weight:900;background:#FFFFFF;border:2px solid #18181B;border-radius:8px;padding:0.28rem 0.6rem;">P = <span style="color:#1D4ED8;">U²</span> / <span style="color:#DC2626;text-decoration:underline;">R</span></span>'
+          + '<span><b>1.</b> <b style="color:#DC2626;">R</b> steht unten im Nenner → zuerst mit <code>· R</code> nach oben holen.<br/><b>2.</b> <b style="color:#1D4ED8;">U²</b> bleibt stehen (36 · 36). Ordne jetzt die 5 Schnipsel unten!</span>'
+          + '</div></div>';
+      }
+      const opts = [
+        { id: 'A', txt: 'Weil die gesuchte Größe R unten unter dem Bruchstrich (im Nenner) steht und U quadriert (U²) wird.' },
+        { id: 'B', txt: 'Weil Watt und Ohm sich in der Elektrotechnik grundsätzlich nicht durcheinander teilen lassen.' },
+        { id: 'C', txt: 'Weil man bei 36 V einfach P · U rechnen darf, ohne überhaupt umzustellen.' }
+      ];
+      return '<div class="grenzprobe-box">'
+        + '<div style="font-size:0.86rem;font-weight:900;color:#1E3A8A;">🤔 Kurz nachgedacht (Vorab-Check): Warum klappt das schnelle Teilen aus 3.1 hier nicht einfach wie gewohnt?</div>'
+        + '<div style="font-size:0.79rem;font-weight:700;color:var(--muted);margin-top:0.18rem;">In 3.1 galt <code>P = U · I</code>. Jetzt steht die Formel <code>P = U² / R</code> auf dem Zettel – was bremst hier das schnelle Umstellen im Kopf?</div>'
+        + '<div class="grenz-opts">'
+        + opts.map(o => '<button type="button" class="transfer-opt ' + (grenz32Pick === o.id ? 'sel' : '') + '" onclick="pickGrenz32(\'' + o.id + '\')">' + o.txt + '</button>').join('')
+        + '</div>'
+        + '<button type="button" id="btn-grenz32" class="btn btn-y" onclick="chkGrenz32()">Prüfen</button>'
+        + (grenz32Wrong ? '<div class="fb fb-err" style="margin-top:0.55rem;padding:0.55rem 0.75rem;font-size:0.82rem;">⚠️ '
+            + (grenz32Wrong === 'B'
+                ? 'Doch, Watt durch Ohm oder V² durch Watt darfst du teilen (z. B. U² / P = V² / W = Ω)! Der eigentliche Stolperstein steckt direkt im Aufbau der Formel <b>P = ' + frac('U²', 'R') + '</b>: Wo sitzt das gesuchte <b>R</b>, und was steht über dem Bruchstrich?'
+                : 'Auf keinen Fall einfach P · U rechnen! Mach die Zahlenprobe mit der Ausgangsformel <b>P = ' + frac('U²', 'R') + '</b>: Bei U = 6 V und R = 2 Ω ist P = 36 / 2 = 18 W (P · U wäre 108, völlig falsch!). Schau auf die Bruch-Position von <b>R</b> und das Quadrat bei <b>U</b>!')
+            + '</div>' : '')
+        + '</div>';
+    }
+
+    function pickGrenz32(optId) {
+      if (coolSec > 0) return;
+      grenz32Pick = optId;
+      playSound('click');
+      const wrap = document.getElementById('grenz32-wrap');
+      if (wrap) wrap.innerHTML = grenz32InnerHtml();
+    }
+
+    function chkGrenz32() {
+      if (!grenz32Pick) { showToast('Wähle erst eine Antwort im Vorab-Check!'); return; }
+      if (grenz32Pick === 'A') {
+        S.sub['3.2_grenz'] = true;
+        grenz32Wrong = '';
+        save();
+        playSound('ok');
+        const wrap = document.getElementById('grenz32-wrap');
+        if (wrap) wrap.innerHTML = grenz32InnerHtml();
+      } else {
+        grenz32Wrong = grenz32Pick;
+        playSound('err');
+        const wrap = document.getElementById('grenz32-wrap');
+        if (wrap) wrap.innerHTML = grenz32InnerHtml();
+        startCooldown('btn-grenz32', 'Prüfen', 'grenz32');
       }
     }
 
@@ -6393,6 +6860,7 @@
         + '<span class="comic-tag">Schritt 3.2 • 5-Schnipsel-Waage &amp; Nenner-Falle</span>'
         + '<h2>Zerrissene Anleitung ordnen &amp; R<sub>ent</sub> berechnen</h2>'
         + '<div class="svg-box is-din">' + diagHead('din', 'Zwischenkreis-Kondensator C & Entladewiderstand') + din32Svg() + '</div>'
+        + '<div id="grenz32-wrap">' + grenz32InnerHtml() + '</div>'
         + (pOk
             ? '<div class="fb fb-ok" style="padding:0.5rem 0.75rem;font-size:0.86rem;">✓ <b>(a)</b> Waage-Umstellung gelöst: <b>R = U² / P</b> (erst · R, dann : P).</div>'
             : '<div class="speech"><b>(a)</b> Klicke die 5 zerrissenen Zettel-Schnipsel in der richtigen Umstell-Reihenfolge an:</div>'
@@ -6435,11 +6903,14 @@
       if (approx(v, 72, 0.2)) {
         logAttempt('3.2', true); rewardTask('3.2', 20, 55, 35); render();
       } else {
-        logAttempt('3.2', false, raw); playSound('err');
+        logAttempt('3.2', false, raw); playSound('err'); trackNumericSpam('3.2');
         let msg32 = 'Denk an U² (36 · 36) im Zähler und teile durch 18 W!';
         if (approx(v, 2, 0.05)) msg32 = 'Fast! Du hast 36 : 18 gerechnet und das Quadrat bei U² vergessen (36 · 36 = 1296)!';
         else if (approx(v, 0.014, 0.005)) msg32 = 'Bruch falsch herum getippt: U² gehört in den Zähler, P in den Nenner!';
+        else if (approx(v, 0.5, 0.02)) msg32 = '0,5 Ω entsteht, wenn du 18 : 36 rechnest (Bruch verkehrt herum UND U² vergessen!). Setze in R = U² / P oben 36² = 1296 ein.';
+        else if (approx(v, 648, 2)) msg32 = '648 Ω entsteht bei 36 · 18! Schau auf deine Waage aus (a): R = U² / P → U erst quadrieren (36 · 36), dann durch 18 teilen.';
         fb.innerHTML = '<div class="fb fb-err">⚠️ ' + msg32 + '</div>';
+        updateAdaptiveBackjump('3.2');
       }
     }
 
@@ -6476,6 +6947,7 @@
         + '<div id="fb-33b">' + (done ? '<div class="fb fb-ok">✓ Schnipp! System 3 (Raketen-Booster) läuft sauber auf 36 V!'
           + '<div class="svg-box" style="margin:0.6rem 0;">' + smartVideoOrImg('booster_test.mp4', 'booster_test', 'Booster-Test nach 72-V-Entschärfung auf dem Prüfstand', CHAPTER_COMICS[3].fb, 'ratio-16-9') + '</div>'
           + '<div class="gauge-box" id="volt33-explorer">' + volt33ExplorerInner() + '</div>'
+          + '<div class="why-check-box"><b>💬 Warum stimmt das?</b> ' + pl('Weil die Spannung in P = U² / R im Quadrat steht: Doppelte Spannung (72 V statt 36 V) liefert zugleich doppelten Strom → 2 × 2 = vierfache Hitze (72 W statt 18 W)!', 'U steht hoch 2 in P = U² / R. Doppelte Spannung macht 2 · 2 = 4-mal so viel Wärme (72 W statt 18 W).') + '</div>'
           + '<div class="payoff">Ronnie: „72 V an 18 W – das war 100 % Ragebait von Kevin!“ Jetzt fehlt für den Sprint morgen früh nur noch eine sichere Handyhalterung am Lenker – ab an Ronnies CNC-Fräse!</div>' + transferCardHtml('T3') + nextBtn('4.1', 'Weiter zu System 4: CNC-Fräse →') + '</div>' : '') + '</div></div>';
     }
 
@@ -6488,11 +6960,12 @@
       if (approx(v, 72, 0.2)) {
         logAttempt('3.3', true); S.sub['3.3a'] = true; save(); playSound('ok'); render();
       } else {
-        logAttempt('3.3', false, raw); playSound('err');
+        logAttempt('3.3', false, raw); playSound('err'); trackNumericSpam('3.3');
         let msg33 = 'Setze U = 72 V in P = ' + frac('U²','R') + ' ein (erst 72 quadrieren, dann durch 72 teilen)!';
         if (approx(v, 36, 0.2)) msg33 = 'Genau in Kevins Falle getappt! Doppelte Spannung verdoppelt auch den Strom – die Leistung steigt quadratisch (72 · 72 geteilt durch 72)!';
         else if (approx(v, 1, 0.05)) msg33 = 'Du hast 72 : 72 gerechnet und das Quadrat U² vergessen!';
         fb.innerHTML = '<div class="fb fb-err">⚠️ ' + msg33 + '</div>';
+        updateAdaptiveBackjump('3.3');
       }
     }
 
@@ -6648,7 +7121,7 @@
           ].map(x => '<button class="choice ' + (done && x[0]==='B' ? 'ok' : '') + '" onclick="pickMC(this,\'' + x[0] + '\')" ' + (done ? 'disabled' : '') + '><code>' + x[1] + '</code><span id="cnc-val-' + x[0] + '" style="font-size:0.8rem;color:var(--blue);">Live-Wert: ' + x[2] + ' cm</span></button>').join('')
         + '</div>'
         + '<button class="btn btn-y" id="btn-41" onclick="chk41()" ' + (done ? 'disabled' : '') + '>Programm freigeben</button>'
-        + '<div id="fb-41">' + (done ? '<div class="fb fb-ok">✓ CNC-Code 2b + 2h + 16 stimmt! Die Fräse spuckt endlich einen sauberen Alu-Rahmen aus – jetzt fehlt noch das passende Gummidichtungsband, damit das Handy nicht vibriert.' + nextBtn('4.2', 'Dichtungsband abmessen (4.2) →') + '</div>' : '') + '</div>';
+        + '<div id="fb-41">' + (done ? '<div class="fb fb-ok">✓ CNC-Code 2b + 2h + 16 stimmt! Die Fräse spuckt endlich einen sauberen Alu-Rahmen aus – jetzt fehlt noch das passende Gummidichtungsband, damit das Handy nicht vibriert.<div class="why-check-box"><b>💬 Warum stimmt das?</b> ' + pl('Weil der 2-cm-Klemmrand sowohl links + rechts (+4 cm Breite) als auch oben + unten (+4 cm Höhe) anliegt: 2·(b + 4) + 2·(h + 4) = 2b + 2h + 16.', 'Der Rand ist an allen 4 Seiten: +4 cm bei der Breite und +4 cm bei der Höhe. Zusammen ergibt der Umfang 2b + 2h + 16.') + '</div>' + nextBtn('4.2', 'Dichtungsband abmessen (4.2) →') + '</div>' : '') + '</div>';
     }
 
     function chk41() {
@@ -6658,7 +7131,12 @@
         logAttempt('4.1', true); rewardTask('4.1', 20, 55, 35); render();
       } else {
         logAttempt('4.1', false, mcPick); playSound('err');
-        fb.innerHTML = '<div class="fb fb-err">⚠️ Teste mit b = 1 und h = 1 in der Konsole: Jede Außenkante ist 5 cm lang → der Umfang muss exakt 20 cm sein!</div>';
+        const msg41 = mcPick === 'A'
+          ? 'Mit + 8 hast du den 2-cm-Rand nur einmal pro Seite dazugezählt! Mach die Probe mit b = 1, h = 1 in der Konsole: Jede Außenkante ist 1 + 4 = 5 cm lang → alle 4 Seiten zusammen sind 20 cm, dein Term liefert nur 12 cm.'
+          : mcPick === 'C'
+            ? 'Das Produkt (b + 4) · (h + 4) berechnet die FLÄCHE in cm², nicht den Außenumfang! Mach die Probe mit b = 1, h = 1: Außenmaß 5 × 5 cm → Umfang = 5 + 5 + 5 + 5 = 20 cm, dein Term ergibt aber 25.'
+            : 'In 2b + h + 16 fehlt die zweite Handy-Höhe h! Ein Rahmen hat oben/unten je Breite b und links/rechts je Höhe h. Teste b = 1, h = 2 in der Konsole: 2(5) + 2(6) = 22 cm, dein Term ergibt nur 20 cm!';
+        fb.innerHTML = '<div class="fb fb-err">⚠️ ' + msg41 + '</div>';
         startCooldown('btn-41', 'Programm freigeben');
       }
     }
@@ -6700,11 +7178,12 @@
       if (approx(v, 60, 0.2)) {
         logAttempt('4.2', true); rewardTask('4.2', 20, 55, 35); render();
       } else {
-        logAttempt('4.2', false, raw); playSound('err');
+        logAttempt('4.2', false, raw); playSound('err'); trackNumericSpam('4.2');
         let msg42 = 'Setze b = 7 und h = 15 sauber in U = 2b + 2h + 16 ein!';
         if (approx(v, 52, 0.2)) msg42 = '52 cm entsteht mit +8 statt +16 – denk an den 2-cm-Rand an ALLEN 4 Kanten (+16 cm)!';
         else if (approx(v, 44, 0.2)) msg42 = '44 cm ist nur der Handy-Umfang (2b + 2h) – dir fehlt noch der Klemmrand (+16 cm)!';
         fb.innerHTML = '<div class="fb fb-err">⚠️ ' + msg42 + '</div>';
+        updateAdaptiveBackjump('4.2');
       }
     }
 
@@ -6754,10 +7233,13 @@
       if (approx(v, 6, 0.1)) {
         logAttempt('4.3', true); S.sub['4.3a'] = true; save(); playSound('ok'); render();
       } else {
-        logAttempt('4.3', false, raw); playSound('err');
+        logAttempt('4.3', false, raw); playSound('err'); trackNumericSpam('4.3');
         let msg = 'Setze 56 und 14 in U = 2b + 2h + 16 ein und löse nach b auf!';
         if (approx(v, 12, 0.1)) msg = 'Fast! 12 cm ist 2 · b – teile am Ende noch durch 2!';
+        else if (approx(v, 26, 0.2)) msg = '26 cm ist viel zu breit! Mach die Einsetzprobe mit b = 26 und h = 14 in U = 2b + 2h + 16: 52 + 28 + 16 = 96 cm (nicht 56 cm). Subtrahiere zuerst 2·14 = 28 und 16 von 56.';
+        else if (approx(v, 28, 0.2)) msg = '28 cm wäre erst 56 − 28, dir fehlt noch der Klemmrand (−16) und das Teilen durch 2 für eine Seite b! Probe: 56 − 28 − 16 = 2b.';
         fb.innerHTML = '<div class="fb fb-err">⚠️ ' + msg + '</div>';
+        updateAdaptiveBackjump('4.3');
       }
     }
 
@@ -6768,8 +7250,14 @@
         logAttempt('4.3', true); rewardTask('4.3', 20, 55, 35); render();
       } else {
         logAttempt('4.3', false, mcPick); playSound('err');
-        fb.innerHTML = '<div class="fb fb-err">⚠️ Vergleiche mit deiner berechneten Breite (6 cm)!</div>';
+        const msg43b = mcPick === '8'
+          ? 'Handy B ist 8 cm breit – prüfe in U = 2b + 2h + 16 mit b = 8 und h = 14: 16 + 28 + 16 = 60 cm, das Profil hat aber nur U = 56 cm! Schau auf deine berechnete Breite aus Schritt (a).'
+          : mcPick === '10'
+            ? 'Handy C ist 10 cm breit – bei b = 10 und h = 14 wäre der Umfang 20 + 28 + 16 = 64 cm (viel breiter als das 56-cm-Profil!). Vergleiche mit deinem Ergebnis aus Schritt (a).'
+            : 'Handy D ist 12 cm breit – bei b = 12 und h = 14 wäre U = 24 + 28 + 16 = 68 cm und passt niemals in das 56-cm-Profil! Prüfe deine berechnete Breite aus Schritt (a).';
+        fb.innerHTML = '<div class="fb fb-err">⚠️ ' + msg43b + '</div>';
         startCooldown('btn-43b', 'Handy zuordnen');
+        updateAdaptiveBackjump('4.3');
       }
     }
 
@@ -6943,11 +7431,12 @@
       if (approx(v, 10, 0.1)) {
         logAttempt('F.1', true); S.sub['F.1a'] = true; save(); playSound('ok'); render();
       } else {
-        logAttempt('F.1', false, raw); playSound('err');
+        logAttempt('F.1', false, raw); playSound('err'); trackNumericSpam('F.1');
         let msgF1a = 'Addiere die Strecke in Metern (3000 m) und rechne 5 min in Sekunden (300 s) um!';
         if (approx(v, 600, 2)) msgF1a = '600 m/min wäre pro Minute – gesucht sind Meter pro SEKUNDE (5 min = 300 s)!';
         else if (approx(v, 0.6, 0.05)) msgF1a = '0,6 ist in km/min – wandle die Strecke in Meter (3000 m) und die Zeit in Sekunden (300 s) um!';
         fb.innerHTML = '<div class="fb fb-err">⚠️ ' + msgF1a + '</div>';
+        updateAdaptiveBackjump('F.1');
       }
     }
 
@@ -6960,10 +7449,13 @@
       if (approx(v, 36, 0.1)) {
         logAttempt('F.1', true); rewardTask('F.1', 25, 55, 35); render();
       } else {
-        logAttempt('F.1', false, raw); playSound('err');
+        logAttempt('F.1', false, raw); playSound('err'); trackNumericSpam('F.1');
         let msgF1b = 'Von m/s nach km/h multiplizierst du mit 3,6!';
         if (approx(v, 2.78, 0.1)) msgF1b = 'Du hast durch 3,6 geteilt statt multipliziert – in einer ganzen Stunde fährst du natürlich mehr km als Meter in einer Sekunde!';
+        else if (approx(v, 100, 1)) msgF1b = '100 km/h wäre Autobahn-Tempo auf dem E-Scooter! Du hast vermutlich mit 10 statt 3,6 multipliziert: 1 m/s sind genau 3,6 km/h.';
+        else if (approx(v, 600, 2)) msgF1b = '600 ist die Strecke pro Minute in Metern (600 m/min) – gesucht ist die Geschwindigkeit in km/h (aus 10 m/s mit · 3,6).';
         fb.innerHTML = '<div class="fb fb-err">⚠️ ' + msgF1b + '</div>';
+        updateAdaptiveBackjump('F.1');
       }
     }
 
@@ -7088,11 +7580,12 @@
       if (approx(v, 15, 0.1)) {
         logAttempt('F.2', true); S.sub['F.2a'] = true; save(); playSound('ok'); render();
       } else {
-        logAttempt('F.2', false, raw); playSound('err');
+        logAttempt('F.2', false, raw); playSound('err'); trackNumericSpam('F.2');
         let msg = 'Berechne t = ' + frac('E', 'P') + ' in Stunden und multipliziere mit 60 für Minuten!';
         if (approx(v, 0.25, 0.01)) msg = '0,25 ist in Stunden – rechne noch in Minuten um (· 60)!';
         else if (approx(v, 4, 0.1)) msg = 'Du hast 720 : 180 geteilt (falsch herum!) – bei E = P · t teilst du E durch P!';
         fb.innerHTML = '<div class="fb fb-err">⚠️ ' + msg + '</div>';
+        updateAdaptiveBackjump('F.2');
       }
     }
 
@@ -7177,7 +7670,7 @@
         + '<div id="fb-exa">' + (aOk ? '<div class="fb fb-ok">✓ Beweis sitzt! Jetzt die Werkstatt-Aktion ausführen:</div>' : '') + '</div>'
         + '<div class="' + (aOk ? '' : 'hidden') + '" style="margin-top:1rem;">'
         + '<button class="btn btn-g btn-lg" onclick="finishEx(\'' + cfg.k + '\',' + cfg.coins + ')" ' + (done ? 'disabled' : '') + '>' + cfg.act + '</button>'
-        + '<div id="fb-exb">' + (done ? '<div class="fb fb-ok">✓ Fall abgeschlossen!' + (cfg.k === 'E.3' ? pct80BarHtml(90) : '') + '<div class="payoff">' + cfg.payoff + '</div>' + nextBtn(null) + '</div>' : '') + '</div></div>';
+        + '<div id="fb-exb">' + (done ? '<div class="fb fb-ok">✓ Fall abgeschlossen!' + (cfg.k === 'E.3' ? pct80BarHtml(90) : '') + '<div class="payoff">' + cfg.payoff + '</div>' + (cfg.k === 'E.4' ? transferCardHtml('T5') : '') + nextBtn(null) + '</div>' : '') + '</div></div>';
     }
 
     function chkExA(k, ans, errMsg) {
@@ -7190,7 +7683,7 @@
       if (approx(v, ans, 0.08)) {
         logAttempt(k, true); S.sub[k + 'a'] = true; save(); playSound('ok'); render();
       } else {
-        logAttempt(k, false, raw); playSound('err');
+        logAttempt(k, false, raw); playSound('err'); trackNumericSpam(k);
         let msg = errMsg;
         let extraHtml = '';
         if (k === 'E.1' && approx(v, 0.5, 0.03)) msg = '0,5 ist in Stunden – gefragt sind Minuten (· 60)!';
@@ -7213,7 +7706,7 @@
         + '<text x="120" y="84" font-size="13.5" font-weight="900" text-anchor="middle">⚡ WUNDER-AKKU</text>'
         + '<rect x="74" y="94" width="92" height="22" rx="4" fill="#FFFFFF" stroke="#18181B" stroke-width="2"/><text x="120" y="109" font-size="12" font-weight="900" text-anchor="middle">240 Wh</text></svg>';
       const adHtml = '<div class="ad-phone">'
-        + '<div class="ad-topbar"><span>📱 KLEINANZEIGEN • E-MOBILITÄT</span><span>' + (done ? '<b style="color:#DC2626;background:#FEE2E2;border:1.5px solid #DC2626;padding:0.06rem 0.42rem;border-radius:999px;">SCAM ENTLARVT ✓</b>' : 'Vor 12 Min. • 49 € VB') + '</span></div>'
+        + '<div class="ad-topbar"><span>📱 KLEINANZEIGEN • E-MOBILITÄT</span><span>' + (done ? '<b style="color:#DC2626;background:#FEE2E2;border:1.5px solid #DC2626;padding:0.06rem 0.42rem;border-radius:999px;">ABZOCKE ENTLARVT ✓</b>' : 'Vor 12 Min. • 49 € VB') + '</span></div>'
         + '<div class="ad-body">'
         + '<div>' + smartImg('krimi_akku', 'Verdächtiger E-Scooter-Akku 240 Wh', akkuFb, 'ratio-4-3') + '</div>'
         + '<div>'
@@ -7226,9 +7719,9 @@
         k: 'E.1', tier: 'Bronze', coins: 45, title: 'Fake-Kleinanzeige entlarven',
         ds: ['Typenschild: E = 240 Wh', 'Motor: P = 480 W', 'Behauptung: „2 Stunden Vollgas!“'],
         artifactHtml: adHtml,
-        q: '<b>Ronnies Nebenjob:</b> Dein Onkel will günstig einen Zweitakku auf Kleinanzeigen schießen – riecht aber nach Abzocke! Berechne, wie viele <b>Minuten (t)</b> ein 240-Wh-Akku bei 480 W wirklich durchhält, bevor du den SCAM-Stempel knallst:',
+        q: '<b>Ronnies Nebenjob:</b> Dein Onkel will günstig einen Zweitakku auf Kleinanzeigen schießen – riecht aber nach Abzocke! Berechne, wie viele <b>Minuten (t)</b> ein 240-Wh-Akku bei 480 W wirklich durchhält, bevor du den ABZOCKE-Stempel knallst:',
         lbl: 't', ans: 30, unit: 'min', err: 'Prüfe die Einheit: Berechne zuerst die Laufzeit in Stunden (E geteilt durch P) und wandle danach in Minuten um (· 60)!',
-        act: '🚫 SCAM ENTLARVT stempeln!', payoff: 'Emilio: „Haha, TurboKevin99 hat mich direkt blockiert! Nice try, Bro – Ronnies Geld bleibt schön in der Kasse.“'
+        act: '🚫 ABZOCKE ENTLARVT stempeln!', payoff: 'Emilio: „Haha, TurboKevin99 hat mich direkt blockiert! Netter Versuch, Kumpel – Ronnies Geld bleibt schön in der Kasse.“'
       });
     }
 
@@ -7301,7 +7794,10 @@
         logAttempt('E.2', true); rewardTask('E.2', 45, 100, 50); render();
       } else {
         logAttempt('E.2', false, e2Picks.join('+')); playSound('err');
-        fb.innerHTML = '<div class="fb fb-err">⚠️ Prüfe die Kehrwert-Summe ' + frac('1','R1') + ' + ' + frac('1','R2') + ' = ' + frac('1','40') + '!</div>';
+        const msgE2b = (e2Picks.includes('60') && e2Picks.includes('80'))
+          ? '60 Ω || 80 Ω ist zu klein für 40 Ω! Mach die Kehrwert-Probe: ' + frac('1','60') + ' + ' + frac('1','80') + ' = ' + frac('7','240') + ' → R_ges ≈ 34,3 Ω. Tausche einen Widerstand gegen den größeren Wert und prüfe mit ' + frac('1','R1') + ' + ' + frac('1','R2') + ' = ' + frac('1','40') + '!'
+          : '80 Ω || 120 Ω ist noch zu groß für 40 Ω! Mach die Kehrwert-Probe: ' + frac('1','80') + ' + ' + frac('1','120') + ' = ' + frac('5','240') + ' → R_ges = 48 Ω. Tausche einen Widerstand gegen den kleineren Wert und prüfe mit ' + frac('1','R1') + ' + ' + frac('1','R2') + ' = ' + frac('1','40') + '!';
+        fb.innerHTML = '<div class="fb fb-err">⚠️ ' + msgE2b + '</div>';
         startCooldown('btn-e2b', 'Parallelschaltung testen');
       }
     }
@@ -7400,6 +7896,9 @@
       if (mgTimer) { clearInterval(mgTimer); mgTimer = null; }
       if (mgRaf) { cancelAnimationFrame(mgRaf); mgRaf = null; }
       mgRadarHolding = false;
+      if (typeof mgWrench === 'object' && mgWrench) mgWrench.running = false;
+      if (typeof mgRadar === 'object' && mgRadar) mgRadar.running = false;
+      if (typeof mgScope === 'object' && mgScope) { mgScope.running = false; mgScope.locked = false; }
     }
 
     function openDrawer(type) {
@@ -7562,8 +8061,8 @@
           + '<div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;margin-bottom:0.75rem;">'
           + '<button class="btn btn-b" onclick="downloadDiag()">' + uiIcon('clip', 15) + ' JSON herunterladen</button>'
           + '<button class="btn" onclick="copyDiag()">Kopieren</button>'
-          + '<span class="ds-chip" style="background:#EFF6FF;border-color:#1D4ED8;color:#1E3A8A;">Transfer-Checks: ' + trDone + ' / 4</span>'
-          + '<span class="ds-chip" style="background:#FEF2F2;border-color:#DC2626;color:#991B1B;">Fehler-Akte: ' + Object.keys((S.kevinFile && S.kevinFile.solved) || {}).length + ' / 3</span>'
+          + '<span class="ds-chip" style="background:#EFF6FF;border-color:#1D4ED8;color:#1E3A8A;">Transfer-Checks: ' + trDone + ' / ' + Object.keys(TRANSFERS).length + '</span>'
+          + '<span class="ds-chip" style="background:#FEF2F2;border-color:#DC2626;color:#991B1B;">Fehler-Akte: ' + Object.keys((S.kevinFile && S.kevinFile.solved) || {}).length + ' / ' + KEVIN_CASES.length + '</span>'
           + '<span class="ds-chip" style="background:#DCFCE7;border-color:#15803D;color:#14532D;">ECU: ' + ['M.1','M.2','M.3','M.4'].filter(k => S.done[k]).length + ' / 4</span>'
           + '<span class="ds-chip" style="background:#FEF9C3;border-color:#CA8A04;color:#854D0E;">Challenges: ' + (window.ECUHighlight ? ECUHighlight.challengesDoneCount() : 0) + ' / 6</span></div>'
           + '<table class="diag-table"><thead><tr><th>Aufg.</th><th>Vers.</th><th>Falsche Eingaben</th><th>Tipp</th><th>Zeit</th></tr></thead><tbody>' + rows + '</tbody></table>'
@@ -7582,7 +8081,7 @@
               + '<li><b>6. Prozent- &amp; Reserve-Rechnung:</b> <code>F.2</code>, <code>E.1</code>, <code>E.3</code> (visueller 80-%-Balkenbeweis vs. +20-%-Falle)</li>'
               + '<li><b>7. Bedeutungskonstanz, WWA &amp; Stufe 3→4:</b> <code>M.2</code> (x+x+x+6=36, gleicher Wert bei y erlaubt &amp; 250 mA→0,25 A)</li>'
               + '</ul>'
-              + '<p style="margin:0 0 0.45rem;"><b>Mediendidaktik:</b> Gestufte Hilfen nach Zech (Stufe 1 Strategie → 8 s Lesetimer → Stufe 2 Struktur → mind. 1 Versuch → Stufe 3 Analogie), Einheiten-Pfeilgrafik &amp; Selbstcheck im Spickzettel, Beweispflicht statt Raten, Split-Attention-Schutz und konstruktive Fehlerkultur ohne Punktabzug. Differenzierung: 18 Pflicht-Schritte (4 Systeme + ECU-Generalprobe M.1–M.4 + Finale) + 4 optionale Transfer-Checks + 5 Extra-Krimis + 6 Werkstatt-Challenges + Rückblick.</p>'
+              + '<p style="margin:0 0 0.45rem;"><b>Mediendidaktik:</b> Gestufte Hilfen nach Zech (Stufe 1 Strategie → 8 s Lesetimer → Stufe 2 Struktur → mind. 1 Versuch → Stufe 3 Analogie), Einheiten-Pfeilgrafik &amp; Selbstcheck im Spickzettel, Beweispflicht statt Raten, Split-Attention-Schutz und konstruktive Fehlerkultur ohne Punktabzug. Differenzierung: 18 Pflicht-Schritte (4 Systeme + ECU-Generalprobe M.1–M.4 + Finale) + 5 optionale Transfer-Checks + 5 Extra-Krimis + 6 Werkstatt-Challenges + Rückblick.</p>'
               + '<p style="margin:0;padding:0.42rem 0.55rem;background:#EFF6FF;border:1.5px solid #2563EB;border-radius:8px;"><b>Didaktische Trennung der Bonus-Spiele:</b> Die unterhaltenden Minigames sowie <i>Schulweg-Sprint</i> (nach Finale F.2) und <i>Wuppertal-Surfers</i> (erst nach <b>23 / 23 Aufgaben</b>) sind strikt <b>von der Lernphase getrennt</b>. Der direkte Lernbezug in der Garage wird zusätzlich durch den <b>Hauptschalter-Check</b> (3 Sicherheitsregeln, DIN VDE 0105-100) und <b>Kevins Geheimakte</b> gestärkt.</p>'
               + '</div></details>'
             : '<div style="margin-top:0.8rem;font-size:0.75rem;color:var(--muted);font-weight:700;">Hinweise für Lehrkräfte findest du in <code>Anleitung.html</code> und <code>lehrer_auswertung.html</code>.</div>')
@@ -7795,7 +8294,7 @@
       return {
         studentId: S.studentCode || '',
         exportedAt: new Date().toISOString(),
-        version: '7.3',
+        version: '7.5',
         coins: S.coins,
         earnedCoins: S.earnedCoins || 0,
         rr67Bonus: !!S.rr67Bonus,
@@ -8156,12 +8655,37 @@
         + '<div id="wagen-fb-d4">' + (wagenFb.d4 ? '<div class="inline-fb-pill" style="background:#FEF08A;">' + wagenFb.d4 + '</div>' : '') + '</div>'
         + '</div></details>'
         + '<div style="margin-top:0.65rem;text-align:center;">'
-        + '<button type="button" class="btn btn-r" style="width:100%;justify-content:center;font-size:0.8rem;" onclick="openDrawer(\'kevin\')">' + uiIcon('clip', 15) + ' Kevins Geheimakte öffnen (3 Fehler-Diagnosen)</button>'
+        + '<button type="button" class="btn btn-r" style="width:100%;justify-content:center;font-size:0.8rem;" onclick="openDrawer(\'kevin\')">' + uiIcon('clip', 15) + ' Kevins Geheimakte öffnen (4 Fehler-Diagnosen)</button>'
         + '</div>';
     }
 
     // MINIGAME A: „WO IST DER 10ER-SCHLÜSSEL?!“ (Werkzeugwand – Combo-Serie + progressives Tempo)
-    let mgWrench = { running: false, finished: false, score: 0, streak: 0, mult: 1, lastGain: 10, leftMs: 20000, shuffleMs: 1350, cells: [], flashIdx: -1, flashKind: '' };
+    let mgWrench = {
+      mode: 1, running: false, finished: false, score: 0, streak: 0, mult: 1, lastGain: 10,
+      leftMs: 20000, totalMs: 20000, shuffleMs: 1350, cells: [], flashIdx: -1, flashKind: '', flashTxt: '',
+      statusKind: 'info', statusMsg: 'Tippe auf den goldenen 10er-Schlüssel – jeder Treffer baut deine Serie auf!'
+    };
+
+    function isWrenchTurboUnlocked() {
+      return !!((S.highscores && S.highscores.wrench >= 60) || (S.stickers && S.stickers.wrench));
+    }
+
+    function setWrenchMode(mode) {
+      const next = mode === 2 && isWrenchTurboUnlocked() ? 2 : 1;
+      stopInteractiveTimers();
+      const total = next === 2 ? 25000 : 20000;
+      mgWrench = {
+        mode: next, running: false, finished: false, score: 0, streak: 0, mult: 1, lastGain: 10,
+        leftMs: total, totalMs: total, shuffleMs: next === 2 ? 980 : 1350, cells: [],
+        flashIdx: -1, flashKind: '', flashTxt: '',
+        statusKind: 'info',
+        statusMsg: next === 2
+          ? 'Stufe 2: Turbo-Schicht (25 s) – schnellere Wechsel! Jeder Fehlgriff setzt die Serie auf ×1 zurück.'
+          : 'Standard-Schicht (20 s): Tippe auf den goldenen 10er-Schlüssel!'
+      };
+      playSound('click');
+      if (activeDrawer === 'mg_wrench') renderDrawer();
+    }
 
     function wrenchCellSvg(c) {
       if (c.type === 'ten') {
@@ -8181,73 +8705,155 @@
       return '<span style="font-size:1.1rem;color:#A16207;opacity:0.45;">•</span>';
     }
 
+    function wrenchCellInnerHtml(c, i) {
+      const pop = mgWrench.flashIdx === i && mgWrench.flashTxt
+        ? '<span class="mg-pop" style="color:' + (mgWrench.flashKind === 'ok' ? '#15803D' : '#DC2626') + ';">' + mgWrench.flashTxt + '</span>'
+        : '';
+      return wrenchCellSvg(c)
+        + '<span style="font-size:0.78rem;line-height:1.1;">' + c.lbl + '</span>'
+        + pop;
+    }
+
+    function updateWrenchDom(updateCells) {
+      const hs = (S.highscores && S.highscores.wrench) || 0;
+      const hsTurbo = (S.highscores && S.highscores.wrenchTurbo) || 0;
+      const leftSec = Math.ceil(mgWrench.leftMs / 1000);
+      const pct = Math.max(0, Math.min(100, (mgWrench.leftMs / (mgWrench.totalMs || 20000)) * 100));
+      const tEl = document.getElementById('wrench-hud-time');
+      const sEl = document.getElementById('wrench-hud-score');
+      const bEl = document.getElementById('wrench-hud-best');
+      const fill = document.getElementById('wrench-timer-fill');
+      const stEl = document.getElementById('wrench-status');
+      if (tEl) tEl.textContent = 'Zeit: ' + leftSec + 's';
+      if (sEl) sEl.innerHTML = mgWrench.score + ' Pkt.' + (mgWrench.mult > 1 ? ' <span class="combo-pill">Serie ×' + mgWrench.mult + '</span>' : '');
+      if (bEl) bEl.textContent = mgWrench.mode === 2 ? ('Turbo-Rekord: ' + hsTurbo) : ('Rekord: ' + hs);
+      if (fill) {
+        fill.style.width = pct.toFixed(1) + '%';
+        fill.classList.toggle('is-low', mgWrench.running && mgWrench.leftMs <= 5000);
+      }
+      if (stEl) {
+        stEl.className = 'wrench-status-banner is-' + (mgWrench.statusKind || 'info');
+        stEl.textContent = mgWrench.statusMsg || '';
+      }
+      if (updateCells) {
+        const list = mgWrench.running ? mgWrench.cells : Array(9).fill({ lbl: '·', type: 'empty' });
+        for (let i = 0; i < 9; i++) {
+          const btn = document.getElementById('wrench-cell-' + i);
+          if (!btn) continue;
+          const c = list[i] || { lbl: '·', type: 'empty' };
+          const flCls = mgWrench.flashIdx === i ? (mgWrench.flashKind === 'ok' ? ' flash-ok' : ' flash-bad') : '';
+          btn.className = 'mg-cell ' + (c.type === 'ten' ? 'is-ten' : c.type === 'hammer' ? 'is-hammer' : '') + flCls;
+          btn.disabled = !mgWrench.running;
+          btn.innerHTML = wrenchCellInnerHtml(c, i);
+        }
+      }
+    }
+
     function renderWrenchGame(box) {
       const hs = (S.highscores && S.highscores.wrench) || 0;
+      const hsTurbo = (S.highscores && S.highscores.wrenchTurbo) || 0;
+      const turboUnlocked = isWrenchTurboUnlocked();
+      if (mgWrench.mode === 2 && !turboUnlocked) mgWrench.mode = 1;
+      const isTurbo = mgWrench.mode === 2;
       const leftSec = Math.ceil(mgWrench.leftMs / 1000);
+      const pct = Math.max(0, Math.min(100, (mgWrench.leftMs / (mgWrench.totalMs || 20000)) * 100));
       const cellsHtml = (mgWrench.running ? mgWrench.cells : Array(9).fill({ lbl: '·', type: 'empty' })).map((c, i) => {
         const flCls = mgWrench.flashIdx === i ? (mgWrench.flashKind === 'ok' ? ' flash-ok' : ' flash-bad') : '';
-        return '<button type="button" class="mg-cell ' + (c.type === 'ten' ? 'is-ten' : c.type === 'hammer' ? 'is-hammer' : '') + flCls + '" ' + (mgWrench.running ? 'onclick="hitWrenchCell(' + i + ')"' : 'disabled') + '>'
-          + wrenchCellSvg(c)
-          + '<span style="font-size:0.78rem;line-height:1.1;">' + c.lbl + '</span>'
-          + (mgWrench.flashIdx === i ? '<span class="mg-pop" style="color:' + (mgWrench.flashKind === 'ok' ? '#15803D' : '#DC2626') + ';">' + (mgWrench.flashKind === 'ok' ? '+' + mgWrench.lastGain : '-5') + '</span>' : '')
+        return '<button type="button" id="wrench-cell-' + i + '" class="mg-cell ' + (c.type === 'ten' ? 'is-ten' : c.type === 'hammer' ? 'is-hammer' : '') + flCls + '" ' + (mgWrench.running ? '' : 'disabled') + ' onclick="hitWrenchCell(' + i + ')">'
+          + wrenchCellInnerHtml(c, i)
           + '</button>';
       }).join('');
 
+      const modeBar = turboUnlocked
+        ? '<div class="mg-mode-row">'
+          + '<button type="button" class="mg-mode-btn' + (!isTurbo ? ' active' : '') + '" onclick="setWrenchMode(1)">Stufe 1: Standard (20 s)<br/><span style="font-size:0.7rem;color:var(--muted);">Rekord: ' + hs + ' Pkt.</span></button>'
+          + '<button type="button" class="mg-mode-btn' + (isTurbo ? ' active' : '') + '" onclick="setWrenchMode(2)">⚡ Stufe 2: Turbo-Schicht (25 s)<br/><span style="font-size:0.7rem;color:var(--muted);">Turbo-Rekord: ' + hsTurbo + ' Pkt.</span></button>'
+          + '</div>'
+        : '<div class="mg-lock-note">🔒 <b>Stufe 2: Turbo-Schicht</b> (schneller Wechsel, 25 s, 0 Haupt-Coins) – schaltet sich ab <b>60 Pkt.</b> in Stufe 1 frei!</div>';
+
       const resultHtml = mgWrench.finished
         ? '<div class="mg-result-card">'
-          + '<div style="font-weight:900;font-size:0.98rem;">' + (mgWrench.score >= 60 ? 'Stark gejagt! Sticker „10er-Jäger“ gesichert!' : 'Zeit um! Noch knapp unter 60 Punkten.') + '</div>'
-          + '<div style="font-size:0.84rem;font-weight:800;margin-top:0.25rem;">Ergebnis: <b>' + mgWrench.score + ' Pkt.</b> • Rekord: <b>' + hs + ' Pkt.</b></div>'
+          + '<div style="font-weight:900;font-size:0.98rem;">'
+          + (isTurbo
+              ? (mgWrench.score >= 80 ? '⚡ Turbo-Schicht dominiert! Echter Werkstatt-Profi!' : '⚡ Turbo-Schicht beendet! Weiter üben für den Turbo-Rekord!')
+              : (mgWrench.score >= 60 ? 'Stark gejagt! Sticker „10er-Jäger“ &amp; Stufe 2: Turbo-Schicht frei!' : 'Zeit um! Noch knapp unter 60 Punkten.'))
+          + '</div>'
+          + '<div style="font-size:0.84rem;font-weight:800;margin-top:0.25rem;">Ergebnis: <b>' + mgWrench.score + ' Pkt.</b> • ' + (isTurbo ? 'Turbo-Rekord: <b>' + hsTurbo + ' Pkt.</b>' : 'Rekord: <b>' + hs + ' Pkt.</b>') + '</div>'
           + '</div>'
         : '';
 
       box.innerHTML = '<div class="drawer-head"><h3>' + uiIcon('wrench', 21) + ' Wo ist der 10er-Schlüssel?!</h3><button class="btn" aria-label="Schließen" onclick="closeDrawer()">✕</button></div>'
-        + '<div class="hint-coach">' + avatarHtml('ronnie', true) + '<div><b>Werkzeugwand-Minigame (20 s):</b> Klick goldene <b>10er-Schlüssel (+10)</b> in Serie für <b>Combo ×2 / ×3</b> – Finger weg vom <b>Hammer (-5)</b>! Ab 60 Pkt. gibt’s den <b>10er-Jäger</b>-Sticker.</div></div>'
-        + '<div class="mg-hud"><span>Zeit: ' + leftSec + 's</span><span>' + mgWrench.score + ' Pkt.' + (mgWrench.mult > 1 ? ' <span class="combo-pill">×' + mgWrench.mult + '</span>' : '') + '</span><span>Rekord: ' + hs + '</span></div>'
-        + '<div class="mg-grid">' + cellsHtml + '</div>'
+        + '<div class="hint-coach">' + avatarHtml('ronnie', true) + '<div><b>Werkzeugwand-Minigame (' + (isTurbo ? '25 s Turbo-Schicht' : '20 s') + '):</b> Klick goldene <b>10er-Schlüssel (+10)</b> in Serie für <b>Serie ×2 / ×3</b> – Finger weg von <b>Hammer (-5)</b> &amp; falschen Größen! (0 Haupt-Coins)</div></div>'
+        + modeBar
+        + '<div class="mg-hud"><span id="wrench-hud-time">Zeit: ' + leftSec + 's</span><span id="wrench-hud-score">' + mgWrench.score + ' Pkt.' + (mgWrench.mult > 1 ? ' <span class="combo-pill">Serie ×' + mgWrench.mult + '</span>' : '') + '</span><span id="wrench-hud-best">' + (isTurbo ? 'Turbo-Rekord: ' + hsTurbo : 'Rekord: ' + hs) + '</span></div>'
+        + '<div class="wrench-timer-track"><div id="wrench-timer-fill" class="wrench-timer-fill' + (mgWrench.running && mgWrench.leftMs <= 5000 ? ' is-low' : '') + '" style="width:' + pct.toFixed(1) + '%;"></div></div>'
+        + '<div id="wrench-status" class="wrench-status-banner is-' + (mgWrench.statusKind || 'info') + '" aria-live="polite">' + mgWrench.statusMsg + '</div>'
+        + '<div id="wrench-grid" class="mg-grid">' + cellsHtml + '</div>'
         + resultHtml
         + '<div style="margin-top:0.75rem;text-align:center;">'
-        + '<button type="button" class="btn btn-g btn-lg" onclick="startWrenchGame()">' + (mgWrench.running ? uiIcon('reset', 16) + ' Neu starten' : '20-Sekunden-Jagd starten!') + '</button>'
+        + '<button type="button" class="btn btn-g btn-lg" style="min-height:46px;touch-action:manipulation;" onclick="startWrenchGame()">' + (mgWrench.running ? uiIcon('reset', 16) + ' Neu starten' : (isTurbo ? '⚡ 25-Sekunden-Turbo-Schicht starten!' : '20-Sekunden-Jagd starten!')) + '</button>'
         + '</div>';
     }
 
     function rollWrenchBoard(avoidIdx) {
-      const decoys = [{ lbl: '8er', type: 'decoy' }, { lbl: '12er', type: 'decoy' }, { lbl: '13er', type: 'decoy' }, { lbl: 'Hammer', type: 'hammer' }];
-      const arr = Array.from({ length: 9 }, () => Math.random() < 0.45 ? decoys[Math.floor(Math.random() * decoys.length)] : { lbl: '·', type: 'empty' });
+      const decoys = mgWrench.mode === 2
+        ? [{ lbl: '8er', type: 'decoy' }, { lbl: '11er', type: 'decoy' }, { lbl: '12er', type: 'decoy' }, { lbl: '13er', type: 'decoy' }, { lbl: 'Hammer', type: 'hammer' }]
+        : [{ lbl: '8er', type: 'decoy' }, { lbl: '12er', type: 'decoy' }, { lbl: '13er', type: 'decoy' }, { lbl: 'Hammer', type: 'hammer' }];
+      const fillChance = mgWrench.mode === 2 ? 0.62 : 0.45;
+      const arr = Array.from({ length: 9 }, () => Math.random() < fillChance ? decoys[Math.floor(Math.random() * decoys.length)] : { lbl: '·', type: 'empty' });
       let tenPos = Math.floor(Math.random() * 9);
       if (typeof avoidIdx === 'number' && tenPos === avoidIdx) tenPos = (tenPos + 1 + Math.floor(Math.random() * 8)) % 9;
       arr[tenPos] = { lbl: '10er!', type: 'ten' };
       mgWrench.cells = arr;
-      mgWrench.shuffleMs = Math.max(980, 1350 - mgWrench.streak * 45);
+      mgWrench.shuffleMs = mgWrench.mode === 2
+        ? Math.max(640, 980 - mgWrench.streak * 40)
+        : Math.max(980, 1350 - mgWrench.streak * 45);
     }
 
     function startWrenchGame() {
+      const keepMode = (mgWrench && mgWrench.mode === 2 && isWrenchTurboUnlocked()) ? 2 : 1;
       stopInteractiveTimers();
-      mgWrench = { running: true, finished: false, score: 0, streak: 0, mult: 1, lastGain: 10, leftMs: 20000, shuffleMs: 1350, cells: [], flashIdx: -1, flashKind: '' };
+      const total = keepMode === 2 ? 25000 : 20000;
+      mgWrench = {
+        mode: keepMode, running: true, finished: false, score: 0, streak: 0, mult: 1, lastGain: 10,
+        leftMs: total, totalMs: total, shuffleMs: keepMode === 2 ? 980 : 1350, cells: [],
+        flashIdx: -1, flashKind: '', flashTxt: '',
+        statusKind: 'info',
+        statusMsg: keepMode === 2 ? '⚡ Turbo-Schicht läuft! Schnapp dir die goldenen 10er!' : 'Los! Schnapp dir die goldenen 10er-Schlüssel!'
+      };
       rollWrenchBoard();
       playSound('ratchet');
       renderDrawer();
       mgTimer = setInterval(() => {
         if (!mgWrench.running) return;
-        const prevSec = Math.ceil(mgWrench.leftMs / 1000);
         mgWrench.leftMs = Math.max(0, mgWrench.leftMs - 100);
         mgWrench.shuffleMs -= 100;
-        let needRender = Math.ceil(mgWrench.leftMs / 1000) !== prevSec;
+        let needCells = false;
         if (mgWrench.leftMs <= 0) {
           stopInteractiveTimers();
           mgWrench.running = false;
           mgWrench.finished = true;
           mgWrench.flashIdx = -1;
-          if (!S.highscores) S.highscores = { wrench: 0, radar: 0, scope: 0 };
-          if (mgWrench.score > S.highscores.wrench) { S.highscores.wrench = mgWrench.score; save(); }
+          mgWrench.flashTxt = '';
+          if (!S.highscores) S.highscores = { wrench: 0, wrenchTurbo: 0, radar: 0, scope: 0, scopePro: 0, sprint: 0, sprintDist: 0, wuppertal: 0 };
+          if (mgWrench.mode === 2) {
+            if (mgWrench.score > (S.highscores.wrenchTurbo || 0)) { S.highscores.wrenchTurbo = mgWrench.score; save(); }
+          } else {
+            if (mgWrench.score > (S.highscores.wrench || 0)) { S.highscores.wrench = mgWrench.score; save(); }
+          }
           if (mgWrench.score >= 60) unlockSticker('wrench');
+          mgWrench.statusKind = mgWrench.score >= 60 ? 'ok' : 'info';
+          mgWrench.statusMsg = 'Schicht beendet: ' + mgWrench.score + ' Pkt. erreicht!';
           playSound('ok');
-          needRender = true;
+          if (activeDrawer === 'mg_wrench') renderDrawer();
+          return;
         } else if (mgWrench.shuffleMs <= 0) {
           mgWrench.flashIdx = -1;
+          mgWrench.flashTxt = '';
           rollWrenchBoard();
-          needRender = true;
+          needCells = true;
         }
-        if (needRender && activeDrawer === 'mg_wrench') renderDrawer();
+        if (activeDrawer === 'mg_wrench') updateWrenchDom(needCells);
       }, 100);
     }
 
@@ -8262,6 +8868,9 @@
         mgWrench.score += mgWrench.lastGain;
         mgWrench.flashIdx = i;
         mgWrench.flashKind = 'ok';
+        mgWrench.flashTxt = '+' + mgWrench.lastGain;
+        mgWrench.statusKind = 'ok';
+        mgWrench.statusMsg = '✓ 10er-Schlüssel! +' + mgWrench.lastGain + ' Pkt.' + (mgWrench.mult > 1 ? ' (Serie ×' + mgWrench.mult + '!)' : '');
         playSound(mgWrench.mult > 1 ? 'aura' : 'coin');
         if (window.ECUHighlight) ECUHighlight.recordWrenchTenHit();
         rollWrenchBoard(i);
@@ -8271,18 +8880,35 @@
         mgWrench.score = Math.max(0, mgWrench.score - 5);
         mgWrench.flashIdx = i;
         mgWrench.flashKind = 'bad';
+        mgWrench.flashTxt = '-5';
+        mgWrench.statusKind = 'bad';
+        mgWrench.statusMsg = '⚠️ Autsch – Hammer statt 10er (-5 Pkt.)! Serie auf ×1 zurück.';
         playSound('err');
+      } else if (c.type === 'decoy') {
+        mgWrench.streak = 0;
+        mgWrench.mult = 1;
+        mgWrench.flashIdx = i;
+        mgWrench.flashKind = 'bad';
+        mgWrench.flashTxt = '×1';
+        mgWrench.statusKind = 'bad';
+        mgWrench.statusMsg = '⚠️ Knapp vorbei – ' + c.lbl + ' statt 10er! Serie auf ×1 zurück.';
+        playSound('click');
       } else {
         mgWrench.streak = 0;
         mgWrench.mult = 1;
-        mgWrench.flashIdx = -1;
+        mgWrench.flashIdx = i;
+        mgWrench.flashKind = 'bad';
+        mgWrench.flashTxt = '×1';
+        mgWrench.statusKind = 'bad';
+        mgWrench.statusMsg = '⚠️ Ins Leere gegriffen (kein 10er)! Serie auf ×1 zurück.';
         playSound('click');
       }
-      if (activeDrawer === 'mg_wrench') renderDrawer();
+      if (activeDrawer === 'mg_wrench') updateWrenchDom(true);
       setTimeout(() => {
-        if (mgWrench.flashIdx === i) {
+        if (mgWrench.running && mgWrench.flashIdx === i) {
           mgWrench.flashIdx = -1;
-          if (activeDrawer === 'mg_wrench' && mgWrench.running) renderDrawer();
+          mgWrench.flashTxt = '';
+          if (activeDrawer === 'mg_wrench') updateWrenchDom(true);
         }
       }, 260);
     }
@@ -8421,7 +9047,7 @@
     }
 
     function saveRadarRunStats() {
-      if (!S.highscores) S.highscores = { wrench: 0, radar: 0, scope: 0, sprint: 0, sprintDist: 0, wuppertal: 0 };
+      if (!S.highscores) S.highscores = { wrench: 0, wrenchTurbo: 0, radar: 0, scope: 0, scopePro: 0, sprint: 0, sprintDist: 0, wuppertal: 0 };
       if (mgRadar.score > (S.highscores.radar || 0)) {
         S.highscores.radar = mgRadar.score;
         mgRadar.newRecord = true;
@@ -8672,7 +9298,7 @@
               mgRadar.phaseDurMs = radarRandRange(cfg.safe);
             }
           }
-          if (!S.highscores) S.highscores = { wrench: 0, radar: 0, scope: 0, sprint: 0, sprintDist: 0, wuppertal: 0 };
+          if (!S.highscores) S.highscores = { wrench: 0, wrenchTurbo: 0, radar: 0, scope: 0, scopePro: 0, sprint: 0, sprintDist: 0, wuppertal: 0 };
           if (mgRadar.score > (S.highscores.radar || 0)) {
             S.highscores.radar = mgRadar.score;
             mgRadar.newRecord = true;
@@ -8683,8 +9309,23 @@
       }, 50);
     }
 
-    // MINIGAME C: „OSZILLOSKOP / PRÜFSTAND-TUNER“ (dt-zeitbasiert + echte Sinuswelle + LOCKED-Freeze)
-    let mgScope = { running: false, locked: false, round: 1, pos: 10, dir: 1, speedPctPerSec: 78, phase: 0, lastTs: 0, tLeft: 38, tWidth: 24, won: false, msg: '' };
+    // MINIGAME C: „OSZILLOSKOP / PRÜFSTAND-TUNER“ (dt-zeitbasiert + echte Sinuswelle + Eingerastet-Freeze)
+    let mgScope = { mode: 1, totalRounds: 3, running: false, locked: false, round: 1, bullseyes: 0, pos: 10, dir: 1, speedPctPerSec: 78, phase: 0, lastTs: 0, tLeft: 38, tWidth: 24, won: false, miss: false, msg: '' };
+
+    function isScopeProUnlocked() {
+      return !!(S.highscores && S.highscores.scope >= 1);
+    }
+
+    function setScopeMode(mode) {
+      const next = (mode === 2 && isScopeProUnlocked()) ? 2 : 1;
+      stopInteractiveTimers();
+      const rounds = next === 2 ? 5 : 3;
+      const tW = next === 2 ? 16 : 24;
+      const tL = next === 2 ? 42 : 38;
+      mgScope = { mode: next, totalRounds: rounds, running: false, locked: false, round: 1, bullseyes: 0, pos: 10, dir: 1, speedPctPerSec: next === 2 ? 96 : 78, phase: 0, lastTs: 0, tLeft: tL, tWidth: tW, won: false, miss: false, msg: '' };
+      playSound('click');
+      if (activeDrawer === 'mg_scope') renderDrawer();
+    }
 
     function scopeWavePath(phase, pos, tLeft, tWidth) {
       const center = tLeft + tWidth / 2;
@@ -8698,18 +9339,35 @@
       return d;
     }
 
-    function scopeLiveVolt(pos, tLeft, tWidth) {
+    function scopeVoltNum(pos, tLeft, tWidth) {
       const center = tLeft + tWidth / 2;
-      const v = 36 + (pos - center) * 0.22;
-      return v.toFixed(1).replace('.', ',') + ' V';
+      return 36 + (pos - center) * 0.22;
+    }
+
+    function scopeLiveVolt(pos, tLeft, tWidth) {
+      return scopeVoltNum(pos, tLeft, tWidth).toFixed(1).replace('.', ',') + ' V';
     }
 
     function renderScopeGame(box) {
       const hs = (S.highscores && S.highscores.scope) || 0;
+      const hsPro = (S.highscores && S.highscores.scopePro) || 0;
+      const proUnlocked = isScopeProUnlocked();
+      if (mgScope.mode === 2 && !proUnlocked) { mgScope.mode = 1; mgScope.totalRounds = 3; }
+      const isPro = mgScope.mode === 2;
+      const totalRounds = mgScope.totalRounds || (isPro ? 5 : 3);
       const liveV = scopeLiveVolt(mgScope.pos, mgScope.tLeft, mgScope.tWidth);
-      box.innerHTML = '<div class="drawer-head"><h3>' + uiIcon('scope', 21) + ' Prüfstand-Oszilloskop</h3><button class="btn" aria-label="Schließen" onclick="closeDrawer()">✕</button></div>'
-        + '<div class="hint-coach">' + avatarHtml('ronnie', true) + '<div><b>Kalibrierungs-Test (3 Runden):</b> Triff mit dem gelben Impuls den grünen Soll-Bereich (36 V ± 2 V). Alle 3 Runden = Sticker <b>📈 Prüfstand-Kalibrierer</b>!</div></div>'
-        + '<div class="mg-hud"><span>Runde: ' + mgScope.round + ' / 3</span><span>🏆 Kalibrierungen: ' + hs + '</span></div>'
+      const modeBar = proUnlocked
+        ? '<div class="mg-mode-row">'
+          + '<button type="button" class="mg-mode-btn' + (!isPro ? ' active' : '') + '" onclick="setScopeMode(1)">Stufe 1: Standard (3 Runden)<br/><span style="font-size:0.7rem;color:var(--muted);">Kalibrierungen: ' + hs + '</span></button>'
+          + '<button type="button" class="mg-mode-btn' + (isPro ? ' active' : '') + '" onclick="setScopeMode(2)">⚡ Stufe 2: Profi-Kalibrierung (5 Runden)<br/><span style="font-size:0.7rem;color:var(--muted);">Profi-Bestwert: ' + hsPro + ' Siege</span></button>'
+          + '</div>'
+        : '<div class="mg-lock-note">🔒 <b>Stufe 2: Profi-Kalibrierung</b> (5 Runden, engeres Ziel, 0 Haupt-Coins) – ab erstem 3-Runden-Sieg frei!</div>';
+
+      const fbCls = mgScope.won ? 'fb-ok' : (mgScope.miss ? 'fb-err' : 'fb-info');
+      box.innerHTML = '<div class="drawer-head"><h3>' + uiIcon('scope', 21) + ' Prüfstand-Oszilloskop' + (isPro ? ' <span class="scope-mode-badge">PROFI</span>' : '') + '</h3><button class="btn" aria-label="Schließen" onclick="closeDrawer()">✕</button></div>'
+        + '<div class="hint-coach">' + avatarHtml('ronnie', true) + '<div><b>' + (isPro ? 'Profi-Kalibrierung (5 Runden, engeres Ziel):' : 'Kalibrierungs-Test (3 Runden):') + '</b> Triff mit dem gelben Impuls den grünen 36,0-V-Bereich (<b>±0,4 V = Volltreffer!</b>). (0 Haupt-Coins)</div></div>'
+        + modeBar
+        + '<div class="mg-hud"><span>Runde: ' + mgScope.round + ' / ' + totalRounds + '</span><span>' + (isPro ? '⚡ Profi-Siege: ' + hsPro : '🏆 Kalibrierungen: ' + hs) + '</span></div>'
         + '<div class="scope-screen' + (mgScope.locked || mgScope.won ? ' locked' : '') + '">'
         + '<svg viewBox="0 0 320 118" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;">'
         + '<line x1="0" y1="59" x2="320" y2="59" stroke="rgba(74,222,128,0.28)" stroke-width="1" stroke-dasharray="4 4"/>'
@@ -8719,12 +9377,12 @@
         + '<div id="scope-cursor" class="scope-cursor" style="left:' + mgScope.pos + '%;"></div>'
         + '<div style="position:absolute;left:8px;top:6px;z-index:5;font-family:var(--mono);font-size:0.7rem;font-weight:900;color:#4ADE80;">CH1 • 36,0 V SOLL</div>'
         + '<div id="scope-volt" class="scope-volt-badge">' + liveV + '</div>'
-        + (mgScope.locked ? '<div class="scope-lock-tag">✓ LOCKED!</div>' : '')
+        + (mgScope.locked ? '<div class="scope-lock-tag">✓ EINGERASTET!</div>' : '')
         + '</div>'
-        + (mgScope.msg ? '<div class="fb ' + (mgScope.won ? 'fb-ok' : 'fb-info') + '" style="margin-bottom:0.65rem;">' + mgScope.msg + '</div>' : '')
+        + (mgScope.msg ? '<div class="fb ' + fbCls + '" style="margin-bottom:0.65rem;">' + mgScope.msg + '</div>' : '')
         + (mgScope.running
-          ? '<button type="button" id="scope-hit-btn" class="btn btn-y btn-lg" style="width:100%;min-height:50px;justify-content:center;touch-action:manipulation;" ' + (mgScope.locked ? 'disabled' : '') + ' onclick="hitScope()">⚡ JETZT KALIBRIEREN! (Klick / Leertaste)</button>'
-          : '<button type="button" class="btn btn-g btn-lg" style="width:100%;min-height:50px;justify-content:center;touch-action:manipulation;" onclick="startScopeGame()">▶️ Prüfstand-Kalibrierung starten</button>');
+          ? '<button type="button" id="scope-hit-btn" class="btn btn-y btn-lg" style="width:100%;min-height:50px;justify-content:center;touch-action:manipulation;" ' + (mgScope.locked ? 'disabled' : '') + ' onclick="hitScope()">⚡ JETZT KALIBRIEREN! (Klick / Leertaste / Enter)</button>'
+          : '<button type="button" class="btn btn-g btn-lg" style="width:100%;min-height:50px;justify-content:center;touch-action:manipulation;" onclick="startScopeGame()">▶️ ' + (isPro ? 'Profi-Kalibrierung (5 Runden) starten' : 'Prüfstand-Kalibrierung starten') + '</button>');
     }
 
     function runScopeLoop() {
@@ -8749,8 +9407,17 @@
     }
 
     function startScopeGame() {
+      const isPro = (mgScope && mgScope.mode === 2 && isScopeProUnlocked());
       stopInteractiveTimers();
-      mgScope = { running: true, locked: false, round: 1, pos: 10, dir: 1, speedPctPerSec: 78, phase: 0, lastTs: performance.now(), tLeft: 38, tWidth: 24, won: false, msg: 'Runde 1: Triff den grünen 36-V-Bereich!' };
+      const rounds = isPro ? 5 : 3;
+      const tW = isPro ? 16 : 24;
+      const tL = isPro ? 42 : 38;
+      mgScope = {
+        mode: isPro ? 2 : 1, totalRounds: rounds, running: true, locked: false, round: 1, bullseyes: 0,
+        pos: 10, dir: 1, speedPctPerSec: isPro ? 96 : 78, phase: 0, lastTs: performance.now(),
+        tLeft: tL, tWidth: tW, won: false, miss: false,
+        msg: (isPro ? 'Profi-Kalibrierung · ' : '') + 'Runde 1/' + rounds + ': Triff den grünen 36,0-V-Bereich!'
+      };
       playSound('click');
       renderDrawer();
       runScopeLoop();
@@ -8759,15 +9426,31 @@
     function hitScope() {
       if (!mgScope.running || mgScope.locked) return;
       const inZone = mgScope.pos >= mgScope.tLeft && mgScope.pos <= (mgScope.tLeft + mgScope.tWidth);
+      const vVal = scopeVoltNum(mgScope.pos, mgScope.tLeft, mgScope.tWidth);
+      const vStr = vVal.toFixed(1).replace('.', ',') + ' V';
+      const absDiff = Math.abs(vVal - 36);
+      const signDiff = (vVal >= 36 ? '+' : '−') + absDiff.toFixed(1).replace('.', ',') + ' V';
+      const totalRounds = mgScope.totalRounds || (mgScope.mode === 2 ? 5 : 3);
       if (inZone) {
-        if (mgScope.round >= 3) {
+        const isBull = absDiff <= 0.405;
+        if (isBull) mgScope.bullseyes = (mgScope.bullseyes || 0) + 1;
+        const precText = isBull
+          ? '🎯 Volltreffer! (' + vStr + ', Abweichung ±' + absDiff.toFixed(1).replace('.', ',') + ' V)'
+          : 'Sauber getroffen (' + vStr + ', Abweichung ' + signDiff + ')';
+        if (mgScope.round >= totalRounds) {
           stopInteractiveTimers();
           mgScope.running = false;
           mgScope.locked = false;
           mgScope.won = true;
-          mgScope.msg = '🏆 3/3 Treffer! Prüfstand zu 100 % auf 36,0 V kalibriert!';
-          if (!S.highscores) S.highscores = { wrench: 0, radar: 0, scope: 0 };
-          S.highscores.scope = (S.highscores.scope || 0) + 1;
+          mgScope.miss = false;
+          if (!S.highscores) S.highscores = { wrench: 0, wrenchTurbo: 0, radar: 0, scope: 0, scopePro: 0, sprint: 0, sprintDist: 0, wuppertal: 0 };
+          if (mgScope.mode === 2) {
+            S.highscores.scopePro = (S.highscores.scopePro || 0) + 1;
+            mgScope.msg = '🏆 ' + totalRounds + '/' + totalRounds + ' Profi-Kalibrierung gemeistert! ' + precText + ' · Volltreffer (±0,4 V): ' + mgScope.bullseyes + '/' + totalRounds;
+          } else {
+            S.highscores.scope = (S.highscores.scope || 0) + 1;
+            mgScope.msg = '🏆 3/3 Treffer! Prüfstand zu 100 % auf 36,0 V kalibriert! ' + precText + (mgScope.bullseyes > 0 ? ' · Volltreffer (±0,4 V): ' + mgScope.bullseyes + '/3' : '') + ' · Stufe 2 (Profi-Kalibrierung) frei!';
+          }
           save();
           playSound('fanfare');
           spawnConfetti(34);
@@ -8777,17 +9460,23 @@
         } else {
           if (mgRaf) { cancelAnimationFrame(mgRaf); mgRaf = null; }
           mgScope.locked = true;
-          mgScope.msg = '✓ LOCKED! Runde ' + mgScope.round + ' kalibriert – gleich startet Runde ' + (mgScope.round + 1) + '…';
+          mgScope.miss = false;
+          mgScope.msg = '✓ EINGERASTET! ' + precText + ' – gleich startet Runde ' + (mgScope.round + 1) + '…';
           playSound('coin');
           if (activeDrawer === 'mg_scope') renderDrawer();
           setTimeout(() => {
             if (!mgScope.running || activeDrawer !== 'mg_scope') return;
             mgScope.round++;
             mgScope.locked = false;
-            mgScope.speedPctPerSec += 34;
-            mgScope.tWidth = Math.max(14, mgScope.tWidth - 4);
-            mgScope.tLeft = 22 + Math.floor(Math.random() * (56 - mgScope.tWidth));
-            mgScope.msg = '⚡ Runde ' + mgScope.round + ' von 3 (schneller!)';
+            if (mgScope.mode === 2) {
+              mgScope.speedPctPerSec += 28;
+              mgScope.tWidth = Math.max(8, mgScope.tWidth - 2);
+            } else {
+              mgScope.speedPctPerSec += 34;
+              mgScope.tWidth = Math.max(14, mgScope.tWidth - 4);
+            }
+            mgScope.tLeft = 20 + Math.floor(Math.random() * (60 - mgScope.tWidth));
+            mgScope.msg = '⚡ Runde ' + mgScope.round + ' von ' + totalRounds + (mgScope.mode === 2 ? ' (Profi-Ziel!)' : ' (schneller!)');
             renderDrawer();
             runScopeLoop();
           }, 480);
@@ -8797,7 +9486,10 @@
         mgScope.running = false;
         mgScope.locked = false;
         mgScope.won = false;
-        mgScope.msg = '⚠️ Knapp daneben (' + scopeLiveVolt(mgScope.pos, mgScope.tLeft, mgScope.tWidth) + ')! Versuch die Kalibrierung einfach nochmal.';
+        mgScope.miss = true;
+        const center = mgScope.tLeft + mgScope.tWidth / 2;
+        const tooEarly = mgScope.dir === 1 ? mgScope.pos < center : mgScope.pos > center;
+        mgScope.msg = '⚠️ Daneben! Gemessen: ' + vStr + ' (' + (tooEarly ? 'zu früh' : 'zu spät') + ', ' + signDiff + ') – Ziel: 36,0 V!';
         playSound('err');
         if (activeDrawer === 'mg_scope') renderDrawer();
       }
@@ -8853,6 +9545,12 @@
     }
 
     function presenterFullGarage() {
+      S.transfers = { T1: true, T2: true, T3: true, T4: true, T5: true };
+      S.kevinFile = { solved: { k1: true, k2: true, k3: true, k4: true }, done: true, auraGranted: true };
+      if (!S.ecu) S.ecu = {};
+      S.ecu.faultTriggered = { 'M.1': true, 'M.2': true, 'M.3': true, 'M.4': true };
+      if (!S.stickers) S.stickers = {};
+      S.stickers.detective = true;
       if (window.ECUHighlight) {
         ECUHighlight.presenterComplete100And67();
         return;
@@ -8887,6 +9585,10 @@
         ok: 0,
         fbOk: 'Genau! 500 mA = 0,5 A – ohne Umrechnung ist das Ergebnis um den Faktor 1000 zu klein!',
         fbErr: 'Schau genau auf die Einheit des Stroms: In der Formel R = U / I muss I in Ampere (A) stehen, nicht in mA.',
+        fbErrs: {
+          1: 'In R = U / I teilst du U durch I (nicht malnehmen!). Und achte auf die Einheit von I: 500 mA musst du zuerst durch 1000 in Ampere (0,5 A) umrechnen.',
+          2: 'Mach die Probe mit 0,048 Ω: Bei 24 V würden 24 / 0,048 = 500 A fließen! Der Fehler steckt in den 500 mA – rechne mA zuerst in Ampere (A) um.'
+        },
         barHtml: '<div class="kevin-bar-wrap"><div>500 mA ÷ 1000 = <b>0,5 A</b> → 24 V ÷ 0,5 A = <b style="color:#15803D;">48 Ω</b> (Faktor 1000 größer als 0,048 Ω!)</div><div class="kevin-bar-track"><div class="kevin-bar-fill" style="width:100%;background:#16A34A;"></div></div></div>'
       },
       {
@@ -8902,6 +9604,10 @@
         ok: 2,
         fbOk: 'Top! Zwei gleich breite Wege lassen doppelt so viel Strom durch → R_ges = 100 Ω / 2 = 50 Ω.',
         fbErr: 'Addieren (R1 + R2) gilt nur bei Reihenschaltung! Parallel entstehen zwei Wege – der Strom fließt leichter.',
+        fbErrs: {
+          0: '100 · 100 = 10.000 ist einfach malgenommen – bei zwei parallelen Pfaden fließt doppelt so viel Strom, also wird der Gesamtwiderstand KLEINER (Probe: 1/100 + 1/100 = 2/100).',
+          1: 'Addieren (R1 + R2) gilt nur bei Reihenschaltung! Parallel hat der Strom zwei gleiche Wege – prüfe mit der Kehrwert-Regel 1/R_ges = 1/100 + 1/100, ob R_ges größer oder kleiner wird.'
+        },
         barHtml: '<div class="kevin-bar-wrap"><div>1 Pfad (100 Ω) → 2 parallele Pfade: <b style="color:#15803D;">50 Ω</b> (weniger Widerstand, mehr Gesamtstrom!)</div><div class="kevin-bar-track"><div class="kevin-bar-fill" style="width:50%;background:#2563EB;"></div></div></div>'
       },
       {
@@ -8917,16 +9623,39 @@
         ok: 0,
         fbOk: 'Sauber entlarvt! Grundwert über Division: 40 W ÷ 0,8 = 50 W (Probe: 80 % von 50 W = 40 W).',
         fbErr: 'Mach die Rückwärtsprobe: Rechne 0,8 × 48 W aus! Reicht das wirklich für 40 W Dauerleistung?',
+        fbErrs: {
+          1: 'Bei einem 32-W-Netzteil liegt die Dauerlast von 40 W schon über 100 % – es brennt durch! Mach die Probe mit 48 W: 0,8 · 48 W = 38,4 W (< 40 W). Wie findest du die echte 100-%-Zahl?',
+          2: 'Mach die Rückwärtsprobe mit Kevins 48 W: 80 % von 48 W (= 0,8 · 48) sind nur 38,4 W – das reicht nicht für 40 W! Du musst 40 W durch 0,8 teilen.'
+        },
         barHtml: '<div class="kevin-bar-wrap"><div style="display:flex;justify-content:space-between;"><span>Kevins 48 W × 0,8 = <b style="color:#DC2626;">38,4 W</b></span><span>Ziel: 40 W (50 W × 0,8 ✓)</span></div><div class="kevin-bar-track"><div class="kevin-bar-fill" style="width:76.8%;background:#EF4444;"></div></div></div>'
+      },
+      {
+        id: 'k4',
+        tag: 'Fall 4 • Quadratwurzel-Falle (P = I² · R)',
+        title: 'Panne 4: Der halbe Booster-Strom',
+        prompt: 'Ein neuer Widerstand (R = 20 Ω) verträgt maximal P_max = 180 W. Für den maximalen Strom I_max (aus P = I² · R) teilt Kevin 180 : 20 = 9 und dann einfach 9 : 2 = 4,5 A! Warum qualmt das Bauteil sofort?',
+        opts: [
+          'Er hat den falschen Startwert genommen – man muss 180 · 20 = 3600 rechnen.',
+          'Beim Auflösen von I² = 9 hat er durch 2 geteilt statt die Quadratwurzel zu ziehen: I_max = √9 = 3 A (Probe: 3² · 20 = 180 W, bei 4,5 A wären es 405 W!).',
+          'Die Rechnung stimmt – der Hochzeiger „²“ heißt immer mal 2.'
+        ],
+        ok: 1,
+        fbOk: 'Volltreffer! Hoch 2 wird mit der Wurzel rückgängig gemacht: I² = 180 / 20 = 9 → I_max = √9 = 3 A (Probe: 3² · 20 = 180 W).',
+        fbErr: 'Mach die Einsetzprobe in P = I² · R! Setze Kevins 4,5 A ein: 4,5² · 20 Ω = 405 W – viel mehr als 180 W. Wie macht man „hoch 2“ rückgängig?',
+        fbErrs: {
+          0: 'Für I² aus P = I² · R musst du P durch R teilen (180 : 20 = 9), nicht malnehmen! Prüfe anschließend mit der Einsetzprobe (I² · 20 = 180), welche Gegenoperation aus „hoch 2“ wieder I macht.',
+          2: 'Mach die Einsetzprobe in P = I² · R! Setze Kevins 4,5 A ein: 4,5² · 20 Ω = 405 W – viel mehr als 180 W! „Hoch 2“ heißt I · I (nicht I · 2) – welche Operation hebt „hoch 2“ auf?'
+        },
+        barHtml: '<div class="kevin-bar-wrap"><div style="display:flex;justify-content:space-between;gap:0.4rem;flex-wrap:wrap;"><span>Kevins 4,5 A → 4,5² · 20 = <b style="color:#DC2626;">405 W (Überlast!)</b></span><span>Richtig: √(180 ÷ 20) = <b style="color:#15803D;">3 A</b> (3² · 20 = 180 W ✓)</span></div><div class="kevin-bar-track"><div class="kevin-bar-fill" style="width:100%;background:#DC2626;"></div></div></div>'
       }
     ];
     let kevinWrong = {};
 
     function renderKevinFileDrawer(box) {
-      if (!S.kevinFile) S.kevinFile = { solved: {}, done: false };
+      if (!S.kevinFile) S.kevinFile = { solved: {}, done: false, auraGranted: false };
       const solved = S.kevinFile.solved || {};
-      const cnt = Object.keys(solved).length;
-      const allOk = !!S.kevinFile.done || cnt === KEVIN_CASES.length;
+      const cnt = KEVIN_CASES.filter(c => !!solved[c.id]).length;
+      const allOk = cnt === KEVIN_CASES.length;
       const cards = KEVIN_CASES.map(c => {
         const isOk = !!solved[c.id];
         const wrongIdx = kevinWrong[c.id];
@@ -8946,17 +9675,17 @@
             }).join('')
           + (!isOk ? '<div style="margin-top:0.4rem;"><button type="button" class="btn btn-y" id="btn-kevin-' + c.id + '" onclick="chkKevinCase(\'' + c.id + '\')">Fall prüfen</button></div>' : '')
           + (isOk ? '<div class="fb fb-ok" style="margin:0.45rem 0 0;padding:0.42rem 0.6rem;font-size:0.77rem;">✓ ' + c.fbOk + '</div>' + c.barHtml
-              : (wrongIdx !== undefined ? '<div class="fb fb-err" style="margin:0.45rem 0 0;padding:0.42rem 0.6rem;font-size:0.77rem;">⚠️ ' + c.fbErr + '</div>' : ''))
+              : (wrongIdx !== undefined ? '<div class="fb fb-err" style="margin:0.45rem 0 0;padding:0.42rem 0.6rem;font-size:0.77rem;">⚠️ ' + ((c.fbErrs && c.fbErrs[wrongIdx]) || c.fbErr) + '</div>' : ''))
           + '</div>';
       }).join('');
 
-      box.innerHTML = '<div class="drawer-head"><h3>' + uiIcon('clip', 21) + ' Kevins Geheimakte (' + cnt + '/3)</h3><button class="btn" aria-label="Schließen" onclick="closeDrawer()">✕</button></div>'
+      box.innerHTML = '<div class="drawer-head"><h3>' + uiIcon('clip', 21) + ' Kevins Geheimakte (' + cnt + '/' + KEVIN_CASES.length + ')</h3><button class="btn" aria-label="Schließen" onclick="closeDrawer()">✕</button></div>'
         + '<div class="drawer-photo-frame" style="margin-bottom:0.65rem;">'
         + smartImg('kevin_geheimakte', 'Kevins geöffnete rote Prüfbericht-Akte auf der Werkbank', '', 'ratio-16-9')
         + '</div>'
-        + '<div class="hint-coach" style="margin-bottom:0.5rem;">' + avatarHtml('ronnie', true) + '<div><b>Ronnies Schnellcheck (0 Coins, +100 Bonus-Aura):</b> Entlarve Kevins 3 peinlichste Werkstatt-Pannen!</div></div>'
+        + '<div class="hint-coach" style="margin-bottom:0.5rem;">' + avatarHtml('ronnie', true) + '<div><b>Ronnies Schnellcheck (0 Coins, +100 Bonus-Aura):</b> Entlarve Kevins 4 peinlichste Werkstatt-Pannen!</div></div>'
         + cards
-        + (allOk ? '<div class="fb fb-ok" style="margin-top:0.75rem;text-align:center;background:#FEF9C3;border-color:#CA8A04;"><b>Akte abgeschlossen!</b> +100 Bonus-Aura &amp; Abzeichen <b>„Fehler-Detektiv“</b> gesichert.</div>' : '');
+        + (allOk ? '<div class="fb fb-ok" style="margin-top:0.75rem;text-align:center;background:#FEF9C3;border-color:#CA8A04;"><b>Akte abgeschlossen (4/4)!</b> +100 Bonus-Aura &amp; Abzeichen <b>„Fehler-Detektiv“</b> gesichert.</div>' : '');
     }
 
     function pickKevinCase(caseId, optIdx) {
@@ -8971,24 +9700,31 @@
       if (!c) return;
       const optIdx = kevinDraft[caseId];
       if (optIdx === undefined) { showToast('Wähle erst eine Antwort aus!'); return; }
-      if (!S.kevinFile) S.kevinFile = { solved: {}, done: false };
+      if (!S.kevinFile) S.kevinFile = { solved: {}, done: false, auraGranted: false };
       if (S.kevinFile.solved[caseId]) return;
       if (optIdx === c.ok) {
         S.kevinFile.solved[caseId] = true;
         delete kevinWrong[caseId];
         delete kevinDraft[caseId];
         playSound('ok');
-        const cnt = Object.keys(S.kevinFile.solved).length;
-        if (cnt === KEVIN_CASES.length && !S.kevinFile.done) {
+        const cnt = KEVIN_CASES.filter(x => !!S.kevinFile.solved[x.id]).length;
+        if (cnt === KEVIN_CASES.length) {
           S.kevinFile.done = true;
-          S.aura += 100;
           unlockSticker('detective');
-          if (window.ECUHighlight) ECUHighlight.checkChallengeC3();
+          if (!S.kevinFile.auraGranted) {
+            S.kevinFile.auraGranted = true;
+            S.aura += 100;
+            spawnFloatReward('+100 Bonus-Aura ⚡', '#DCFCE7', 0);
+            showToast('Kevins Geheimakte (4/4) geknackt! +100 Bonus-Aura & Sticker „Fehler-Detektiv“!');
+          } else {
+            showToast('Alle 4 Fälle in Kevins Geheimakte entlarvt! (Aura-Bonus bereits gesichert)');
+          }
+          if (window.ECUHighlight && !(S.challenges && S.challenges.C3)) {
+            ECUHighlight.checkChallengeC3();
+          }
           updateTopbar();
           playSound('fanfare');
-          spawnFloatReward('+100 Bonus-Aura ⚡', '#DCFCE7', 0);
           spawnConfetti(42);
-          showToast('Kevins Geheimakte geknackt! +100 Bonus-Aura & Sticker „Fehler-Detektiv“!');
           if (S.view === 'hub') render();
         }
         save();
@@ -9062,6 +9798,24 @@
       try { localStorage.removeItem(STORE_KEY); } catch (e) {}
       S = initState();
       if (window.ECUHighlight) ECUHighlight.resetRuntime();
+      mgWrench = {
+        mode: 1, running: false, finished: false, score: 0, streak: 0, mult: 1, lastGain: 10,
+        leftMs: 20000, totalMs: 20000, shuffleMs: 1350, cells: [], flashIdx: -1, flashKind: '', flashTxt: '',
+        statusKind: 'info', statusMsg: 'Tippe auf den goldenen 10er-Schlüssel – jeder Treffer baut deine Serie auf!'
+      };
+      mgScope = {
+        mode: 1, totalRounds: 3, running: false, locked: false, round: 1, bullseyes: 0,
+        pos: 10, dir: 1, speedPctPerSec: 78, phase: 0, lastTs: 0, tLeft: 38, tWidth: 24,
+        won: false, miss: false, msg: ''
+      };
+      mgRadar = {
+        running: false, score: 0, state: 'safe', elapsedMs: 0, phaseDurMs: 2200,
+        lastTs: 0, scoreAccMs: 0, holdStreakMs: 0, idleMs: 0, dangerElapsedMs: 0,
+        combo: 1, level: 1, isBluff: false, pendingDouble: false, closeCallArmed: false,
+        closeCalls: 0, bluffsSurvived: 0, busted: false, banked: false, recorded: false,
+        newRecord: false, goalToastShown: false, lastNote: ''
+      };
+      mgRadarHolding = false;
       sortMap = {}; puzzleSeq = []; e2Picks = []; mcPick = null; safetySeq = []; gagIdx = {}; buzzerClicks = [];
       activeLoupe = null; showChapterScene = false; f1LastSeg = 0; demoVolt33 = 36; transferWrong = {};
       Object.keys(transferDraft).forEach(k => delete transferDraft[k]);
@@ -9112,6 +9866,9 @@
         invuln: 0,
         turbo: 0,
         shake: 0,
+        checkpointBanner: null,
+        coinStreak: 0,
+        coinStreakTimer: 0,
         nextObsIn: 460,
         nextColIn: 240,
         player: { x: 150, y: 326, vy: 0, onGround: true, jumpsLeft: 2, duck: false, coyote: 0, jumpBuf: 0, wheelAng: 0 },
@@ -9335,7 +10092,7 @@
       if (sprintRaf) { cancelAnimationFrame(sprintRaf); sprintRaf = null; }
       sp.mode = 'over';
       sp.endReason = reason || 'crash';
-      if (!S.highscores) S.highscores = { wrench: 0, radar: 0, scope: 0, sprint: 0, sprintDist: 0, wuppertal: 0 };
+      if (!S.highscores) S.highscores = { wrench: 0, wrenchTurbo: 0, radar: 0, scope: 0, scopePro: 0, sprint: 0, sprintDist: 0, wuppertal: 0 };
       const prevBest = S.highscores.sprint || 0;
       const prevDist = S.highscores.sprintDist || 0;
       const distRounded = Math.round(sp.distM);
@@ -9380,7 +10137,7 @@
         ban.innerHTML = '<div class="sprint-banner-card">'
           + '<div class="comic-tag" style="margin-bottom:0.4rem;">Endlos-Highscore · Scooter läuft endlich rund!</div>'
           + '<h2 style="margin:0.1rem 0 0.35rem;font-size:1.25rem;">Schulweg-Sprint – Endlos-Highscore-Jagd</h2>'
-          + '<p style="margin:0;font-size:0.84rem;font-weight:700;color:var(--muted);">Fahr so weit du kommst! Alle <b>1,5 km</b> wartet ein Schul-Checkpoint (+300 Pkt.), saubere Ausweichmanöver steigern deinen <b>Combo-Multiplikator</b> bis ×4 – und mit jeder Stufe steigt das Tempo!</p>'
+          + '<p style="margin:0;font-size:0.84rem;font-weight:700;color:var(--muted);">Fahr so weit du kommst! Alle <b>1,5 km</b> wartet ein Schul-Checkpoint (+300 Pkt.), saubere Ausweichmanöver steigern deinen <b>Serien-Multiplikator</b> bis ×4 – und mit jeder Stufe steigt das Tempo!</p>'
           + '<div class="sprint-keys">'
           + '<span class="sprint-key-chip"><kbd>W</kbd> / <kbd>Space</kbd> Springen &amp; Doppelsprung</span>'
           + '<span class="sprint-key-chip"><kbd>S</kbd> Ducken</span>'
@@ -9408,7 +10165,7 @@
           + '</div>'
           + '<h2 style="margin:0.2rem 0 0.35rem;color:' + (sp.isNewRecord ? '#14532D' : '#991B1B') + ';">' + (sp.isNewRecord ? 'Neuer Werkstatt-Rekord aufgestellt!' : 'Lauf beendet – stark gekämpft!') + '</h2>'
           + '<div style="font-size:0.86rem;font-weight:800;margin-bottom:0.55rem;">Distanz: <b>' + distKm + ' km</b> (Bestweite: ' + bestDistKm + ' km) &nbsp;•&nbsp; Punkte: <b>' + sp.score + '</b> (Rekord: ' + hs + ')</div>'
-          + '<div class="hint-coach" style="margin:0 0 0.75rem;text-align:left;background:#FFFFFF;">' + avatarHtml(sp.isNewRecord ? 'emilio' : 'ronnie', true) + '<div>' + (sp.isNewRecord ? '<b>Emilio:</b> „Mit ' + distKm + ' km Vollgas und sauberem Flow durch die Checkpoints – Halle 4 feiert deinen Rekord!“' : '<b>Ronnie:</b> „Tipp: Mit <b>W/Space</b> doppelt springen, bei gelben Schildern mit <b>S</b> abducken und ohne Treffer bis zu <b>×4-Combo</b> aufbauen!“') + '</div></div>'
+          + '<div class="hint-coach" style="margin:0 0 0.75rem;text-align:left;background:#FFFFFF;">' + avatarHtml(sp.isNewRecord ? 'emilio' : 'ronnie', true) + '<div>' + (sp.isNewRecord ? '<b>Emilio:</b> „Mit ' + distKm + ' km Vollgas und sauberer Serie durch die Checkpoints – Halle 4 feiert deinen Rekord!“' : '<b>Ronnie:</b> „Tipp: Mit <b>W/Space</b> doppelt springen, bei gelben Schildern mit <b>S</b> abducken und ohne Treffer bis zu <b>×4-Serie</b> aufbauen!“') + '</div></div>'
           + '<div style="display:flex;justify-content:center;gap:0.55rem;flex-wrap:wrap;">'
           + '<button type="button" class="btn btn-g" onclick="startSprintRun()">Nochmal sprinten (R)</button>'
           + '<button type="button" class="btn" onclick="closeSprintGame()">Zurück zur Garage</button>'
@@ -9450,6 +10207,14 @@
       if (sp.invuln > 0) sp.invuln = Math.max(0, sp.invuln - dt);
       if (sp.turbo > 0) sp.turbo = Math.max(0, sp.turbo - dt);
       if (sp.shake > 0) sp.shake = Math.max(0, sp.shake - dt);
+      if (sp.checkpointBanner) {
+        sp.checkpointBanner.life -= dt;
+        if (sp.checkpointBanner.life <= 0) sp.checkpointBanner = null;
+      }
+      if (sp.coinStreakTimer > 0) {
+        sp.coinStreakTimer -= dt;
+        if (sp.coinStreakTimer <= 0) sp.coinStreak = 0;
+      }
 
       // Asymptotische Geschwindigkeitskurve (340 → ~720 px/s); A/D Bremsen/Gas, RONNIE STRONG Turbo ballert!
       const baseSpeed = 340 + Math.min(380, 380 * (1 - Math.exp(-sp.distM / 4500)));
@@ -9501,7 +10266,13 @@
         sp.score += 300;
         playSound('ok');
         spawnSprintParticles(pl.x + 20, pl.y - 45, '#4ADE80', 18);
-        addSprintPopup(pl.x + 24, pl.y - 78, 'SCHUL-CHECKPOINT · +300 Pkt.', '#4ADE80');
+        sp.checkpointBanner = {
+          text: 'SCHUL-CHECKPOINT +300!',
+          sub: (sp.nextGateM / 1000).toFixed(1).replace('.', ',') + ' KM ERREICHT',
+          life: 2.2,
+          maxLife: 2.2
+        };
+        addSprintPopup(pl.x + 24, pl.y - 78, 'SCHUL-CHECKPOINT +300!', '#4ADE80');
         sp.nextGateM += 1500;
       }
 
@@ -9543,24 +10314,35 @@
         if (o.kind === 'cable') o.rot = (o.rot || 0) - dt * 7;
       }
 
-      // Sauber ausweichen (Combo), Offscreen entfernen & Kollision prüfen
+      // Sauber ausweichen (Serie & Knapp-Ausweichen), Offscreen entfernen & Kollision prüfen
       for (let i = sp.obstacles.length - 1; i >= 0; i--) {
         const o = sp.obstacles[i];
+        const ox1 = o.x + 6, ox2 = o.x + o.w - 6;
+        const oy1 = o.y + 5, oy2 = o.y + o.h - 4;
+        const hit = px2 > ox1 && px1 < ox2 && py2 > oy1 && py1 < oy2;
+        if (!hit && !o.wasNear && px2 > ox1 - 8 && px1 < ox2 + 8) {
+          if (o.kind === 'overhead') {
+            if ((pl.duck && py1 >= oy2 && (py1 - oy2) <= 24) || (py2 <= oy1 && (oy1 - py2) <= 32)) o.wasNear = true;
+          } else if (py2 <= oy1 && (oy1 - py2) <= 34) {
+            o.wasNear = true;
+          }
+        }
         if (!o.dodged && o.x + o.w < pl.x - 24) {
           o.dodged = true;
           sp.combo++;
           const prevMult = sp.mult;
           sp.mult = Math.min(4, 1 + Math.floor(sp.combo / 3));
           sp.score += 15 * sp.mult;
+          if (o.wasNear) {
+            sp.score += 15;
+            spawnSprintParticles(pl.x, pl.y - 24, '#FDE047', 8);
+            addSprintPopup(pl.x + 16, pl.y - 60, 'KNAPP! +15', '#FDE047');
+          }
           if (sp.mult > prevMult) {
-            addSprintPopup(pl.x + 12, pl.y - 82, 'FLOW ×' + sp.mult + '!', '#38BDF8');
+            addSprintPopup(pl.x + 12, pl.y - 82, 'SERIE ×' + sp.mult + '!', '#38BDF8');
           }
         }
         if (o.x + o.w < -60) { sp.obstacles.splice(i, 1); continue; }
-
-        const ox1 = o.x + 6, ox2 = o.x + o.w - 6;
-        const oy1 = o.y + 5, oy2 = o.y + o.h - 4;
-        const hit = px2 > ox1 && px1 < ox2 && py2 > oy1 && py1 < oy2;
         if (hit) {
           if (sp.turbo > 0) {
             const pts = 100 * sp.mult;
@@ -9590,7 +10372,11 @@
       for (let i = sp.collectibles.length - 1; i >= 0; i--) {
         const c = sp.collectibles[i];
         c.x -= dx;
-        if (c.x < -40) { sp.collectibles.splice(i, 1); continue; }
+        if (c.x < -40) {
+          if (c.kind === 'coin') sp.coinStreak = 0;
+          sp.collectibles.splice(i, 1);
+          continue;
+        }
         const cx = c.x, cy = c.y, cr = c.r + 6;
         const hit = px2 > cx - cr && px1 < cx + cr && py2 > cy - cr && py1 < cy + cr;
         if (hit) {
@@ -9611,9 +10397,17 @@
           } else {
             const pts = 50 * sp.mult;
             sp.score += pts;
+            sp.coinStreak = (sp.coinStreak || 0) + 1;
+            sp.coinStreakTimer = 2.4;
             playSound('coin');
             spawnSprintParticles(cx, cy, '#FACC15', 6);
             addSprintPopup(cx, cy - 10, '+' + pts, '#FEF08A');
+            if (sp.coinStreak >= 3 && sp.coinStreak % 3 === 0) {
+              sp.score += 25;
+              playSound('aura');
+              spawnSprintParticles(cx, cy, '#FACC15', 10);
+              addSprintPopup(cx, cy - 28, 'STERN-SERIE ×' + sp.coinStreak + '! +25', '#FACC15');
+            }
           }
         }
       }
@@ -9914,7 +10708,29 @@
         ctx.fillStyle = '#FACC15';
         ctx.font = '900 10.5px "Segoe UI", Arial, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('FLOW ×' + sp.mult, 338, 24);
+        ctx.fillText('SERIE ×' + sp.mult, 338, 24);
+      }
+
+      if (sp.checkpointBanner && sp.checkpointBanner.life > 0) {
+        const b = sp.checkpointBanner;
+        const alpha = Math.min(1, b.life * 2.2);
+        const popScale = b.life > b.maxLife - 0.18 ? (0.85 + 0.15 * ((b.maxLife - b.life) / 0.18)) : 1;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(W / 2, 66);
+        ctx.scale(popScale, popScale);
+        ctx.fillStyle = '#16A34A';
+        ctx.strokeStyle = '#18181B';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(-146, -22, 292, 44, 12); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FEF08A';
+        ctx.font = '900 15px "Segoe UI", Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(b.text, 0, -2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 10.5px "Segoe UI", Arial, sans-serif';
+        ctx.fillText(b.sub, 0, 14);
+        ctx.restore();
       }
 
       if (sp.turbo > 0) {
@@ -10749,7 +11565,7 @@
       ws.mode = 'over';
       ws.endReason = reason || 'Gestoppt!';
       playWsurfSound('crash');
-      if (!S.highscores) S.highscores = { wrench: 0, radar: 0, scope: 0, sprint: 0, wuppertal: 0 };
+      if (!S.highscores) S.highscores = { wrench: 0, wrenchTurbo: 0, radar: 0, scope: 0, scopePro: 0, sprint: 0, sprintDist: 0, wuppertal: 0 };
       const finalScore = Math.floor(ws.score);
       if (finalScore > (S.highscores.wuppertal || 0)) S.highscores.wuppertal = finalScore;
       save();
@@ -10918,7 +11734,7 @@
       playWsurfSound('nova');
       ws.rings.push({ wx: 0, wy: 0.6, wz: 7, r: 0.3, maxR: 3.2, life: 0.45, color: '#FDE047' });
       ws.eshots = []; ws.warns = [];
-      wsurfAddPopup(0, 1.2, 'NOVA-BLITZ!', '#FDE047');
+      wsurfAddPopup(0, 1.2, 'BLITZ-SCHUB!', '#FDE047');
       ws.enemies.slice().forEach(o => {
         if (o.dead || o.hp <= 0) return;
         if (o.kind === 'boss') { o.hp = Math.max(1, o.hp - 3); o.flash = 0.4; }
@@ -11595,7 +12411,7 @@
       }
       if (fp) {
         let txt = '', pct = 0, col = '#7DD3FC';
-        if (ws.mode === 'playing' && rl === 'wuppertal' && ws.styleCombo >= 2 && ws.styleTimer > 0) { txt = 'FLOW ×' + ws.styleCombo; pct = ws.styleTimer / 5.0; col = ws.styleCombo >= 6 ? '#FACC15' : '#7DD3FC'; }
+        if (ws.mode === 'playing' && rl === 'wuppertal' && ws.styleCombo >= 2 && ws.styleTimer > 0) { txt = 'SERIE ×' + ws.styleCombo; pct = ws.styleTimer / 5.0; col = ws.styleCombo >= 6 ? '#FACC15' : '#7DD3FC'; }
         else if (ws.mode === 'playing' && inAr && ws.ar.combo >= 2) { txt = 'ARENA-KOMBO ×' + ws.ar.combo; pct = ws.ar.comboT / 1.7; col = '#FB923C'; }
         else if (ws.mode === 'playing' && inSd && ws.sd.combo >= 2) { txt = 'SPRINT-KOMBO ×' + ws.sd.combo; pct = 1; col = '#FDBA74'; }
         if (txt) {
@@ -12173,7 +12989,7 @@
         ctx.fillStyle = p.kind === 'a_nova' ? '#FDE047' : '#4ADE80'; ctx.strokeStyle = '#18181B'; ctx.lineWidth = Math.max(1.6, pp.k * 3.2);
         ctx.beginPath(); ctx.roundRect(pp.x - pr, pp.y - pr * 0.7, pr * 2, pr * 1.4, pr * 0.6); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#18181B'; ctx.font = '900 ' + Math.round(pr * 0.78) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(p.kind === 'a_nova' ? 'NOVA' : '×3', pp.x, pp.y + 1);
+        ctx.fillText(p.kind === 'a_nova' ? 'BLITZ' : '×3', pp.x, pp.y + 1);
       });
       // Gegner-Schüsse (Spannungs-Kugeln)
       ws.eshots.forEach(sh => {
@@ -12739,9 +13555,16 @@
       } else if (e.altKey && e.shiftKey && (e.key === 'M' || e.key === 'm')) {
         e.preventDefault();
         togglePresenter();
-      } else if (e.code === 'Space' && activeDrawer === 'mg_scope' && mgScope.running) {
-        e.preventDefault();
-        hitScope();
+      } else if ((e.code === 'Space' || e.key === 'Enter') && activeDrawer === 'mg_scope') {
+        if (e.key === 'Enter' && e.target && e.target.getAttribute && e.target.getAttribute('aria-label') === 'Schließen') return;
+        const focusEl = e.target || document.activeElement;
+        const onControl = !!(focusEl && focusEl.tagName && /^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(focusEl.tagName));
+        if (mgScope.running) {
+          e.preventDefault();
+          if (!e.repeat) hitScope();
+        } else if (e.code === 'Space' && !onControl) {
+          e.preventDefault();
+        }
       } else if (e.code === 'Space' && activeDrawer === 'mg_radar' && mgRadar.running) {
         e.preventDefault();
         if (!e.repeat) setRadarHold(true);
@@ -12784,7 +13607,7 @@
       }
     };
   </script>
-  <script src="ecu_content.js?v=7.4.6"></script>
-  <script src="ecu_highlight.js?v=7.4.6"></script>
+  <script src="ecu_content.js?v=7.5"></script>
+  <script src="ecu_highlight.js?v=7.5"></script>
 </body>
 </html>

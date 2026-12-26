@@ -342,11 +342,11 @@ window.ECU_CONTENT = {
       "accent": "#16A34A",
       "obdCode": "E04",
       "symptomTitle": {
-        "normal": "OBD E04 · Master-Lock drosselt kurz vorm Ziel!",
-        "plain": "Fehler E04: Master-Lock gesperrt"
+        "normal": "OBD E04 · Meister-Sperre drosselt kurz vorm Ziel!",
+        "plain": "Fehler E04: Meister-Sperre aktiv"
       },
       "symptomText": {
-        "normal": "Nur noch 100 Meter bis zur grün-weißen Ziellinie! Da bremst die ECU auf Schrittgeschwindigkeit herunter. Display: „MASTER-LOCK AKTIV – Prüfcode + Äquivalenz-Check + Last-Vorhersage abschließen.“",
+        "normal": "Nur noch 100 Meter bis zur grün-weißen Ziellinie! Da bremst die ECU auf Schrittgeschwindigkeit herunter. Display: „MEISTER-SPERRE AKTIV – Prüfcode + Äquivalenz-Check + Last-Vorhersage abschließen.“",
         "plain": "Kurz vor dem Ziel bei 2.000 Metern fährt der Roller nur noch langsam. Die Anzeige meldet: Fehler E04 – bitte Code eingeben und Formeln prüfen."
       },
       "breakdownFx": {
@@ -420,7 +420,7 @@ window.ECU_CONTENT = {
           },
           "foundBadge": "„Hab 4 · m = r gesteckt!“",
           "text": {
-            "normal": "Am Kabelbaum baumelt ein Post-it mit Ketchup-Fleck: <i>„Ez! Im Text steht erst 1 Rad, dann 4 Motor. Also hab ich einfach Stecker <b>4 · m = r</b> reingekloppt. Läuft schon!“</i> — Kevin",
+            "normal": "Am Kabelbaum baumelt ein Post-it mit Ketchup-Fleck: <i>„Kinderspiel! Im Text steht erst 1 Rad, dann 4 Motor. Also hab ich einfach Stecker <b>4 · m = r</b> reingekloppt. Läuft schon!“</i> — Kevin",
             "plain": "Auf Kevins Zettel steht: „Ich habe die Reihenfolge aus dem Satz abgeschrieben und den Stecker <b>4 · m = r</b> eingesteckt.“"
           },
           "zoom": {
@@ -1218,11 +1218,11 @@ window.ECU_CONTENT = {
       "id": "M.4",
       "sectorIndex": 4,
       "tag": {
-        "normal": "Sektor 4 (2.000 m) · Formelfamilie & Master-Sperre",
+        "normal": "Sektor 4 (2.000 m) · Formelfamilie & Meister-Sperre",
         "plain": "Modul M.4 (2.000 m) · PIN, Formelfamilie & Regler"
       },
       "title": {
-        "normal": "Master-Lock vor dem Abnahme-Tor",
+        "normal": "Meister-Sperre vor dem Abnahme-Tor",
         "plain": "Das letzte Schloss knacken"
       },
       "glossaryTerms": [
@@ -1272,7 +1272,7 @@ window.ECU_CONTENT = {
             "normal": "Prüfstand-Formelbuch & Lastregler",
             "plain": "Hinweis 2: Formeln & Testzahlen"
           },
-          "foundBadge": "Test-Triple: U=6 V · R=2 Ω · P=18 W",
+          "foundBadge": "Dreifach-Test: U=6 V · R=2 Ω · P=18 W",
           "text": {
             "normal": "Ronnies Spickzettel für die Matrix: <i>„Kein Bock auf Raten? Teste die 6 Formelkarten mit dem Dreierpack <b>U = 6 V, R = 2 Ω, P = 18 W</b> – nur die 3 echten Geschwister-Formeln liefern eine wahre Aussage!“</i>",
             "plain": "Zum Prüfen der 6 Karten hilft ein Zahlen-Beispiel: <b>U = 6 V, R = 2 Ω, P = 18 W</b>. Nur die 3 richtigen Formeln stimmen damit."
@@ -1323,7 +1323,7 @@ window.ECU_CONTENT = {
         }
       ],
       "prompt": {
-        "normal": "Knack das Master-Lock in 3 Stufen: <b>(a)</b> 3er-Code vom Klemmbrett → <b>(b)</b> die <b>3 äquivalenten Formeln</b> wählen → <b>(c)</b> Verhalten am Lastregler vorhersagen.",
+        "normal": "Knack die Meister-Sperre in 3 Stufen: <b>(a)</b> 3er-Code vom Klemmbrett → <b>(b)</b> die <b>3 äquivalenten Formeln</b> wählen → <b>(c)</b> Verhalten am Lastregler vorhersagen.",
         "plain": "3 Schritte zum Ziel: <b>(a)</b> Code <b>K1 − K2 − K3</b> → <b>(b)</b> die <b>3 richtigen Formeln</b> wählen → <b>(c)</b> Regler-Frage beantworten."
       },
       "expected": {
@@ -1494,11 +1494,11 @@ window.ECU_CONTENT = {
           "plain": "<b>Fehler E04:</b> Eine gewählte Karte passt nicht zum Zahlen-Beispiel (<code>U = 6, R = 2, P = 18</code>). Hole beim Umstellen die Größe unten im Bruch zuerst nach oben."
         },
         "m4_mult": {
-          "normal": "<b>OBD E04 (Gegenoperation prüfen!):</b> Prüfe deine gewählten Karten mit dem Test-Triple (<code>U = 6, R = 2, P = 18</code>)! Wenn zwei Größen mit Mal verbunden sind, welche Rechenart löst diese Verbindung wieder auf?",
+          "normal": "<b>OBD E04 (Gegenoperation prüfen!):</b> Prüfe deine gewählten Karten mit dem Dreifach-Test (<code>U = 6, R = 2, P = 18</code>)! Wenn zwei Größen mit Mal verbunden sind, welche Rechenart löst diese Verbindung wieder auf?",
           "plain": "<b>Fehler E04:</b> Teste deine Karten mit <code>U = 6, R = 2, P = 18</code>. Eine Mal-Verbindung löst man durch Teilen auf."
         },
         "m4_nosqrt": {
-          "normal": "<b>OBD E04 (Quadrat übersehen!):</b> Prüfe deine Karten mit dem Test-Triple (<code>U = 6, R = 2, P = 18</code>)! In der Ausgangsformel steht eine Größe im Quadrat – welche Umkehroperation hebt ein Quadrat wieder auf?",
+          "normal": "<b>OBD E04 (Quadrat übersehen!):</b> Prüfe deine Karten mit dem Dreifach-Test (<code>U = 6, R = 2, P = 18</code>)! In der Ausgangsformel steht eine Größe im Quadrat – welche Umkehroperation hebt ein Quadrat wieder auf?",
           "plain": "<b>Fehler E04:</b> Teste deine Karten mit <code>U = 6, R = 2, P = 18</code>. In der Formel steht ein Quadrat – überlege, welche Rechenart ein Quadrat rückgängig macht."
         },
         "m4_cardCount": {
@@ -1519,7 +1519,7 @@ window.ECU_CONTENT = {
         }
       },
       "hints": [
-        "Alle 3 richtigen Formeln sind nur verschiedene Ansichten desselben Gesetzes – prüfe jede Karte einzeln mit dem Test-Triple U = 6, R = 2 und P = 18.",
+        "Alle 3 richtigen Formeln sind nur verschiedene Ansichten desselben Gesetzes – prüfe jede Karte einzeln mit dem Dreifach-Test U = 6, R = 2 und P = 18.",
         "Starte bei der Ausgangsformel und hole zuerst die Größe aus dem Nenner per Multiplikation nach oben. Für den Regler: Überlege an einem einfachen Bruch, was passiert, wenn der Nenner halb so groß wird.",
         "Ähnliches Beispiel: Bei a = b² / c (z. B. b = 4, c = 2, a = 8) sind c = b² / a und b = √(a · c) nur Umstellungen derselben Gleichung. Halbiert sich der Nenner c auf 1, verdoppelt sich a auf 16."
       ],
@@ -1552,7 +1552,7 @@ window.ECU_CONTENT = {
       "Ähnliches Beispiel: 2 · (x + 3) − (x − 5) = 2x + 6 − x + 5 = x + 11. Probe für x = 2: Original 2 · 5 − (−3) = 13; Kurzform 2 + 11 = 13 ✓. Und 2x heißt immer 2 · x!"
     ],
     "M.4": [
-      "Alle 3 richtigen Formeln sind nur verschiedene Ansichten desselben Gesetzes – prüfe jede Karte einzeln mit dem Test-Triple U = 6, R = 2 und P = 18.",
+      "Alle 3 richtigen Formeln sind nur verschiedene Ansichten desselben Gesetzes – prüfe jede Karte einzeln mit dem Dreifach-Test U = 6, R = 2 und P = 18.",
       "Starte bei der Ausgangsformel und hole zuerst die Größe aus dem Nenner per Multiplikation nach oben. Für den Regler: Überlege an einem einfachen Bruch, was passiert, wenn der Nenner halb so groß wird.",
       "Ähnliches Beispiel: Bei a = b² / c (z. B. b = 4, c = 2, a = 8) sind c = b² / a und b = √(a · c) nur Umstellungen derselben Gleichung. Halbiert sich der Nenner c auf 1, verdoppelt sich a auf 16."
     ]
@@ -1619,7 +1619,7 @@ window.ECU_CONTENT = {
           "plain": "Funkspruch: „Stopp bei 1.500 m (Fehler E03). Öffne die Fehlermeldung.“"
         },
         "M.4": {
-          "normal": "📻 Ronnie funkt: „Hundert Meter vorm Tor abgeriegelt! Jetzt nur noch das Master-Lock (OBD E04) knacken!“",
+          "normal": "📻 Ronnie funkt: „Hundert Meter vorm Tor abgeriegelt! Jetzt nur noch die Meister-Sperre (OBD E04) knacken!“",
           "plain": "Funkspruch: „Stopp kurz vor 2.000 m (Fehler E04). Öffne das letzte Schloss.“"
         }
       },
@@ -1903,8 +1903,8 @@ window.ECU_CONTENT = {
         "requiredItem": null,
         "icon": "clip",
         "desc": {
-          "normal": "Öffne Kevins rote Geheimakte links an der Garagenwand und entlarve alle 3 typischen Rechenfehler.",
-          "plain": "Öffne Kevins rote Akte an der Wand und löse alle 3 Fehler-Checks."
+          "normal": "Öffne Kevins rote Geheimakte links an der Garagenwand und entlarve alle 4 typischen Rechenfehler.",
+          "plain": "Öffne Kevins rote Akte an der Wand und löse alle 4 Fehler-Checks."
         }
       },
       {

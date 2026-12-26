@@ -1,5 +1,5 @@
 ====================================================================
-  Raketen-Ronnies Tuning-Werkstatt – Version 7.4.6 (Offline / Moodle)
+  Raketen-Ronnies Tuning-Werkstatt – Version 7.5 (Offline / Moodle)
 ====================================================================
 
 SCHNELLSTART
@@ -18,7 +18,28 @@ INHALT DIESES PAKETS
 - bilder/                 Comic-Bilder, Items & Hintergründe
 - videos/                 Optionale Kurzvideos
 
-NEUERUNGEN IN VERSION 7.4.6
+NEUERUNGEN IN VERSION 7.5
+- Fachdidaktische Orientierung direkt an den Rechenaufgaben: kompakter
+  4-Schritte-Werkstattplan über dem Eingabefeld (1.2–4.3 & F.1–F.2),
+  Grenzprobe vor 3.2 sowie adaptiver 1-Klick-Rücksprung zur passenden
+  Grunddarstellung ab 2 Fehlversuchen.
+- Neue Stromgrenz-Vertiefung zu P = I² · R (I = √(P / R)): Fall 4 in
+  Kevins Geheimakte (k1–k4) und Meister-Transfer T5 (T1–T5) nach E.4
+  bei exakt unveränderter 800+67-Coin-Bilanz (23 Aufgaben + T1–T5 +
+  k1–k4 + 6 Challenges = 800 Shop-Coins + 67 RR-67-Prämie).
+- Präzises, spoilerfreies Fehler-Feedback mit konkretem Kontrollimpuls
+  in allen Aufgaben & Transfers (0 geleakte Zahlenwerte) + Spamschutz
+  auch auf allen Zahlenfeldern.
+- Aufgewertete Minispiele (0 Haupt-Coins, 100 % deutsche Werkstattsprache):
+  * Prüfstand-Oszilloskop: exakte Volt-Abweichung, Leertaste/Enter-
+    Steuerung und freischaltbare „Stufe 2: Profi-Kalibrierung“ (5 Runden).
+  * 10er-Schlüssel-Jagd: ruhiges Feld-Update ohne Springen, klares
+    Fehlgriff-Feedback und freischaltbare „Stufe 2: Turbo-Schicht“ (25 s).
+  * Schulweg-Sprint & Wuppertal-Surfers: Serien-Multiplikator bis ×4,
+    Blitz-Schub, deutliche 1,5-km-Checkpoints & Knapp-Ausweich-Bonus.
+- Abwärtskompatibles Lehrer-Auswertetool (v7.5 & Alt-JSONs, CSV v7.5).
+
+BEWÄHRTE BASIS AUS VERSION 7.4.6
 - Optimiert für Smartphone-Hochformat, iPad und Desktop (44-px-Touchflächen,
   überlappungsfreie Garagen-Anzeige, voll lesbare Spielbanner & DIN-Pläne).
 - Präzise kalibrierte gelbe Markierungen auf allen Indiz-Bildern (M.1–M.4)
@@ -41,7 +62,7 @@ NEUERUNGEN IN VERSION 7.4.6
   im Autopilot und sanftes Ausrollen mit 4 Pannen-Symptomen (E01–E04).
 - Nach Finale F.2: „Endlos-Highscore-Modus: Schulweg-Sprint“ ohne
   Streckenlimit – mit 4 Tempostufen, Schul-Checkpoints alle 1,5 km,
-  Flow-Combo (×1 bis ×4) und dauerhafter Rekord-Speicherung.
+  Serien-Multiplikator (×1 bis ×4) und dauerhafter Rekord-Speicherung.
 - Faire Autopilot-Regel: „Autopilot (Ronnie fährt)“ schaltet sich erst
   nach 3 fehlgeschlagenen Fahrversuchen frei (bleibt auch beim Neuladen
   erhalten).

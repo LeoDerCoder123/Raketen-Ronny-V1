@@ -672,7 +672,7 @@
           errorKey: 'm4_dynPending',
           obdHtml: st.plainLang
             ? '<b>PIN und Formelkarten stimmen!</b> Beantworte jetzt noch Teil <b>(c)</b> zum Lastregler.'
-            : '<b>OBD E04:</b> Master-PIN und Äquivalenz-Matrix sitzen! Beantworte jetzt noch die letzte Vorhersage <b>(c)</b> am Lastregler.'
+            : '<b>OBD E04:</b> Meister-PIN und Äquivalenz-Matrix sitzen! Beantworte jetzt noch die letzte Vorhersage <b>(c)</b> am Lastregler.'
         };
       }
       if (dr.dynPick === 'double') {
@@ -823,7 +823,7 @@
         'M.1': 'Motor dreht hoch · Tempo fällt',
         'M.2': 'Spannungsabfall · BMS-Fehler',
         'M.3': 'Kabel zu kurz · Bremst ab',
-        'M.4': 'GESPERRT · Master-Lock'
+        'M.4': 'GESPERRT · Meister-Sperre'
       };
       resultHtml = '<div class="ecu-obd-box" role="status" style="margin-top:0.65rem;">'
         + '<div class="ecu-obd-head"><span>🔍 OBD-FEHLERLESEGERÄT · ECU-DIAGNOSE</span><span class="ecu-obd-code">' + escHtml(obdState.code) + '</span></div>'
@@ -3892,7 +3892,7 @@
         safeToast('🔓 ECU-Tresor entsperrt! Äquivalenz-Matrix und Lastregler sind jetzt offen.');
       } else {
         safePlay('err');
-        obdState = { code: 'E04', title: 'OBD E04 · Master-PIN prüfen', bodyHtml: res.obdHtml };
+        obdState = { code: 'E04', title: 'OBD E04 · Meister-PIN prüfen', bodyHtml: res.obdHtml };
       }
       renderEcuIntoActiveHost();
     },
@@ -4009,6 +4009,12 @@
       ['1.1','1.2','1.3','1.4','2.1','2.2','3.1','3.2','3.3','4.1','4.2','4.3',
        'M.1','M.2','M.3','M.4','F.1','F.2','E.1','E.2','E.3','E.4','E.5'].forEach(k => { st.done[k] = true; });
       ['C1','C2','C3','C4','C5','C6'].forEach(c => { st.challenges[c] = true; });
+      st.transfers = { T1: true, T2: true, T3: true, T4: true, T5: true };
+      st.kevinFile = { solved: { k1: true, k2: true, k3: true, k4: true }, done: true, auraGranted: true };
+      if (!st.ecu) st.ecu = {};
+      st.ecu.faultTriggered = { 'M.1': true, 'M.2': true, 'M.3': true, 'M.4': true };
+      if (!st.stickers) st.stickers = {};
+      st.stickers.detective = true;
       getShopItems().forEach(it => { st.owned[it.id] = true; });
       st.coins = 67;
       st.earnedCoins = 800;
@@ -4019,6 +4025,7 @@
       if (typeof unlockSticker === 'function') {
         unlockSticker('sixseven');
         unlockSticker('safety');
+        unlockSticker('detective');
       }
       safeSave();
       if (typeof go === 'function') go('hub');
