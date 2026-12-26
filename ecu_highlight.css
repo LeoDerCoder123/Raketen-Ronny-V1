@@ -1767,7 +1767,173 @@
 @media (prefers-reduced-motion: reduce) {
   .ecu-zoom-canvas, .ecu-scale-track .ecu-scale-x, .ecu-scale-gap { transition: none; }
   .ecu-focus-box, .ecu-socket-plugged.is-sliding, .ecu-arc-draw,
-  .ecu-m3-res-fade, .ecu-vault-open-bolt, .ecu-vault-reveal.is-just-unlocked {
+  .ecu-m3-res-fade, .ecu-vault-open-bolt, .ecu-vault-reveal.is-just-unlocked,
+  .ecu-delayed-impulse {
     animation: none;
   }
+}
+
+/* --------------------------------------------------------------------------
+   13. V7.6: SCHRITTWEISES 3-KARTEN-BRIEFING (.ecu-brief-deck) & 30S-IMPULS
+   -------------------------------------------------------------------------- */
+.ecu-brief-deck {
+  background: #FFFDF7;
+  border: 3px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 1rem;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+.ecu-brief-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.7rem;
+}
+.ecu-brief-step-pill {
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  font-weight: 900;
+  background: #DBEAFE;
+  color: #1E3A8A;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 0.18rem 0.62rem;
+}
+.ecu-brief-skip,
+.ecu-brief-nav-btn,
+.ecu-brief-replay-btn,
+.ecu-impulse-btn {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ecu-brief-skip {
+  font-size: 0.78rem;
+  padding: 0.35rem 0.75rem;
+}
+.ecu-brief-card-body {
+  min-width: 0;
+}
+.ecu-brief-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+  padding-top: 0.75rem;
+  border-top: 2px dashed #D4D4D8;
+}
+.ecu-brief-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.ecu-brief-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: #E4E4E7;
+}
+.ecu-brief-dot.is-done {
+  background: #86EFAC;
+}
+.ecu-brief-dot.is-active {
+  width: 24px;
+  background: var(--yellow);
+}
+.ecu-brief-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+.ecu-brief-slim-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  background: #FFFDF7;
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  padding: 0.42rem 0.78rem;
+  margin-bottom: 0.85rem;
+  box-shadow: var(--shadow-sm);
+  box-sizing: border-box;
+  max-width: 100%;
+}
+.ecu-brief-replay-btn {
+  font-size: 0.78rem;
+  padding: 0.32rem 0.72rem;
+}
+
+#ecu-delayed-impulse-slot {
+  margin-top: 0.75rem;
+}
+#ecu-delayed-impulse-slot:empty {
+  margin-top: 0;
+}
+.ecu-delayed-impulse {
+  background: #FFFBEB;
+  border: 2.5px dashed #CA8A04;
+  border-left: 6px solid #EAB308;
+  border-radius: 12px;
+  padding: 0.78rem 0.9rem;
+  box-shadow: var(--shadow-sm);
+  box-sizing: border-box;
+  max-width: 100%;
+  animation: ecuImpulseFadeIn 0.25s ease-out;
+}
+@keyframes ecuImpulseFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.ecu-delayed-impulse-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.86rem;
+  font-weight: 900;
+  color: #713F12;
+  margin-bottom: 0.4rem;
+}
+.ecu-impulse-btn {
+  font-size: 0.78rem;
+  padding: 0.32rem 0.72rem;
+  background: #FEF08A;
+}
+.ecu-delayed-impulse-body {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.ecu-brief-skip:focus-visible,
+.ecu-brief-nav-btn:focus-visible,
+.ecu-brief-replay-btn:focus-visible,
+.ecu-impulse-btn:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .ecu-brief-deck { padding: 0.78rem; }
+  .ecu-brief-footer { flex-direction: column; align-items: stretch; }
+  .ecu-brief-dots { justify-content: center; }
+  .ecu-brief-nav { margin-left: 0; width: 100%; }
+  .ecu-brief-nav-btn { flex: 1 1 130px; }
+  .ecu-brief-slim-bar { padding: 0.45rem 0.62rem; }
+  .ecu-brief-replay-btn { width: 100%; }
+  .ecu-impulse-btn { width: 100%; }
+  .ecu-clue-card { min-height: 44px; }
+  .ecu-sector-pill { min-height: 44px; }
 }

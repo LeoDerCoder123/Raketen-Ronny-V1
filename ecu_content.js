@@ -384,10 +384,10 @@ window.ECU_CONTENT = {
             "normal": "Typenschild Riemengetriebe",
             "plain": "Hinweis 1: Typenschild am Getriebe"
           },
-          "foundBadge": "1 Rad (r) → 4 Motor (m)",
+          "foundBadge": "✓ Angesehen",
           "text": {
-            "normal": "Versteckt unter einer dünnen Ölschicht am Hinterrad-Riemen glänzt das Alu-Typenschild: „Übersetzung 4 : 1 – auf <b>1 Umdrehung des Hinterrads (r)</b> kommen exakt <b>4 Umdrehungen der Motorwelle (m)</b>.“",
-            "plain": "Auf dem Schild steht: Für <b>1 Umdrehung am Hinterrad (r)</b> dreht sich der <b>Motor (m) genau 4-mal</b>. r ist die Zahl der Rad-Umdrehungen. m ist die Zahl der Motor-Umdrehungen."
+            "normal": "Schau dir das Alu-Typenschild oben links am Hinterrad-Riemen im Zoom genau an: Dort stehen das Übersetzungsverhältnis und welche Welle sich pro Radumdrehung wie oft dreht.",
+            "plain": "Schau im Bild auf das Metall-Schild am Getriebe. Dort liest du ab, wie oft sich der Motor (m) bei einer Rad-Umdrehung (r) dreht."
           },
           "zoom": {
             "views": [
@@ -403,7 +403,7 @@ window.ECU_CONTENT = {
                     "top": 37.2,
                     "width": 20.2,
                     "height": 18.2,
-                    "tag": "Typenschild 4 : 1"
+                    "tag": "Typenschild"
                   }
                 ]
               }
@@ -418,10 +418,10 @@ window.ECU_CONTENT = {
             "normal": "Kevins fettiger Schmier-Zettel",
             "plain": "Hinweis 2: Kevins Notizzettel"
           },
-          "foundBadge": "„Hab 4 · m = r gesteckt!“",
+          "foundBadge": "✓ Angesehen",
           "text": {
-            "normal": "Am Kabelbaum baumelt ein Post-it mit Ketchup-Fleck: <i>„Kinderspiel! Im Text steht erst 1 Rad, dann 4 Motor. Also hab ich einfach Stecker <b>4 · m = r</b> reingekloppt. Läuft schon!“</i> — Kevin",
-            "plain": "Auf Kevins Zettel steht: „Ich habe die Reihenfolge aus dem Satz abgeschrieben und den Stecker <b>4 · m = r</b> eingesteckt.“"
+            "normal": "Unten rechts am Kabelbaum klebt ein gelber Notizzettel von Kevin. Lies im Zoom nach, welchen Stecker er einfach aus der Satzreihenfolge übernommen hat.",
+            "plain": "Schau im Bild auf den gelben Notizzettel rechts. Dort steht, welchen Stecker Kevin eingesteckt hat."
           },
           "zoom": {
             "views": [
@@ -446,8 +446,8 @@ window.ECU_CONTENT = {
         }
       ],
       "prompt": {
-        "normal": "Kevins Stecker <code>4 · m = r</code> würgt die Übersetzung ab! Welcher Codier-Stecker zeigt richtig, wie Radumdrehungen (<b>r</b>) und Motorumdrehungen (<b>m</b>) zusammenhängen?",
-        "plain": "Wähle den richtigen Stecker: Für 1 Rad-Umdrehung (<b>r</b>) dreht der Motor (<b>m</b>) 4-mal."
+        "normal": "Kevins eingesteckter Codier-Stecker würgt die Übersetzung ab! Prüfe Typenschild und Notizzettel oben im Bild und stecke den richtigen Codier-Stecker für Radumdrehungen (<b>r</b>) und Motorumdrehungen (<b>m</b>) ein.",
+        "plain": "Kevins Stecker passt nicht zur Übersetzung. Lies die Daten oben im Bild ab und wähle den richtigen Codier-Stecker für Rad (<b>r</b>) und Motor (<b>m</b>)."
       },
       "options": [
         {
@@ -612,16 +612,16 @@ window.ECU_CONTENT = {
             "normal": "BMS-Platinenansicht (Symbolbild)",
             "plain": "Hinweis 1: Batterie-Platine"
           },
-          "foundBadge": "x + x + x + 6 = 36 V · Abgriff y = ?",
+          "foundBadge": "✓ Angesehen",
           "text": {
-            "normal": "Auf der BMS-Platine liegen <b>3 baugleiche Zellen</b> mit demselben Symbol <b>x</b> in Reihe plus ein festes <b>6-V-Stützmodul</b> (gesamt: <b>U<sub>ges</sub> = 36 V</b>). Rechts sitzt ein separater Mess-Abgriff <b>y = ?</b> — ihn prüfst du in Teil (b).",
-            "plain": "3 gleiche Zellen heißen alle <b>x</b>. Dazu kommt ein Modul mit <b>6 V</b>. Zusammen sind es <b>36 V</b>. Den Ausgang <b>y</b> prüfst du in Teil (b)."
+            "normal": "Sieh dir auf der BMS-Platine den geschalteten Zellenblock in der Mitte und rechts oben den separaten Mess-Abgriff im Zoom genau an: Dort stehen die Zellbezeichnungen, die Gesamtspannung und der Anschluss für Teil (b).",
+            "plain": "Schau dir im Bild die Zellen in der Mitte und den Mess-Anschluss rechts oben genau an. Dort stehen die gesuchten Angaben."
           },
           "zoom": {
             "views": [
               {
                 "id": "cells",
-                "label": "3× x + 6 V",
+                "label": "Zellenblock",
                 "cx": 49.9,
                 "cy": 54.9,
                 "scale": 1.48,
@@ -631,13 +631,13 @@ window.ECU_CONTENT = {
                     "top": 33.8,
                     "width": 51.0,
                     "height": 42.2,
-                    "tag": "GESAMT = 36 V · 3× x + 6 V"
+                    "tag": "Zellenblock"
                   }
                 ]
               },
               {
                 "id": "ypin",
-                "label": "Abgriff y",
+                "label": "Mess-Abgriff",
                 "cx": 83.5,
                 "cy": 36.8,
                 "scale": 2.2,
@@ -647,7 +647,7 @@ window.ECU_CONTENT = {
                     "top": 31.5,
                     "width": 13.0,
                     "height": 10.5,
-                    "tag": "y = ?"
+                    "tag": "Mess-Abgriff"
                   }
                 ]
               }
@@ -662,10 +662,10 @@ window.ECU_CONTENT = {
             "normal": "Kevins Zettel & Balancer-Aufkleber",
             "plain": "Hinweis 2: Zettel & Aufkleber"
           },
-          "foundBadge": "8+10+12+6=36 · I_bal = 250 mA",
+          "foundBadge": "✓ Angesehen",
           "text": {
-            "normal": "Kevins Zettel: <i>„Passt doch! 8 + 10 + 12 + 6 = 36 V!“</i> — Drei verschiedene Zahlen für dasselbe <b>x</b>! Darunter ein Alu-Aufkleber: <b>„I<sub>bal</sub> = 250 mA (in der ECU in Ampere A eintragen!).“</b>",
-            "plain": "Kevin hat für x drei verschiedene Zahlen benutzt (8, 10, 12). Auf dem Aufkleber steht: <b>I<sub>bal</sub> = 250 mA</b>. Die ECU braucht <b>Ampere (A)</b>."
+            "normal": "Rechts hängt Kevins Notizzettel, links unten klebt ein metallischer Strom-Aufkleber auf der Platine. Zoome beide Stellen heran, um Kevins Rechnung und den gesuchten Balancer-Strom abzulesen (für die ECU in Ampere A umrechnen!).",
+            "plain": "Schau rechts auf Kevins Zettel und links unten auf den Strom-Aufkleber. Lies dort Kevins Rechnung und den Balancer-Strom ab (in Ampere A umrechnen)."
           },
           "zoom": {
             "views": [
@@ -688,13 +688,13 @@ window.ECU_CONTENT = {
                     "top": 74.5,
                     "width": 16.2,
                     "height": 9.5,
-                    "tag": "I_bal = 250 mA"
+                    "tag": "Strom-Aufkleber"
                   }
                 ]
               },
               {
                 "id": "note",
-                "label": "Kevins Zettel",
+                "label": "Notizzettel",
                 "cx": 85.9,
                 "cy": 60.8,
                 "scale": 1.95,
@@ -704,13 +704,13 @@ window.ECU_CONTENT = {
                     "top": 44.5,
                     "width": 22.2,
                     "height": 32.5,
-                    "tag": "x + x + x + 6 = 36"
+                    "tag": "Notizzettel"
                   }
                 ]
               },
               {
                 "id": "ibal",
-                "label": "Balancer-Aufkleber",
+                "label": "Strom-Aufkleber",
                 "cx": 32.1,
                 "cy": 79.2,
                 "scale": 2.25,
@@ -720,7 +720,7 @@ window.ECU_CONTENT = {
                     "top": 74.5,
                     "width": 16.2,
                     "height": 9.5,
-                    "tag": "I_bal = 250 mA"
+                    "tag": "Strom-Aufkleber"
                   }
                 ]
               }
@@ -729,8 +729,8 @@ window.ECU_CONTENT = {
         }
       ],
       "prompt": {
-        "normal": "Korrigier Kevins BMS-Einträge Schritt für Schritt: <b>(a)</b> Zellspannung <b>x</b> aus <code>x + x + x + 6 = 36</code> berechnen → danach öffnen sich <b>(b)</b> Nebenausgang <b>y</b> und <b>(c)</b> Balancer-Strom in <b>Ampere (A)</b>.",
-        "plain": "Löse Schritt für Schritt: <b>(a)</b> Berechne <b>x</b> in <code>x + x + x + 6 = 36</code>. Danach öffnen sich <b>(b)</b> der Check zu <b>y</b> und <b>(c)</b> der Strom in <b>Ampere (A)</b>."
+        "normal": "Korrigier Kevins BMS-Einträge Schritt für Schritt: <b>(a)</b> Zellspannung <b>x</b> aus der Reihenschaltung auf der Platine bestimmen → danach öffnen sich <b>(b)</b> Nebenausgang <b>y</b> und <b>(c)</b> Balancer-Strom laut Platinen-Aufkleber in <b>Ampere (A)</b>.",
+        "plain": "Löse Schritt für Schritt: <b>(a)</b> Berechne die Zellspannung <b>x</b> aus den Daten auf der Platine. Danach öffnen sich <b>(b)</b> der Check zu <b>y</b> und <b>(c)</b> der Balancer-Strom in <b>Ampere (A)</b>."
       },
       "partBPrompt": {
         "normal": "Am separaten Mess-Abgriff <b>y</b> liegen 10 V an – genau derselbe Wert wie dein berechnetes <b>x</b>. Darf der andere Buchstabe <b>y</b> denselben Zahlenwert haben wie <b>x</b>?",
@@ -926,10 +926,10 @@ window.ECU_CONTENT = {
             "normal": "Original-Werkstatthandbuch",
             "plain": "Hinweis 1: Werkstatthandbuch"
           },
-          "foundBadge": "L(a) = 3·(a+2) − (a−4) · a = 5 cm",
+          "foundBadge": "✓ Angesehen",
           "text": {
-            "normal": "Auf Seite 42 des Handbuchs steht die amtliche Sensorkabel-Formel für jede Rahmenlänge <b>a</b> (in cm): <b>L(a) = 3 · (a + 2) − (a − 4)</b>. Daneben die Maßtabelle von Emilios Roller: Steuerkopf-Abstand <b>a = 5 cm</b>.",
-            "plain": "Die richtige Formel lautet: <b>L(a) = 3 · (a + 2) − (a − 4)</b>. Bei Emilios Roller ist <b>a = 5 cm</b>."
+            "normal": "Schau im Zoom auf die linke Seite des aufgeschlagenen Werkstatthandbuchs: Oben an der Skizze steht Emilios gemessenes Rahmenmaß <b>a</b>, unten im Kasten die originale Sensorkabel-Formel <b>L(a)</b>.",
+            "plain": "Schau links im Bild auf das aufgeschlagene Handbuch. Oben liest du Emilios Rahmenmaß <b>a</b> ab, unten die richtige Formel <b>L(a)</b>."
           },
           "zoom": {
             "views": [
@@ -945,20 +945,20 @@ window.ECU_CONTENT = {
                     "top": 38.5,
                     "width": 17.5,
                     "height": 18.0,
-                    "tag": "a = 5 cm"
+                    "tag": "Rahmenmaß"
                   },
                   {
                     "left": 13.2,
                     "top": 65.5,
                     "width": 37.0,
                     "height": 20.5,
-                    "tag": "L(a)-Formel"
+                    "tag": "Handbuch-Formel"
                   }
                 ]
               },
               {
                 "id": "formula",
-                "label": "Formel-Box",
+                "label": "Handbuch-Formel",
                 "cx": 31.7,
                 "cy": 75.8,
                 "scale": 2.05,
@@ -968,7 +968,7 @@ window.ECU_CONTENT = {
                     "top": 65.5,
                     "width": 37.0,
                     "height": 20.5,
-                    "tag": "L(a) = 3·(a+2) − (a−4)"
+                    "tag": "Handbuch-Formel"
                   }
                 ]
               }
@@ -983,10 +983,10 @@ window.ECU_CONTENT = {
             "normal": "Kevins ECU-Code-Ausdruck",
             "plain": "Hinweis 2: Kevins Ausdruck"
           },
-          "foundBadge": "„3a + 2 − a − 4 = 2a − 2“",
+          "foundBadge": "✓ Angesehen",
           "text": {
-            "normal": "In der ECU-Konsole grinst ein Kommentar von Kevin: <i>„Klammern nerven, hab sie einfach weggemacht: <b>3a + 2 − a − 4</b> → kurz <b>2a − 2</b>. Passt bestimmt!“</i> — Kein Wunder, dass das Kabel im Slalom reißt!",
-            "plain": "Kevin hat die Klammern falsch aufgelöst: <b>3a + 2 − a − 4</b>. Daraus hat er <b>2a − 2</b> gemacht. Darin stecken 2 Fehler."
+            "normal": "Zoome rechts auf das dunkle ECU-Display und den angeklebten Zettel darunter: Dort siehst du genau, wie Kevin die Klammern aufgelöst hat und welcher kurze Term aktuell in der ECU steht.",
+            "plain": "Schau rechts auf das ECU-Display und den Notizzettel. Dort steht Kevins fehlerhafte Rechnung."
           },
           "zoom": {
             "views": [
@@ -1009,7 +1009,7 @@ window.ECU_CONTENT = {
                     "top": 64.2,
                     "width": 19.6,
                     "height": 25.5,
-                    "tag": "Kevins Notiz"
+                    "tag": "Kevins Zettel"
                   }
                 ]
               },
@@ -1025,13 +1025,13 @@ window.ECU_CONTENT = {
                     "top": 40.0,
                     "width": 30.2,
                     "height": 22.8,
-                    "tag": "3a + 2 − a − 4 = 2a − 2"
+                    "tag": "ECU-Display"
                   }
                 ]
               },
               {
                 "id": "note",
-                "label": "Kevins Notiz",
+                "label": "Kevins Zettel",
                 "cx": 76.6,
                 "cy": 77.0,
                 "scale": 2.2,
@@ -1041,7 +1041,7 @@ window.ECU_CONTENT = {
                     "top": 64.2,
                     "width": 19.6,
                     "height": 25.5,
-                    "tag": "Passt schon! – Kevin"
+                    "tag": "Kevins Zettel"
                   }
                 ]
               }
@@ -1050,8 +1050,8 @@ window.ECU_CONTENT = {
         }
       ],
       "prompt": {
-        "normal": "Repariere Kevins Klammer-Skript: <b>(1)</b> Die <b>2 falschen Bausteine</b> markieren → <b>(2)</b> Kurzform <code>[__]·a [+ / −] [__]</code> bauen → <b>(3)</b> Kabellänge <b>L(5)</b> für <b>a = 5 cm</b> berechnen.",
-        "plain": "<b>(1)</b> 2 falsche Teile anklicken → <b>(2)</b> Kurzform <code>[__]·a [+ / −] [__]</code> bauen → <b>(3)</b> Länge für <b>a = 5 cm</b> ausrechnen."
+        "normal": "Repariere Kevins Klammer-Skript: <b>(1)</b> Die <b>2 falschen Bausteine</b> markieren → <b>(2)</b> Kurzform <code>[__]·a [+ / −] [__]</code> bauen → <b>(3)</b> Kabellänge <b>L(a)</b> für Emilios gemessenes Rahmenmaß <b>a</b> (siehe Handbuch-Skizze) berechnen.",
+        "plain": "<b>(1)</b> 2 falsche Teile anklicken → <b>(2)</b> Kurzform <code>[__]·a [+ / −] [__]</code> bauen → <b>(3)</b> Kabellänge für Emilios gemessenes Rahmenmaß <b>a</b> (siehe Handbuch-Skizze) ausrechnen."
       },
       "step3LockedUntilStep2Solved": true,
       "termBuilder": {
@@ -1238,7 +1238,7 @@ window.ECU_CONTENT = {
             "normal": "Werkstatt-Klemmbrett (K1–K3)",
             "plain": "Hinweis 1: Deine 3 Notizzettel"
           },
-          "foundBadge": "PIN-Format: K1 − K2 − K3",
+          "foundBadge": "✓ Angesehen",
           "text": {
             "normal": "Auf dem beleuchteten ECU-Lock blinken 3 leere Felder: <code>[ K1 ] − [ K2 ] − [ K3 ]</code>. Oben am Klemmbrett hängen genau deine 3 gesammelten Kennwerte aus Sektor 1, Sektor 2 und Sektor 3 – einfach in der richtigen Reihenfolge eintippen!",
             "plain": "Das Schloss braucht deine 3 bisherigen Ergebnisse aus Sektor 1 (K1), Sektor 2 (K2) und Sektor 3 (K3). Sie stehen oben auf deinen Notizzetteln."
@@ -1257,7 +1257,7 @@ window.ECU_CONTENT = {
                     "top": 10.5,
                     "width": 41.5,
                     "height": 32.0,
-                    "tag": "[K1] − [K2] − [K3]"
+                    "tag": "ECU-Display"
                   }
                 ]
               }
@@ -1272,10 +1272,10 @@ window.ECU_CONTENT = {
             "normal": "Prüfstand-Formelbuch & Lastregler",
             "plain": "Hinweis 2: Formeln & Testzahlen"
           },
-          "foundBadge": "Dreifach-Test: U=6 V · R=2 Ω · P=18 W",
+          "foundBadge": "✓ Angesehen",
           "text": {
-            "normal": "Ronnies Spickzettel für die Matrix: <i>„Kein Bock auf Raten? Teste die 6 Formelkarten mit dem Dreierpack <b>U = 6 V, R = 2 Ω, P = 18 W</b> – nur die 3 echten Geschwister-Formeln liefern eine wahre Aussage!“</i>",
-            "plain": "Zum Prüfen der 6 Karten hilft ein Zahlen-Beispiel: <b>U = 6 V, R = 2 Ω, P = 18 W</b>. Nur die 3 richtigen Formeln stimmen damit."
+            "normal": "Zwischen Display und Formelkarten klebt oben ein gelber Test-Zettel von Ronnie. Zoome heran, um das Dreierpack-Testbeispiel abzulesen, mit dem du die 6 Formelkarten prüfen kannst.",
+            "plain": "Schau im Zoom auf den kleinen gelben Test-Zettel oben in der Mitte. Dort stehen die Testzahlen für die 6 Formelkarten."
           },
           "zoom": {
             "views": [
@@ -1291,7 +1291,7 @@ window.ECU_CONTENT = {
                     "top": 26.2,
                     "width": 18.6,
                     "height": 23.2,
-                    "tag": "TEST-Zettel"
+                    "tag": "Test-Zettel"
                   },
                   {
                     "left": 10.2,
@@ -1304,7 +1304,7 @@ window.ECU_CONTENT = {
               },
               {
                 "id": "test",
-                "label": "TEST-Zettel",
+                "label": "Test-Zettel",
                 "cx": 56.9,
                 "cy": 37.8,
                 "scale": 2.35,
@@ -1314,7 +1314,7 @@ window.ECU_CONTENT = {
                     "top": 26.2,
                     "width": 18.6,
                     "height": 23.2,
-                    "tag": "U=6 V · R=2 Ω · P=18 W"
+                    "tag": "Test-Zettel"
                   }
                 ]
               }

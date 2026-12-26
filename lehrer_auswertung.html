@@ -1143,12 +1143,12 @@
             + '</tr>';
         }).filter(Boolean).join('');
 
-        const isV75Transfers = s.version === '7.5' || !!(s.transfers && s.transfers.T5);
+        const isV75Transfers = (parseFloat(s.version) >= 7.5) || !!(s.transfers && s.transfers.T5);
         const trKeys = isV75Transfers ? ['T1','T2','T3','T4','T5'] : ['T1','T2','T3','T4'];
         const trDone = trKeys.filter(k => s.transfers && s.transfers[k]).length;
         const trMax = trKeys.length;
         const kfCnt = Math.max(0, Number(s.kevinFile || 0));
-        const kfMax = (s.version === '7.5' || kfCnt > 3) ? 4 : 3;
+        const kfMax = ((parseFloat(s.version) >= 7.5) || kfCnt > 3) ? 4 : 3;
         const df = s.debriefing || {};
         const debriefSummary = (df.saved || df.confidence || df.delta)
           ? '<div class="quote-note" style="margin-bottom:0.65rem;">'
@@ -1308,7 +1308,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'klassen_auswertung_ronnie_fos11_v7_5.csv';
+      a.download = 'klassen_auswertung_ronnie_fos11_v7_6.csv';
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1500);
       showToast('Excel-CSV (23 Aufgaben + ECU + Debriefing) heruntergeladen!');

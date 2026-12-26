@@ -1,5 +1,5 @@
 ====================================================================
-  Raketen-Ronnies Tuning-Werkstatt – Version 7.5 (Offline / Moodle)
+  Raketen-Ronnies Tuning-Werkstatt – Version 7.6 (Offline / Moodle)
 ====================================================================
 
 SCHNELLSTART
@@ -18,28 +18,42 @@ INHALT DIESES PAKETS
 - bilder/                 Comic-Bilder, Items & Hintergründe
 - videos/                 Optionale Kurzvideos
 
-NEUERUNGEN IN VERSION 7.5
-- Fachdidaktische Orientierung direkt an den Rechenaufgaben: kompakter
-  4-Schritte-Werkstattplan über dem Eingabefeld (1.2–4.3 & F.1–F.2),
-  Grenzprobe vor 3.2 sowie adaptiver 1-Klick-Rücksprung zur passenden
-  Grunddarstellung ab 2 Fehlversuchen.
-- Neue Stromgrenz-Vertiefung zu P = I² · R (I = √(P / R)): Fall 4 in
-  Kevins Geheimakte (k1–k4) und Meister-Transfer T5 (T1–T5) nach E.4
-  bei exakt unveränderter 800+67-Coin-Bilanz (23 Aufgaben + T1–T5 +
-  k1–k4 + 6 Challenges = 800 Shop-Coins + 67 RR-67-Prämie).
-- Präzises, spoilerfreies Fehler-Feedback mit konkretem Kontrollimpuls
-  in allen Aufgaben & Transfers (0 geleakte Zahlenwerte) + Spamschutz
-  auch auf allen Zahlenfeldern.
-- Aufgewertete Minispiele (0 Haupt-Coins, 100 % deutsche Werkstattsprache):
-  * Prüfstand-Oszilloskop: exakte Volt-Abweichung, Leertaste/Enter-
-    Steuerung und freischaltbare „Stufe 2: Profi-Kalibrierung“ (5 Runden).
-  * 10er-Schlüssel-Jagd: ruhiges Feld-Update ohne Springen, klares
-    Fehlgriff-Feedback und freischaltbare „Stufe 2: Turbo-Schicht“ (25 s).
-  * Schulweg-Sprint & Wuppertal-Surfers: Serien-Multiplikator bis ×4,
-    Blitz-Schub, deutliche 1,5-km-Checkpoints & Knapp-Ausweich-Bonus.
-- Abwärtskompatibles Lehrer-Auswertetool (v7.5 & Alt-JSONs, CSV v7.5).
+NEUERUNGEN IN VERSION 7.6
+- Kompakte 2–3-Schritt-Situationsbriefings vor Kapitel 1–4, Finale,
+  Extra-Krimis (E.1–E.5) und in der ECU-Generalprobe (3-Schritt-Deck),
+  jederzeit über „Story nochmal ansehen“ wieder aufrufbar.
+- Offener Problemlösecharakter in allen 23 Aufgaben: Keine vorab
+  eingeblendeten Gegeben-Listen oder Lösungsformeln zu Aufgabenbeginn;
+  Werte in Schaltplänen/Skizzen erscheinen erst nach Sichtung der Belege.
+- Aktive Indizien- und Dokumentensuche ohne Auto-Fill:
+  * Klickbare Indizien (1.2 mit verpflichtendem Mess-Notizblock),
+    zoombare Bilder (z. B. ECU M.1–M.4, Fundbüro 4.3) sowie gestaltete
+    Werkstatt-Dokumente, Typenschilder, Handbuch-, Bestell- und
+    Lieferscheine verlangen eigenes Ablesen und manuelles Eintragen.
+- Zeitverzögerte Hilfestellung (~30 Sekunden Inaktivität / bei Stocken):
+  Dezenter, spoilerfreier Orientierungs-Impuls mit einklappbarem
+  4-Schritte-Werkstattplan unterhalb des Eingabefelds – zusätzlich zu
+  den 3-stufigen Hilfen ohne Lösungsspoiler und dem 1-Klick-Rücksprung.
+- Fachliche Korrekturen:
+  * 1.1(b) markiert und erklärt alle drei Protokollfehler (neben
+    vertauschten Formelzeichen/Einheiten bei A = 0,3 und Ω = ? jetzt
+    auch eindeutig die fehlende Einheit V bei U = 12).
+  * Meister-Transfer T1 („Wackelkontakt-Check“) präzisiert die
+    Reihen-Parallel-Topologie aus 1.3/1.4 (U_ges = 12 V, U_LED = 3 V)
+    samt vollständiger Leistungsbilanz (R1 = 1,35 W; R_V,ges: 2,7 W
+    → 1,35 W; inkl. Praxishinweis zur realen LED).
+- Abwärtskompatibles Lehrer-Auswertetool (v7.6, v7.5, v7.4 & Alt-JSONs,
+  Transfer X/5 bzw. X/4, Akte X/4 bzw. X/3, CSV-Export v7.6).
 
-BEWÄHRTE BASIS AUS VERSION 7.4.6
+BEWÄHRTE BASIS AUS VERSION 7.5 & 7.4.6
+- 800+67-Coin-Bilanz (18 Pflichtaufgaben + 5 Extra-Krimis + 6 Challenges
+  = 800 Shop-Coins für 12 Items + 67 RR-67-Prämie), Stromgrenz-Vertiefung
+  P = I²·R (k4 & T5) sowie Grenzprobe vor 3.2.
+- Aufgewertete Minispiele (0 Haupt-Coins, 100 % deutsche Werkstattsprache):
+  * Prüfstand-Oszilloskop (Stufe 2: Profi-Kalibrierung, 5 Runden).
+  * 10er-Schlüssel-Jagd (Stufe 2: Turbo-Schicht, 25 s).
+  * Schulweg-Sprint & Wuppertal-Surfers (Serien-Multiplikator bis ×4,
+    Blitz-Schub, 1,5-km-Checkpoints & Knapp-Ausweich-Bonus).
 - Optimiert für Smartphone-Hochformat, iPad und Desktop (44-px-Touchflächen,
   überlappungsfreie Garagen-Anzeige, voll lesbare Spielbanner & DIN-Pläne).
 - Präzise kalibrierte gelbe Markierungen auf allen Indiz-Bildern (M.1–M.4)
@@ -48,8 +62,8 @@ BEWÄHRTE BASIS AUS VERSION 7.4.6
 - Animierter „Chef-Alarm“ (Meister-Radar) mit pulsierender Rundumleuchte,
   Annäherungsbalken und Türschatten statt schlichter Lampe.
 - Durchgängige, natürliche Werkstatt-Sprache ohne Fachjargon für Lernende.
-- Aufgeräumte ECU-Ansicht: kompakter Fortschritts-Streifen (M.1–M.4),
-  einklappbares Briefing und einklappbare Fachbegriffe.
+- Aufgeräumte ECU-Ansicht: kompakter Fortschritts-Streifen (M.1–M.4)
+  und einklappbare Fachbegriffe.
 - Eigene, zentrierte Probefahrt-Ansicht als Fenster mit Auto-Pause bei
   Tab-Wechsel, Escape zum Schließen und Leertaste ohne Hintergrund-Scrollen.
 - Echte Überraschung bei der Probefahrt: Vorab wird nicht verraten,

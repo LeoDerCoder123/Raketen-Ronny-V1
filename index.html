@@ -3986,6 +3986,233 @@
       line-height: 1.45;
       color: #18181B;
     }
+    .unit-miss {
+      color: #DC2626;
+      font-weight: 900;
+      text-decoration: underline;
+    }
+
+    /* R3: Schrittweises Situations-Briefing & verzögerter Impuls */
+    .brief-deck {
+      background: #FFFBEB;
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      padding: 1rem;
+      margin: 0.4rem 0 0.6rem;
+      box-shadow: var(--shadow);
+    }
+    .brief-dots {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 0.65rem;
+    }
+    .brief-dot {
+      height: 10px;
+      flex: 1;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: #E4E4E7;
+      transition: background 0.2s ease;
+    }
+    .brief-dot.done { background: #4ADE80; }
+    .brief-dot.active { background: var(--yellow); }
+    .brief-card-media {
+      margin: 0.6rem 0;
+    }
+    .brief-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.9rem;
+    }
+    .brief-actions .btn { min-height: 44px; }
+    .brief-slim-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      background: #FEF9C3;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 0.42rem 0.72rem;
+      margin-bottom: 0.85rem;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+    .brief-slim-btn {
+      font-size: 0.76rem;
+      padding: 0.3rem 0.62rem;
+      min-height: 36px;
+    }
+
+    /* R2 + R4: Aktive Werkstatt-Dokumente, Typenschilder & Mess-Notizblock */
+    .werkstatt-doc-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin: 0.65rem 0 0.75rem;
+    }
+    .werkstatt-doc-btn {
+      min-height: 44px;
+      background: #EFF6FF;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 0.48rem 0.8rem;
+      font-weight: 800;
+      font-size: 0.83rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .werkstatt-doc-btn:hover:not(:disabled) {
+      background: #FEF08A;
+      transform: translate(-1px, -1px);
+    }
+    .werkstatt-doc-btn.opened {
+      background: #DCFCE7;
+      border-color: var(--green);
+    }
+    .werkstatt-doc {
+      background: #FFFDF7;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 0.82rem 0.95rem;
+      margin: 0.55rem 0 0.85rem;
+      box-shadow: var(--shadow-sm);
+      animation: popInCard 0.2s ease;
+    }
+    .werkstatt-doc.type-plate {
+      background: linear-gradient(135deg, #E2E8F0 0%, #CBD5E1 100%);
+      border-color: #334155;
+      font-family: var(--mono);
+    }
+    .werkstatt-doc.handbuch-page {
+      background: linear-gradient(180deg, #FEF9C3 0%, #FFFBEB 100%);
+      border-left: 6px solid #D97706;
+    }
+    .werkstatt-doc.torn-tag {
+      background: #FEF3C7;
+      border-style: dashed;
+      border-color: #B45309;
+    }
+    .werkstatt-doc-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      border-bottom: 2px dashed rgba(24,24,27,0.25);
+      padding-bottom: 0.4rem;
+      margin-bottom: 0.5rem;
+      font-weight: 900;
+      font-size: 0.86rem;
+    }
+    .doc-spec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.45rem;
+    }
+    .doc-spec-cell {
+      background: #FFFFFF;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      padding: 0.4rem 0.6rem;
+      font-size: 0.82rem;
+      line-height: 1.35;
+    }
+    .doc-spec-cell b {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.92rem;
+      color: #1E3A8A;
+    }
+
+    .mess-notizblock {
+      background: #FFFBEB;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 0.85rem 0.95rem;
+      margin: 0.75rem 0;
+      box-shadow: var(--shadow-sm);
+    }
+    .mess-notizblock.done {
+      background: #F0FDF4;
+      border-color: var(--green);
+    }
+    .mess-notiz-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.6rem;
+      margin: 0.6rem 0;
+    }
+    .mess-notiz-field {
+      background: #FFFFFF;
+      border: 2px solid var(--ink);
+      border-radius: 9px;
+      padding: 0.48rem 0.58rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      min-width: 0;
+    }
+    .mess-notiz-field label {
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
+    .mess-notiz-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .mess-notiz-input-wrap input {
+      min-width: 0;
+      width: 100%;
+      flex: 1;
+      padding: 0.42rem 0.55rem;
+      font-size: 0.94rem;
+    }
+
+    .delayed-impulse {
+      margin-top: 0.85rem;
+      background: #FFFBEB;
+      border: 2.5px solid #D97706;
+      border-radius: 12px;
+      padding: 0.78rem 0.92rem;
+      box-shadow: var(--shadow-sm);
+      animation: popInCard 0.25s ease;
+    }
+    .delayed-impulse-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      font-weight: 900;
+      font-size: 0.86rem;
+      color: #92400E;
+      margin-bottom: 0.35rem;
+    }
+    .delayed-impulse-nudge {
+      font-size: 0.84rem;
+      font-weight: 700;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+
+    @media (max-width: 680px) {
+      .mess-notiz-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px), (pointer: coarse) {
+      .brief-slim-btn, .werkstatt-doc-btn, .brief-actions .btn, .mess-notizblock .btn {
+        min-height: 44px;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -3995,7 +4222,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="ecu_highlight.css?v=7.5" />
+  <link rel="stylesheet" href="ecu_highlight.css?v=7.6" />
 </head>
 <body>
   <!-- TOPBAR -->
@@ -4412,6 +4639,11 @@
     let backjumpOpen = {};
     let grenz32Pick = null;
     let grenz32Wrong = '';
+    const IMPULSE_DELAY_MS = (typeof window.__RONNIE_IMPULSE_MS === 'number') ? window.__RONNIE_IMPULSE_MS : 30000;
+    let impulseTimer = null;
+    let impulseShown = {};
+    let briefStep = {};
+    let briefForceOpen = null;
 
     const STICKER_DEFS = [
       { id: 'clean',    icon: '🔧', name: 'Sauber-Schrauber', desc: '3 Aufgaben sauber ohne Fehler in Folge gelöst' },
@@ -4859,8 +5091,13 @@
       hintSec = 0;
     }
 
+    function clearImpulseTimer() {
+      if (impulseTimer) { clearTimeout(impulseTimer); impulseTimer = null; }
+    }
+
     function clearTimers() {
       clearHintTimerOnly();
+      clearImpulseTimer();
       if (coolTimer) { clearInterval(coolTimer); coolTimer = null; }
       if (raceTimer) { cancelAnimationFrame(raceTimer); raceTimer = null; }
       coolSec = 0;
@@ -4943,6 +5180,169 @@
         + (!isFirstStep ? '<button class="btn" style="padding:0.2rem 0.55rem;font-size:0.75rem;" onclick="showChapterScene=false;render()">Ausblenden</button>' : '')
         + '</div></div>';
     }
+
+    const BRIEFINGS = {
+      ch1: {
+        slim: 'System 1 • Kabelsalat &amp; Rauchzeichen',
+        cards: [
+          {
+            img: 'kapitel_1', fb: CHAPTER_COMICS[1].fb,
+            title: '07:25 Uhr vor Halle 4: Licht-Check!',
+            text: 'Es ist noch dämmrig, also testet Emilio als Erstes den Frontscheinwerfer. Zack – Qualm aus dem Lenker! Irgendetwas am Vorwiderstand stimmt überhaupt nicht.'
+          },
+          {
+            title: 'Kevins Prüfbrett-Chaos',
+            text: 'Praktikant Kevin hat gestern am Prüfbrett alles durcheinandergewürfelt: Formelzeichen und Einheiten kleben kreuz und quer, und auf seinem verkohlten Zettel steht eine verdächtige Zahl.'
+          },
+          {
+            title: 'Dein Auftrag in System 1',
+            text: 'Sortiere erst das Prüfbrett, prüfe Kevins Messprotokoll, lies die echten Bauteildaten auf der Werkbank ab und bring den Scheinwerfer sicher zum Leuchten!'
+          }
+        ]
+      },
+      ch2: {
+        slim: 'System 2 • Schraube locker',
+        cards: [
+          {
+            img: 'kapitel_2', fb: CHAPTER_COMICS[2].fb,
+            title: 'Das Hinterrad wackelt!',
+            text: 'Das Licht brennt sauber, aber beim Vorschieben klackert und eiert das Hinterrad gefährlich. So kommt Emilio keine 50 Meter weit!'
+          },
+          {
+            title: 'Abgeriebene Skala am Werkzeug',
+            text: 'Kevin hat die Hinterradmutter nur handfest gelassen – und am Drehmomentschlüssel ist die Skala komplett unleserlich abgerieben.'
+          },
+          {
+            title: 'Dein Auftrag in System 2',
+            text: 'Schlag im Werkstatt-Handbuch nach, miss den Hebelarm mit dem Stahl-Maßband aus und suche den passenden Schlüssel aus Ronnies Regal.'
+          }
+        ]
+      },
+      ch3: {
+        slim: 'System 3 • Raketen-Zündung',
+        cards: [
+          {
+            img: 'kapitel_3', fb: CHAPTER_COMICS[3].fb,
+            title: 'Ab ans Heck: der Raketen-Booster!',
+            text: 'Licht und Hinterrad sitzen fest. Jetzt wartet Onkel Ronnies Raketen-Booster – aber im Steuerkasten blinkt sofort Alarm.'
+          },
+          {
+            title: 'Fehlende Sicherung &amp; Sabotagekabel',
+            text: 'Die Schmelzsicherung F1 fehlt, die Anleitung für den Entladewiderstand liegt zerrissen auf der Werkbank und aus der Kabelbox baumeln gleich zwei fette Leitungen.'
+          },
+          {
+            title: 'Dein Auftrag in System 3',
+            text: 'Lies die Typenschilder, dimensioniere F1 und den Entladewiderstand sicher und entschärfe das gefährliche Sabotagekabel!'
+          }
+        ]
+      },
+      ch4: {
+        slim: 'System 4 • Gehackte CNC-Fräse',
+        cards: [
+          {
+            img: 'kapitel_4', fb: CHAPTER_COMICS[4].fb,
+            title: 'Navi-Halterung für den Schulweg',
+            text: 'Der Booster läuft – aber bei hohem Tempo einhändig aufs Handy schauen? Niemals! Eine stabile Alu-Halterung für den Lenker muss her.'
+          },
+          {
+            title: 'Zerschossene CNC-Programme',
+            text: 'Kevin hat 3 von 4 Fräsprogrammen verstellt. Zum Glück klebt die originale Fräsauftrag-Notiz noch neben der Maschine.'
+          },
+          {
+            title: 'Dein Auftrag in System 4',
+            text: 'Prüfe die Programme an der Live-CAD-Konsole, schneide das Dichtungsband zu und finde im Fundbüro heraus, wem die vergessene Halterung gehört.'
+          }
+        ]
+      },
+      F: {
+        slim: 'Finale • 07:25 Uhr vor Halle 4',
+        cards: [
+          {
+            img: 'szene_startlinie',
+            fb: '<svg viewBox="0 0 460 155" width="100%"><rect width="460" height="155" rx="10" fill="#FEF9C3" stroke="#18181B" stroke-width="3"/><text x="230" y="75" font-size="18" font-weight="900" text-anchor="middle">⏰ 07:25 UHR • STARTLINIE HALLE 4</text></svg>',
+            title: 'Nächster Morgen, 07:25 Uhr vor Halle 4',
+            text: 'Alle 4 Systeme und die ECU-Abnahme sind grün! Onkel Ronnie steht mit der Stoppuhr am Garagentor – bis zur ersten Schulstunde bleiben nur noch wenige Minuten.'
+          },
+          {
+            title: 'Auftrag: Route, Tacho &amp; Akku checken',
+            text: 'Checke zuerst die Etappen auf deinem Schulweg-Stadtplan und die Uhrzeit ab, stelle das nötige Tempo am Tacho ein und prüfe im nächsten Schritt die Akku-Reserve!'
+          }
+        ]
+      },
+      'E.1': {
+        slim: 'Extra-Krimi E.1 • Fake-Kleinanzeige',
+        cards: [
+          {
+            title: 'Kundenfall: Verdächtiges Schnäppchen',
+            text: 'Onkel Ronnie will einen günstigen Zweitakku auf Kleinanzeigen kaufen. Verkäufer „TurboKevin99“ verspricht stolz „2 Stunden Vollgas“!'
+          },
+          {
+            title: 'Dein Auftrag',
+            text: 'Lies die technischen Daten direkt aus dem Inserat und dem Chat ab und rechne nach, ob das Angebot seriös ist oder Abzocke!'
+          }
+        ]
+      },
+      'E.2': {
+        slim: 'Extra-Krimi E.2 • Blinker-Autopsie',
+        cards: [
+          {
+            img: 'krimi_blinker',
+            fb: '<svg viewBox="0 0 460 140" width="100%"><rect width="460" height="140" rx="10" fill="#FFEDD5" stroke="#18181B" stroke-width="3"/><text x="230" y="75" font-size="18" font-weight="900" text-anchor="middle">🚨 BLINKER-AUTOPSIE</text></svg>',
+            title: 'Kundenfall: Abgerauchter Blinker',
+            text: 'Ein Stammkunde hat seinen Roller mit durchgeschmortem Blinker abgestellt. Praktikant Kevin hat einfach irgendeinen winzigen Widerstand eingelötet.'
+          },
+          {
+            title: 'Dein Auftrag',
+            text: 'Prüfe den Werkstatt-Auftragszettel, ermittle den nötigen Vorwiderstand und kombiniere im leeren Regal zwei Farbring-Widerstände parallel!'
+          }
+        ]
+      },
+      'E.3': {
+        slim: 'Extra-Krimi E.3 • Bestellschein 80-%-Falle',
+        cards: [
+          {
+            img: 'krimi_bestellschein',
+            fb: '<svg viewBox="0 0 460 140" width="100%"><rect width="460" height="140" rx="10" fill="#FEE2E2" stroke="#18181B" stroke-width="3"/><text x="230" y="75" font-size="18" font-weight="900" text-anchor="middle">📦 EILBESTELLUNG #4092</text></svg>',
+            title: 'Kundenfall: Eilbestellung #4092',
+            text: 'Der Lieferwagen rollt gleich vom Hof – aber bei Bestellschein #4092 hat Kevin bei der 80-%-Dauerlastgrenze verdächtig gerechnet.'
+          },
+          {
+            title: 'Dein Auftrag',
+            text: 'Lies Spannung, Strom und Auslastungsgrenze vom Bestellschein ab, berechne die echte benötigte Nennleistung und stoppe die Fehlbestellung!'
+          }
+        ]
+      },
+      'E.4': {
+        slim: 'Extra-Krimi E.4 • Abgerauchte SMD-Platine',
+        cards: [
+          {
+            img: 'krimi_smd',
+            fb: '<svg viewBox="0 0 460 140" width="100%"><rect width="460" height="140" rx="10" fill="#DCFCE7" stroke="#18181B" stroke-width="3"/><text x="230" y="75" font-size="18" font-weight="900" text-anchor="middle">🔬 ABGERAUCHTE SMD-PLATINE</text></svg>',
+            title: 'Kundenfall: Reklamation am Tresen',
+            text: 'Ein wütender Kunde knallt eine verkohlte SMD-Platine auf Ronnies Werkbank und verlangt sofort kostenlosen Ersatz.'
+          },
+          {
+            title: 'Dein Auftrag',
+            text: 'Prüfe den Bauteil-Aufdruck unter der Platinen-Lupe, lies die Angabe auf dem Kundenzettel und beweise, wie viel Volt das Bauteil wirklich verträgt!'
+          }
+        ]
+      },
+      'E.5': {
+        slim: 'Extra-Krimi E.5 • Turbo-Kabelrolle',
+        cards: [
+          {
+            img: 'krimi_kabelrolle',
+            fb: '<svg viewBox="0 0 460 140" width="100%"><rect width="460" height="140" rx="10" fill="#DBEAFE" stroke="#18181B" stroke-width="3"/><text x="230" y="75" font-size="18" font-weight="900" text-anchor="middle">🔌 TURBO-KABELROLLE</text></svg>',
+            title: 'Kundenfall: Geschmolzener Klingeldraht',
+            text: 'Beim ersten Booster-Probelauf hat Kevins dünner Draht sofort aufgegeben. Jetzt muss eine saubere Kupferleitung zwischen Akku und Booster.'
+          },
+          {
+            title: 'Dein Auftrag',
+            text: 'Öffne den Kabel-Lieferschein mit der Einbauskizze, achte auf den kompletten Stromweg und bestimme den nötigen Mindestquerschnitt!'
+          }
+        ]
+      }
+    };
 
     /* ========================================================================
        4. NORMGERECHTE DIN-EN-60617 SCHALTPLÄNE (INLINE-SVG)
@@ -5099,68 +5499,68 @@
         + dinU('s14', 412, 72, 412, 132, 'U_LED = 3 V', 420, 104, 'start') + '</svg>';
     }
 
-    function din31Svg() {
+    function din31Svg(docOpened) {
       return '<svg viewBox="-10 0 492 150" width="100%" style="max-width:492px">' + dinDefs('s31')
         + '<rect x="95" y="34" width="245" height="90" fill="none" stroke="#18181B" stroke-width="2.2"/>'
-        + dinSource(95, 79) + dinU('s31', 66, 44, 66, 114, 'U = 36 V', 58, 82, 'end')
+        + dinSource(95, 79) + dinU('s31', 66, 44, 66, 114, docOpened ? 'U = 36 V' : 'U = ? V', 58, 82, 'end')
         + dinFuseH(180, 34, 'F1 (Sicherung)') + dinI(265, 34, 'R', 'I = ? A', 0, -11)
-        + dinMotorV(340, 79, 'P = 720 W') + dinU('s31', 380, 48, 380, 110, 'U = 36 V', 388, 82, 'start') + '</svg>';
+        + dinMotorV(340, 79, docOpened ? 'P = 720 W' : 'P = ? W') + dinU('s31', 380, 48, 380, 110, docOpened ? 'U = 36 V' : 'U = ? V', 388, 82, 'start') + '</svg>';
     }
 
-    function din32Svg() {
+    function din32Svg(docOpened) {
       return '<svg viewBox="-10 0 492 150" width="100%" style="max-width:492px">' + dinDefs('s32')
         + '<rect x="95" y="34" width="245" height="90" fill="none" stroke="#18181B" stroke-width="2.2"/>'
-        + dinCap(95, 79) + dinU('s32', 66, 44, 66, 114, 'U = 36 V', 58, 82, 'end')
+        + dinCap(95, 79) + dinU('s32', 66, 44, 66, 114, docOpened ? 'U = 36 V' : 'U = ? V', 58, 82, 'end')
         + dinI(215, 34, 'R', 'I', 0, -11)
         + dinResV(340, 79, 'R_ent = ? Ω', -14, 'end')
-        + '<text x="326" y="99" font-size="9.5" font-weight="800" fill="#52525B" text-anchor="end">P_max = 18 W</text>'
-        + dinU('s32', 376, 48, 376, 110, 'U = 36 V', 384, 82, 'start') + '</svg>';
+        + '<text x="326" y="99" font-size="9.5" font-weight="800" fill="#52525B" text-anchor="end">' + (docOpened ? 'P_max = 18 W' : 'P_max = ? W') + '</text>'
+        + dinU('s32', 376, 48, 376, 110, docOpened ? 'U = 36 V' : 'U = ? V', 384, 82, 'start') + '</svg>';
     }
 
-    function din33Svg() {
+    function din33Svg(docOpened) {
       return '<svg viewBox="-12 0 496 146" width="100%" style="max-width:496px">' + dinDefs('s33')
         + '<rect x="95" y="32" width="245" height="86" fill="none" stroke="#18181B" stroke-width="2.2"/>'
-        + dinSource(95, 75) + dinU('s33', 66, 42, 66, 108, 'U₂ = 72 V', 58, 79, 'end')
+        + dinSource(95, 75) + dinU('s33', 66, 42, 66, 108, docOpened ? 'U₂ = 72 V' : 'U₂ = ? V', 58, 79, 'end')
         + dinI(215, 32, 'R', 'I', 0, -11)
-        + dinResV(340, 75, 'R = 72 Ω', -14, 'end')
+        + dinResV(340, 75, docOpened ? 'R = 72 Ω' : 'R = ? Ω', -14, 'end')
         + '<text x="326" y="95" font-size="9.5" font-weight="900" fill="#DC2626" text-anchor="end">P₂ = ? W</text>'
-        + dinU('s33', 376, 46, 376, 104, 'U₂ = 72 V', 384, 79, 'start') + '</svg>';
+        + dinU('s33', 376, 46, 376, 104, docOpened ? 'U₂ = 72 V' : 'U₂ = ? V', 384, 79, 'start') + '</svg>';
     }
 
-    function dinE2Svg() {
+    function dinE2Svg(docOpened, aOk) {
       return '<svg viewBox="-14 0 500 165" width="100%" style="max-width:500px">' + dinDefs('se2')
         + '<rect x="95" y="32" width="245" height="106" fill="none" stroke="#18181B" stroke-width="2.2"/>'
-        + dinSource(95, 85) + dinU('se2', 66, 44, 66, 126, 'U_ges = 12 V', 58, 88, 'end')
-        + dinI(142, 32, 'R', 'I = 150 mA', 0, -11) + dinResH(235, 32, 'R_V = ? Ω', -12)
-        + dinU('se2', 206, 54, 264, 54, 'U_R = 6 V', 235, 70)
-        + dinLedV('se2', 340, 62, '3 V') + dinLedV('se2', 340, 108, '3 V')
-        + dinU('se2', 384, 46, 384, 126, 'U_LED = 6 V', 392, 88, 'start') + '</svg>';
+        + dinSource(95, 85) + dinU('se2', 66, 44, 66, 126, docOpened ? 'U_ges = 12 V' : 'U_ges = ?', 58, 88, 'end')
+        + dinI(142, 32, 'R', docOpened ? 'I = 150 mA' : 'I = ?', 0, -11) + dinResH(235, 32, 'R_V = ? Ω', -12)
+        + dinU('se2', 206, 54, 264, 54, aOk ? 'U_R = 6 V' : 'U_R = ? V', 235, 70)
+        + dinLedV('se2', 340, 62, docOpened ? '3 V' : '? V') + dinLedV('se2', 340, 108, docOpened ? '3 V' : '? V')
+        + dinU('se2', 384, 46, 384, 126, docOpened ? (aOk ? 'U_LED = 6 V' : '2 × 3 V') : 'U_LED = ?', 392, 88, 'start') + '</svg>';
     }
 
-    function dinE4Svg() {
+    function dinE4Svg(docOpened) {
       return '<svg viewBox="-14 0 500 148" width="100%" style="max-width:500px">' + dinDefs('se4')
         + '<rect x="95" y="32" width="245" height="88" fill="none" stroke="#18181B" stroke-width="2.2"/>'
         + dinSource(95, 76) + dinU('se4', 66, 42, 66, 110, 'U_max = ? V', 58, 80, 'end')
         + dinI(215, 32, 'R', 'I', 0, -11)
-        + dinResV(340, 76, 'R4 = 200 Ω', -14, 'end')
-        + '<text x="326" y="96" font-size="9.5" font-weight="800" fill="#52525B" text-anchor="end">P_max = 500 mW</text>'
-        + dinU('se4', 376, 46, 376, 106, 'U_Kunde = 12 V', 384, 80, 'start') + '</svg>';
+        + dinResV(340, 76, docOpened ? 'R4 = 200 Ω' : 'R4 = ? Ω', -14, 'end')
+        + '<text x="326" y="96" font-size="9.5" font-weight="800" fill="#52525B" text-anchor="end">' + (docOpened ? 'P_max = 500 mW' : 'P_max = ? mW') + '</text>'
+        + dinU('se4', 376, 46, 376, 106, docOpened ? 'U_Kunde = 12 V' : 'U_Kunde = ? V', 384, 80, 'start') + '</svg>';
     }
 
-    function dinE5Svg() {
+    function dinE5Svg(docOpened) {
       return '<svg viewBox="-16 0 548 178" width="100%" style="max-width:548px">' + dinDefs('se5')
         + '<rect x="96" y="38" width="286" height="96" fill="none" stroke="#18181B" stroke-width="2.2"/>'
         + dinSource(96, 86)
-        + dinU('se5', 66, 48, 66, 124, 'U = 36 V', 58, 90, 'end')
+        + dinU('se5', 66, 48, 66, 124, docOpened ? 'U = 36 V' : 'U = ? V', 58, 90, 'end')
         + dinI(142, 38, 'R', 'I (Hin)', 0, -11)
-        + dinResH(252, 38, 'R_Hin (l = 1,4 m)', -13)
+        + dinResH(252, 38, docOpened ? 'R_Hin (l = 1,4 m)' : 'R_Hin (l = ? m)', -13)
         + dinMotorV(382, 86, '')
         + dinU('se5', 418, 54, 418, 118, 'Booster', 428, 82, 'start')
         + '<text x="428" y="97" font-size="10" font-weight="900" fill="#18181B" text-anchor="start">720 W (DC)</text>'
-        + dinResH(252, 134, 'R_Rück (l = 1,4 m)', 22)
+        + dinResH(252, 134, docOpened ? 'R_Rück (l = 1,4 m)' : 'R_Rück (l = ? m)', 22)
         + dinI(142, 134, 'L', 'I (Rück)', 0, 20)
-        + '<text x="239" y="82" font-size="9.5" font-weight="900" fill="#1E3A8A" text-anchor="middle">R_L,ges = R_Hin + R_Rück ≤ 0,02 Ω</text>'
-        + '<text x="239" y="98" font-size="9" font-weight="800" fill="#52525B" text-anchor="middle">Cu: γ = 56 m/(Ω·mm²) • A = ? mm²</text>'
+        + '<text x="239" y="82" font-size="9.5" font-weight="900" fill="#1E3A8A" text-anchor="middle">' + (docOpened ? 'R_L,ges = R_Hin + R_Rück ≤ 0,02 Ω' : 'R_L,ges = R_Hin + R_Rück ≤ ? Ω') + '</text>'
+        + '<text x="239" y="98" font-size="9" font-weight="800" fill="#52525B" text-anchor="middle">' + (docOpened ? 'Cu: γ = 56 m/(Ω·mm²) • A = ? mm²' : 'Cu: γ = ? • A = ? mm²') + '</text>'
         + '</svg>';
     }
 
@@ -5169,8 +5569,8 @@
        ======================================================================== */
     const HINTS = {
       '1.1': [
-        'Frage dich bei jedem Zeichen: Steht es als Platzhalter in einer Formel (Größe) oder hinter einer Messzahl (Einheit)?',
-        'Jede elektrische Größe hat ein eigenes Formelzeichen (z. B. U, I, R, P) und dahinter eine eigene Einheit.',
+        'Schau dir bei jedem Eintrag im Protokoll beide Seiten vom „=“ an: Steht links ein Formelzeichen (Größe) und rechts eine Zahl MIT passender Einheit?',
+        'Jede elektrische Größe hat links ihr Formelzeichen (U, I, R, P) und rechts hinter dem Zahlenwert zwingend ihre Einheit (V, A, Ω, W) – prüfe beim Protokoll also sowohl die linke Seite als auch, ob rechts hinter jeder Zahl eine Einheit steht!',
         'Anderes Beispiel (Mechanik): Strecke <b>s</b> (Formelzeichen) wird in Meter <b>m</b> (Einheit) gemessen; Zeit <b>t</b> in Sekunden <b>s</b>.'
       ],
       '1.2': [
@@ -5317,6 +5717,7 @@
       grenz32Wrong = '';
       showChapterScene = false;
       activeLoupe = null;
+      briefForceOpen = null;
       S.view = view;
       if (key) S.taskKey = key;
       taskStartMs = Date.now();
@@ -5923,6 +6324,157 @@
     /* ========================================================================
        9. AUFGABEN-ROUTER & STEPPER
        ======================================================================== */
+    function getBriefIdForTask(k) {
+      if (/^1\./.test(k)) return 'ch1';
+      if (/^2\./.test(k)) return 'ch2';
+      if (/^3\./.test(k)) return 'ch3';
+      if (/^4\./.test(k)) return 'ch4';
+      if (/^F\./.test(k)) return 'F';
+      if (/^E\.[1-5]$/.test(k)) return k;
+      return '';
+    }
+
+    function isEntryTaskForBriefing(k) {
+      return ['1.1','2.1','3.1','4.1','F.1','E.1','E.2','E.3','E.4','E.5'].includes(k);
+    }
+
+    function hasBriefingProgress(bid) {
+      if (S.sub && S.sub['brief_' + bid]) return true;
+      const chMap = {
+        ch1: ['1.1','1.2','1.3','1.4'],
+        ch2: ['2.1','2.2'],
+        ch3: ['3.1','3.2','3.3'],
+        ch4: ['4.1','4.2','4.3'],
+        F: ['F.1','F.2']
+      };
+      const keys = chMap[bid] || [bid];
+      return keys.some(tk => {
+        if (S.done && S.done[tk]) return true;
+        if (S.diag && S.diag[tk] && Number(S.diag[tk].attempts || 0) > 0) return true;
+        if (S.sub) {
+          const pfx = tk + '_';
+          const alt = tk.replace('.', '') + '_';
+          const altA = tk.replace('.', '') + 'a';
+          if (Object.keys(S.sub).some(sk => (sk.startsWith(pfx) || sk === tk + 'a' || sk.startsWith(alt) || sk === altA) && S.sub[sk])) return true;
+        }
+        return false;
+      });
+    }
+
+    function shouldShowBriefing(k) {
+      const bid = getBriefIdForTask(k);
+      if (!bid || !BRIEFINGS[bid]) return false;
+      if (briefForceOpen) return briefForceOpen === bid;
+      if (!isEntryTaskForBriefing(k)) return false;
+      if (S.sub && S.sub['brief_' + bid]) return false;
+      if (hasBriefingProgress(bid)) {
+        if (!S.sub) S.sub = {};
+        S.sub['brief_' + bid] = true;
+        save();
+        return false;
+      }
+      return true;
+    }
+
+    function briefNext(bid) {
+      const b = BRIEFINGS[bid];
+      if (!b) return;
+      const cur = briefStep[bid] || 0;
+      if (cur < b.cards.length - 1) {
+        briefStep[bid] = cur + 1;
+        playSound('click');
+        render();
+      } else {
+        finishBriefing(bid);
+      }
+    }
+
+    function briefPrev(bid) {
+      const cur = briefStep[bid] || 0;
+      if (cur > 0) {
+        briefStep[bid] = cur - 1;
+        playSound('click');
+        render();
+      }
+    }
+
+    function finishBriefing(bid) {
+      if (!S.sub) S.sub = {};
+      S.sub['brief_' + bid] = true;
+      briefForceOpen = null;
+      briefStep[bid] = 0;
+      save();
+      playSound('ok');
+      render();
+    }
+
+    function reopenBriefing(bid) {
+      briefStep[bid] = 0;
+      briefForceOpen = bid;
+      clearImpulseTimer();
+      playSound('click');
+      render();
+    }
+
+    function slimStoryBarHtml(k) {
+      const bid = getBriefIdForTask(k);
+      const b = bid ? BRIEFINGS[bid] : null;
+      if (!b) return '';
+      return '<div class="brief-slim-bar">'
+        + '<span>' + uiIcon('sym', 15) + ' <b>' + b.slim + '</b></span>'
+        + '<button type="button" class="btn brief-slim-btn" onclick="reopenBriefing(\'' + bid + '\')">📖 Story nochmal ansehen</button>'
+        + '</div>';
+    }
+
+    function renderBriefingDeck(card, bid) {
+      const b = BRIEFINGS[bid];
+      if (!b) return;
+      const total = b.cards.length;
+      const idx = Math.max(0, Math.min(total - 1, briefStep[bid] || 0));
+      const c = b.cards[idx];
+      const dots = b.cards.map((_, i) => '<span class="brief-dot ' + (i < idx ? 'done' : i === idx ? 'active' : '') + '"></span>').join('');
+      const mediaHtml = c.img
+        ? '<div class="brief-card-media">' + smartImg(c.img, c.title, c.fb || '', 'ratio-16-9') + '</div>'
+        : '';
+      const isLast = idx === total - 1;
+      card.innerHTML = '<div class="brief-deck">'
+        + '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.45rem;">'
+        + '<span class="comic-tag" style="margin:0;">' + b.slim + ' • Karte ' + (idx + 1) + ' / ' + total + '</span>'
+        + '<button type="button" class="btn" style="padding:0.25rem 0.65rem;font-size:0.78rem;min-height:36px;" onclick="finishBriefing(\'' + bid + '\')">Überspringen ⏭</button>'
+        + '</div>'
+        + '<div class="brief-dots">' + dots + '</div>'
+        + '<h2>' + c.title + '</h2>'
+        + mediaHtml
+        + '<div class="speech" style="margin:0.5rem 0 0.2rem;">' + c.text + '</div>'
+        + '<div class="brief-actions">'
+        + (idx > 0 ? '<button type="button" class="btn" onclick="briefPrev(\'' + bid + '\')">← Zurück</button>' : '<span></span>')
+        + '<button type="button" class="btn ' + (isLast ? 'btn-g' : 'btn-y') + ' btn-lg" onclick="briefNext(\'' + bid + '\')">' + (isLast ? '🔧 Auftrag starten!' : 'Weiter →') + '</button>'
+        + '</div></div>';
+    }
+
+    let docOpenState = {};
+    function toggleDoc(subKey) {
+      if (!S.sub) S.sub = {};
+      if (!S.sub[subKey]) {
+        S.sub[subKey] = true;
+        docOpenState[subKey] = true;
+      } else {
+        docOpenState[subKey] = docOpenState[subKey] === false;
+      }
+      save();
+      playSound('click');
+      render();
+    }
+
+    function isDocVisited(subKey, done) {
+      return !!(done || (S.sub && S.sub[subKey]));
+    }
+
+    function isDocVisible(subKey, done) {
+      if (S.sub && S.sub[subKey]) return docOpenState[subKey] !== false;
+      return !!done && docOpenState[subKey] === true;
+    }
+
     function renderTask(app) {
       const k = S.taskKey;
       if (/^M\.[1-4]$/.test(k) && window.ECUHighlight) {
@@ -5951,6 +6503,12 @@
         + '<div class="panel" id="task-card"></div>';
 
       const card = document.getElementById('task-card');
+      if (shouldShowBriefing(k)) {
+        clearImpulseTimer();
+        renderBriefingDeck(card, getBriefIdForTask(k));
+        return;
+      }
+
       const map = {
         '1.1': r11, '1.2': r12, '1.3': r13, '1.4': r14,
         '2.1': r21, '2.2': r22,
@@ -5960,46 +6518,130 @@
         'E.1': rE1, 'E.2': rE2, 'E.3': rE3, 'E.4': rE4, 'E.5': rE5
       };
       if (map[k]) map[k](card);
-      mountWerkstattChecklist(card, k);
+      mountDelayedImpulse(card, k);
       mountAdaptiveBackjump(card, k);
+      if (!card.dataset.impulseWired) {
+        card.dataset.impulseWired = '1';
+        const resetOnActivity = () => {
+          const curK = S.taskKey;
+          if (S.view === 'task' && !S.done[curK] && !impulseShown[curK] && !shouldShowBriefing(curK) && !isAnyModalOpen()) {
+            scheduleTaskImpulse(curK);
+          }
+        };
+        card.addEventListener('input', resetOnActivity);
+        card.addEventListener('click', resetOnActivity);
+      }
+      scheduleTaskImpulse(k);
     }
 
-    const CHECKLIST_TASKS = ['1.2','1.3','1.4','2.1','2.2','3.1','3.2','3.3','4.1','4.2','4.3','F.1','F.2'];
+    const CHECKLIST_TASKS = ['1.2','1.3','1.4','2.1','2.2','3.1','3.2','3.3','4.1','4.2','4.3','F.1','F.2','E.1','E.2','E.3','E.4','E.5'];
     const BACKJUMP_G1 = ['1.2','1.4','2.1','F.1','F.2'];
     const BACKJUMP_G2 = ['2.2','3.1','3.2','3.3'];
     const BACKJUMP_G3 = ['4.2','4.3'];
 
-    function mountWerkstattChecklist(card, k) {
-      if (!card || !CHECKLIST_TASKS.includes(k)) return;
-      const isOpen = checklistOpenState[k] !== undefined ? !!checklistOpenState[k] : (k === '1.2');
-      const det = document.createElement('details');
-      det.id = 'werkstatt-plan-details';
-      det.className = 'werkstatt-plan';
-      if (isOpen) det.open = true;
-      det.innerHTML = '<summary><span>📋 Dein 4-Schritte-Werkstattplan <span style="font-weight:700;color:var(--muted);font-size:0.75rem;">(Laufzettel)</span></span><span class="wp-arrow">▼</span></summary>'
-        + '<div class="werkstatt-plan-body">'
-        + '<div class="wp-steps">'
-        + '<div class="wp-step"><b>1. Größen &amp; Einheiten</b><span>Gesuchte Größe markieren; mA, mW, cm vorab umrechnen.</span></div>'
-        + '<div class="wp-step"><b>2. Waage / Formel</b><span>Passende Formel wählen &amp; mit 6 = 2·3-Probe umstellen.</span></div>'
-        + '<div class="wp-step"><b>3. Rechnen</b><span>Werte mit sauberen Einheiten einsetzen &amp; ausrechnen.</span></div>'
-        + '<div class="wp-step"><b>4. Probe</b><span>Gegenprobe in Ausgangsformel &amp; Scooter-Realitätscheck.</span></div>'
-        + '</div>'
-        + '<div class="wp-note">Arbeits-Checkliste für diese Aufgabe – Umrechnungspfeile &amp; Rechner-Tipps stehen oben im <b>Spickzettel</b>.</div>'
-        + '</div>';
-      const candidates = card.querySelectorAll('.input-row, .choice-grid, .pool');
-      let anchor = null;
-      for (let i = 0; i < candidates.length; i++) {
-        if (!candidates[i].closest('.hidden, .bin')) {
-          anchor = candidates[i];
-          break;
+    const TASK_IMPULSES = {
+      '1.1': 'Orientierung: Sortiere erst Größen (Platzhalter) und Einheiten (hinter Messzahlen). Prüfe beim Protokoll danach sowohl die Zeichen VOR dem „=“ als auch, ob hinter jeder Zahl eine Einheit steht.',
+      '1.2': 'Orientierung: Schau dir alle 3 Werkbank-Indizien an, übernimm die abgelesenen Werte in deinen Mess-Notizblock und überlege, welcher Spannungsanteil am Vorwiderstand abfällt.',
+      '1.3': 'Orientierung: Öffne die Ersatzteil-Regalkarte und prüfe, wie zwei gleiche Widerstände zusammen kleiner werden und wie sich der Strom an einer Verzweigung aufteilt.',
+      '1.4': 'Orientierung: Lies die Spannung direkt am Widerstand und den Teilstrom aus dem Schaltplan ab, und vergleiche dein Ergebnis mit dem Limit auf dem Bauteil-Datenblatt.',
+      '2.1': 'Orientierung: Im Werkstatt-Handbuch steht das gesuchte Anzugsmoment – miss am Werkzeug den Hebelarm mit dem Maßband und achte vor dem Teilen auf die Längeneinheit!',
+      '2.2': 'Orientierung: Schau auf Emilios Kraft-Notiz und überlege anhand des Drehmoment-Zusammenhangs aus 2.1, ob du bei halber Kraft mehr oder weniger Hebelarm brauchst.',
+      '3.1': 'Orientierung: Öffne beide Typenschilder, filtere die relevanten elektrischen Größen heraus (Spannung und Leistung) und bestimme daraus den Strom für die Sicherung.',
+      '3.2': 'Orientierung: Lies die Daten vom Kondensator-Aufkleber ab und achte beim Umstellen besonders darauf, welche Größe unter dem Bruchstrich steht und welche quadriert wird.',
+      '3.3': 'Orientierung: Prüfe die Kabelbox-Anhänger, vergleiche Soll- und Sabotage-Spannung und beachte, wie stark sich doppelte Spannung auf die Heizleistung auswirkt.',
+      '4.1': 'Orientierung: Öffne die Fräsauftrag-Notiz und zähle mit einfachen Probezahlen an der CAD-Skizze nach, wie viel der Rand an Breite und Höhe ergänzt.',
+      '4.2': 'Orientierung: Lies die Handy-Maße vom Messzettel ab und setze sie in deinen geprüften Umfangs-Term aus 4.1 ein.',
+      '4.3': 'Orientierung: Öffne die Fundbüro-Akte mit dem abgerissenen Anhänger und rechne deinen Umfangs-Term rückwärts, um die fehlende Breite zu finden.',
+      'F.1': 'Orientierung: Lies Start- und Klingelzeit an der Uhr ab, checke alle 3 Streckenabschnitte auf dem Stadtplan ab und bring alle Größen vor dem Teilen auf gleiche Einheiten.',
+      'F.2': 'Orientierung: Öffne Akku-Typenschild und Booster-/Strecken-Log und prüfe über Leistung und Energie, wie viele Minuten der Akku durchhält.',
+      'E.1': 'Orientierung: Lies Energie und Motorleistung direkt aus Inserat und Chat ab und berechne die echte Laufzeit in Minuten.',
+      'E.2': 'Orientierung: Öffne den Werkstatt-Auftragszettel, bestimme zuerst die Restspannung am Vorwiderstand und berechne dann den Widerstandswert.',
+      'E.3': 'Orientierung: Schau dir Spannung und Strom auf dem Bestellschein genau an – berechne erst die reale Dauerleistung und prüfe, welchen Anteil von P_Nenn sie ausmacht.',
+      'E.4': 'Orientierung: Prüfe den SMD-Aufdruck unter der Lupe und vergleiche das dort erlaubte Spannungs-Limit mit dem Netzteil auf dem Kundenzettel.',
+      'E.5': 'Orientierung: Öffne den Kabel-Lieferschein samt Einbauskizze und verfolge den kompletten Stromweg vom Akku zum Booster und wieder zurück!'
+    };
+
+    function isAnyModalOpen() {
+      return !!(activeDrawer || sprintOpen || wsurfOpen || document.getElementById('ecu-drive-modal') || document.querySelector('.chapter-splash-backdrop'));
+    }
+
+    function scheduleTaskImpulse(k) {
+      clearImpulseTimer();
+      if (S.view !== 'task' || S.taskKey !== k || S.done[k] || shouldShowBriefing(k) || isAnyModalOpen()) return;
+      const d = S.diag[k];
+      const wrongCnt = (d && Array.isArray(d.wrong)) ? d.wrong.length : 0;
+      if (wrongCnt >= 2) impulseShown[k] = true;
+      if (impulseShown[k]) {
+        renderDelayedImpulse(k);
+        return;
+      }
+      const delayMs = (typeof window !== 'undefined' && Number(window.__RONNIE_IMPULSE_MS) > 0) ? Number(window.__RONNIE_IMPULSE_MS) : IMPULSE_DELAY_MS;
+      impulseTimer = setTimeout(() => {
+        impulseTimer = null;
+        if (S.view === 'task' && S.taskKey === k && !S.done[k] && !shouldShowBriefing(k) && !isAnyModalOpen()) {
+          impulseShown[k] = true;
+          renderDelayedImpulse(k);
         }
+      }, delayMs);
+    }
+
+    function checkStockenImpulse(k) {
+      if (S.done[k]) return;
+      const d = S.diag[k];
+      const wrongCnt = (d && Array.isArray(d.wrong)) ? d.wrong.length : 0;
+      if (wrongCnt >= 2 && !impulseShown[k]) {
+        impulseShown[k] = true;
+        clearImpulseTimer();
+        renderDelayedImpulse(k);
       }
-      if (anchor && anchor.previousElementSibling && anchor.previousElementSibling.classList.contains('diag-kind-bar')) {
-        anchor = anchor.previousElementSibling;
+    }
+
+    function mountDelayedImpulse(card, k) {
+      if (!card) return;
+      let slot = document.getElementById('delayed-impulse-slot');
+      if (!slot) {
+        slot = document.createElement('div');
+        slot.id = 'delayed-impulse-slot';
+        card.appendChild(slot);
       }
-      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(det, anchor);
-      else card.appendChild(det);
-      det.addEventListener('toggle', () => { checklistOpenState[k] = det.open; });
+      renderDelayedImpulse(k);
+    }
+
+    function renderDelayedImpulse(k) {
+      const slot = document.getElementById('delayed-impulse-slot');
+      if (!slot) return;
+      if (S.done[k] || !impulseShown[k]) {
+        slot.innerHTML = '';
+        return;
+      }
+      const nudge = TASK_IMPULSES[k] || 'Schau dir alle Werkstatt-Belege in Ruhe an und prüfe deine Einheiten Schritt für Schritt.';
+      const hasChecklist = CHECKLIST_TASKS.includes(k);
+      const isOpen = !!checklistOpenState[k];
+      const planHtml = hasChecklist
+        ? '<details id="werkstatt-plan-details" class="werkstatt-plan" style="margin:0.6rem 0 0;"' + (isOpen ? ' open' : '') + '>'
+          + '<summary><span>📋 Optionaler Impuls: 4-Schritte-Werkstattplan aufklappen</span><span class="wp-arrow">▼</span></summary>'
+          + '<div class="werkstatt-plan-body">'
+          + '<div class="wp-steps">'
+          + '<div class="wp-step"><b>1. Größen &amp; Einheiten</b><span>Gesuchte Größe markieren; mA, mW, cm vorab umrechnen.</span></div>'
+          + '<div class="wp-step"><b>2. Waage / Formel</b><span>Passende Formel wählen &amp; mit 6 = 2·3-Probe umstellen.</span></div>'
+          + '<div class="wp-step"><b>3. Rechnen</b><span>Werte mit sauberen Einheiten einsetzen &amp; ausrechnen.</span></div>'
+          + '<div class="wp-step"><b>4. Probe</b><span>Gegenprobe in Ausgangsformel &amp; Scooter-Realitätscheck.</span></div>'
+          + '</div>'
+          + '<div class="wp-note">Arbeits-Checkliste für diese Aufgabe – Umrechnungspfeile &amp; Rechner-Tipps stehen oben im <b>Spickzettel</b>.</div>'
+          + '</div></details>'
+        : '';
+      slot.innerHTML = '<div class="delayed-impulse">'
+        + '<div class="delayed-impulse-head">'
+        + '<span>💡 Kleiner Werkstatt-Impuls</span>'
+        + '<button type="button" class="btn" style="padding:0.35rem 0.75rem;font-size:0.78rem;min-height:44px;" onclick="openDrawer(\'hints\')">' + uiIcon('bulb', 14) + ' Gestufte Tipps</button>'
+        + '</div>'
+        + '<div class="delayed-impulse-nudge">' + nudge + '</div>'
+        + planHtml
+        + '</div>';
+      const det = document.getElementById('werkstatt-plan-details');
+      if (det) {
+        det.addEventListener('toggle', () => { checklistOpenState[k] = det.open; });
+      }
     }
 
     function backjumpContentHtml(k) {
@@ -6101,6 +6743,7 @@
     }
 
     function updateAdaptiveBackjump(k) {
+      checkStockenImpulse(k);
       const slot = document.getElementById('adaptive-backjump-slot');
       if (!slot) return;
       if (S.done[k]) { slot.innerHTML = ''; return; }
@@ -6132,13 +6775,13 @@
 
     const TRANSFERS = {
       T1: {
-        q: 'Wackelkontakt-Check: Angenommen R2 (60 Ω) fällt in deiner Parallelschaltung plötzlich aus (Unterbrechung). Was passiert mit dem Strom durch die LED?',
+        q: 'Wackelkontakt-Check: Angenommen, R2 (60 Ω) fällt in der Reihen-Parallel-Schaltung aus 1.3/1.4 durch eine Unterbrechung aus (U_ges = 12 V; vereinfacht bleibt die LED-Durchlassspannung konstant bei U_LED = 3 V). Was passiert mit dem Strom durch die LED und der Belastung an R1?',
         opts: [
-          { id: 'A', ok: true,  txt: 'Der Vorwiderstand verdoppelt sich auf 60 Ω → der Strom halbiert sich auf 150 mA (LED leuchtet dunkler, R1 bleibt bei 1,35 W).' },
-          { id: 'B', ok: false, txt: 'R1 übernimmt automatisch die vollen 300 mA und brennt sofort durch.', err: 'Nicht so schnell: R1 hat weiterhin 60 Ω (doppelt so viel wie 30 Ω zusammen). Mach die Zahlenprobe mit I = U_R / R1 = 9 V / 60 Ω – fließt dann mehr oder weniger Strom als vorher?' },
-          { id: 'C', ok: false, txt: 'Die Spannung an der LED springt sofort auf 12 V.', err: 'Die LED liegt noch immer in Reihe mit R1 – beide teilen sich weiterhin die 12 V (3 V an der LED, 9 V an R1). Prüfe mit I = 9 V / 60 Ω, wie stark der Strom fließt!' }
+          { id: 'A', ok: true,  txt: 'Nur noch R1 (60 Ω) liegt in Reihe vor der LED: Bei U_R1 = 9 V sinkt der LED-Strom auf 150 mA (halb so viel wie vorher, LED leuchtet dunkler); durch R1 fließen weiter 150 mA (P1 = 1,35 W < 2 W), während die Gesamtleistung der Widerstände von 2,7 W auf 1,35 W sinkt.' },
+          { id: 'B', ok: false, txt: 'R1 übernimmt automatisch die vollen 300 mA (P1 = 5,4 W) und brennt sofort durch.', err: 'Durch eine Unterbrechung im Zweig R2 steigt die Spannung an R1 nicht an: Bei U_R1 = 12 V − 3 V = 9 V und R1 = 60 Ω fließt nur I1 = 9 V / 60 Ω = 0,15 A (150 mA) – nicht 300 mA.' },
+          { id: 'C', ok: false, txt: 'Die Spannung an der LED springt sofort auf 12 V.', err: 'Die LED liegt weiterhin in Reihe mit R1 (60 Ω) am 12-V-Netz: Solange Strom durch R1 fließt, fällt an R1 Spannung ab (U_R1 = 9 V, an der LED bleiben 3 V).' }
         ],
-        explain: 'Ohne R2 liegt nur noch ein einzelner 60-Ω-Widerstand vor der LED: I = 9 V / 60 Ω = 0,15 A (150 mA). R1 bleibt kühl, die LED wird nur halb so hell.'
+        explain: 'Ohne R2 (I2 = 0 A, P2 = 0 W) liegt nur noch R1 (60 Ω) in Reihe zur LED. Im vereinfachten Modell (U_LED = 3 V) bleiben an R1 weiterhin U_R1 = 12 V − 3 V = 9 V, sodass I_LED = I1 = 9 V / 60 Ω = 0,15 A (150 mA) fließt – halb so viel wie zuvor mit R2 (300 mA). Damit leistet R1 weiterhin P1 = 9 V · 0,15 A = 1,35 W (< 2 W), und die gesamte Vorwiderstands-Leistung sinkt von 2,7 W auf 1,35 W. (Hinweis für die Praxis: Bei einer realen LED sinkt U_LED bei kleinerem Strom minimal ab, sodass U_R1, I1 und P1 geringfügig höher liegen, aber sicher unter 2 W bleiben.)'
       },
       T2: {
         q: 'Hebelgesetz-Check: Am selben Hinterrad (M = 40 Nm) nimmst du einen doppelt so langen Schlüssel (100 cm statt 50 cm). Wie ändert sich deine nötige Handkraft F?',
@@ -6287,7 +6930,10 @@
     function r11(el) {
       const done = !!S.done['1.1'], partA = !!S.sub['1.1a'] || done;
       if (partA) S1_CARDS.forEach(c => sortMap[c.id] = c.bin);
-      el.innerHTML = chapterBannerHtml(1, true)
+      const protoHtml = done
+        ? '<div class="proto-card"><span class="proto-tok suspect">U = 12 <span class="unit-miss">[V fehlt!]</span></span><span>|</span><span class="proto-tok suspect">A = 0,3</span><span>|</span><span class="proto-tok suspect">Ω = ?</span></div>'
+        : '<div class="proto-card"><span class="proto-tok">U = 12</span><span>|</span><span class="proto-tok">A = 0,3</span><span>|</span><span class="proto-tok">Ω = ?</span></div>';
+      el.innerHTML = slimStoryBarHtml('1.1')
         + '<span class="comic-tag">Schritt 1.1 • Klemmen-Chaos</span>'
         + '<h2>Formelzeichen vs. Einheiten &amp; Praktikanten-Zettel</h2>'
         + (partA
@@ -6301,15 +6947,24 @@
               + '<button class="btn btn-y" id="btn-11a" onclick="chk11a()">Zuordnung prüfen</button>'
               + '<div id="fb-11a"></div>')
         + '<div class="' + (partA ? '' : 'hidden') + '" style="margin-top:1rem;padding-top:1rem;border-top:2px solid var(--ink);">'
-        + '<div class="speech"><b>(b)</b> Schau dir Kevins Messprotokoll genau an – was ist an dieser Schreibweise fachlich falsch?</div>'
-        + '<div class="proto-card"><span class="proto-tok">U = 12</span><span>|</span><span class="proto-tok ' + (done ? 'suspect' : '') + '">A = 0,3</span><span>|</span><span class="proto-tok ' + (done ? 'suspect' : '') + '">Ω = ?</span></div>'
+        + '<div class="speech"><b>(b)</b> Schau dir Kevins Messprotokoll auf dem Klemmbrett genau an – was ist an dieser Schreibweise fachlich falsch?</div>'
+        + '<div class="werkstatt-doc"><div class="werkstatt-doc-head"><span>📋 Kevins Messprotokoll</span><span style="font-size:0.75rem;color:var(--muted);">Werkbank-Klemmbrett</span></div>'
+        + protoHtml + '</div>'
         + '<div class="choice-grid one-col">'
-        + '<button class="choice ' + (done ? 'ok' : '') + '" onclick="pickMC(this,\'B\')" ' + (done ? 'disabled' : '') + '>Er mischt Formelzeichen (U) mit Einheiten (A, Ω) – richtig wäre I = 0,3 A und R = ? Ω.</button>'
+        + '<button class="choice ' + (done ? 'ok' : '') + '" onclick="pickMC(this,\'B\')" ' + (done ? 'disabled' : '') + '>Bei U = 12 fehlt die Einheit V (Volt), und bei A = 0,3 bzw. Ω = ? wurden Formelzeichen und Einheiten verwechselt – richtig wäre: U = 12 V, I = 0,3 A und R = ? Ω.</button>'
         + '<button class="choice" onclick="pickMC(this,\'A\')" ' + (done ? 'disabled' : '') + '>Die Zahlen 12 und 0,3 dürfen nicht zusammen in einer Aufgabe stehen.</button>'
         + '<button class="choice" onclick="pickMC(this,\'C\')" ' + (done ? 'disabled' : '') + '>Man darf das Gleichheitszeichen in der Elektrotechnik nicht benutzen.</button>'
         + '</div>'
         + '<button class="btn btn-y" id="btn-11b" onclick="chk11b()" ' + (done ? 'disabled' : '') + '>Antwort prüfen</button>'
-        + '<div id="fb-11b">' + (done ? '<div class="fb fb-ok">✓ Perfekt entlarvt!<div class="payoff">Ronnie (Sprachnachricht): „Endlich trennt hier jemand Größen von Einheiten! Jetzt schnapp dir die Lupe – auf der Werkbank liegen Kevins verkohlte Scheinwerfer-Spuren.“</div>' + nextBtn('1.2', 'Weiter zur Spurensuche (1.2) →') + '</div>' : '') + '</div>'
+        + '<div id="fb-11b">' + (done
+            ? '<div class="fb fb-ok">✓ Alle 3 Protokoll-Fehler entlarvt!<br/>'
+              + '<ul style="margin:0.4rem 0 0.45rem 1.2rem;font-size:0.86rem;">'
+              + '<li><b>U = 12:</b> Das Formelzeichen <code>U</code> stimmt, aber <b>die Einheit <code>V</code> (Volt) fehlt</b> → richtig: <code>U = 12 V</code>.</li>'
+              + '<li><b>A = 0,3:</b> <code>A</code> ist die Einheit Ampere, nicht das Formelzeichen für Stromstärke (<code>I</code>) → richtig: <code>I = 0,3 A</code>.</li>'
+              + '<li><b>Ω = ?:</b> <code>Ω</code> ist die Einheit Ohm, nicht das Formelzeichen für Widerstand (<code>R</code>) → richtig: <code>R = ? Ω</code>.</li>'
+              + '</ul>'
+              + '<div style="font-family:var(--mono);font-weight:900;background:#FFFFFF;border:2px solid #15803D;border-radius:8px;padding:0.3rem 0.65rem;display:inline-block;">Korrekt: U = 12 V | I = 0,3 A | R = ? Ω</div>'
+              + '<div class="payoff">Ronnie (Sprachnachricht): „Endlich trennt hier jemand Größen von Einheiten – und vergisst keine Volt-Angaben mehr! Jetzt schnapp dir die Lupe – auf der Werkbank liegen Kevins verkohlte Scheinwerfer-Spuren.“</div>' + nextBtn('1.2', 'Weiter zur Spurensuche (1.2) →') + '</div>' : '') + '</div>'
         + '</div>';
       drawSort(partA);
     }
@@ -6346,6 +7001,7 @@
         logAttempt('1.1', false, wrong + ' falsch'); playSound('err');
         fb.innerHTML = '<div class="fb fb-err">⚠️ Schere – ' + wrong + ' Kärtchen liegen noch im falschen Fach.</div>';
         startCooldown('btn-11a', 'Zuordnung prüfen');
+        checkStockenImpulse('1.1');
       }
     }
 
@@ -6357,10 +7013,11 @@
       } else {
         logAttempt('1.1', false, mcPick); playSound('err');
         const msg11 = mcPick === 'A'
-          ? 'Mit den Zahlen 12 und 0,3 stimmt alles – der Fehler steckt in den Zeichen VOR dem „=“. Vergleiche jedes Zeichen links vom „=“ (U, A, Ω) mit deinen beiden Sortier-Fächern oben: Steht dort das Formelzeichen oder schon die Einheit?'
-          : 'Das Gleichheitszeichen „=“ ist in jeder Formel Pflicht (links Größe, rechts Zahl + Einheit). Schau auf die drei linken Zeichen U, A und Ω im Protokoll und prüfe an deiner Sortierung oben, welche beiden davon Einheiten statt Formelzeichen sind!';
+          ? 'Mit den Zahlen 12 und 0,3 stimmt alles – der Fehler steckt auf BEIDEN Seiten vom „=“! Schau dir bei U = 12 an, was hinter der Zahl 12 fehlt, und vergleiche die linken Zeichen (U, A, Ω) mit deinen beiden Sortier-Fächern oben: Steht dort das Formelzeichen oder schon die Einheit?'
+          : 'Das Gleichheitszeichen „=“ ist in jeder Formel Pflicht (links Größe, rechts Zahl + Einheit). Schau auf BEIDE Seiten vom „=“: Fehlt bei U = 12 hinter der Zahl eine Einheit, und welche Zeichen links vom „=“ (U, A, Ω) sind Einheiten statt Formelzeichen?';
         fb.innerHTML = '<div class="fb fb-err">⚠️ ' + msg11 + '</div>';
         startCooldown('btn-11b', 'Antwort prüfen');
+        checkStockenImpulse('1.1');
       }
     }
 
@@ -6368,25 +7025,27 @@
       c1: {
         img: 'indiz_akku',
         title: 'DC-DC-Wandler / Licht-Bordnetz',
-        foundTxt: '✓ LICHT-NETZ: 12 V DC',
-        detail: 'Typenschild am DC-DC-Wandler für die Beleuchtung: <b>U<sub>ges</sub> = 12 V DC</b> (getrennt vom 36-V-Antriebsakku).',
+        foundTxt: '🔍 Angesehen',
+        detail: 'Schau dir das gelbe Typenschild auf dem DC-DC-Wandler genau an und übernimm die abgelesene Spannung <b>U<sub>ges</sub></b> in deinen Mess-Notizblock.',
         fb: '<svg viewBox="0 0 200 150" width="100%"><rect width="200" height="150" rx="8" fill="#FEF9C3" stroke="#18181B" stroke-width="2.5"/><text x="100" y="68" font-size="14" font-weight="900" text-anchor="middle">LICHT-NETZ</text><text x="100" y="96" font-size="18" font-weight="900" fill="#2563EB" text-anchor="middle">12 V DC</text></svg>'
       },
       c2: {
         img: 'indiz_led',
         title: 'Power-LED-Packung',
-        foundTxt: '✓ 3 V • 300 mA',
-        detail: 'Datenblatt-Werte: <b>U<sub>LED</sub> = 3 V</b> und Soll-Strom <b>I<sub>soll</sub> = 300 mA</b> (Vorwiderstand nötig!).',
+        foundTxt: '🔍 Angesehen',
+        detail: 'Lies beide Sollwerte (Durchlassspannung <b>U<sub>LED</sub></b> und Soll-Strom <b>I<sub>soll</sub></b>) direkt von der aufgerissenen Packung ab und trage sie in den Mess-Notizblock ein.',
         fb: '<svg viewBox="0 0 200 150" width="100%"><rect width="200" height="150" rx="8" fill="#DBEAFE" stroke="#18181B" stroke-width="2.5"/><text x="100" y="60" font-size="14" font-weight="900" text-anchor="middle">POWER-LED</text><text x="100" y="92" font-size="16" font-weight="900" fill="#16A34A" text-anchor="middle">3 V • 300 mA</text></svg>'
       },
       c3: {
         img: 'indiz_zettel',
         title: 'Verkohlter Zettel',
-        foundTxt: '✓ „R = 0,03 Ω!“',
-        detail: 'Kevins Rechnung: <b>„R = 0,03 Ω!“</b> – er hat 300 mA nicht in Ampere umgerechnet.',
+        foundTxt: '🔍 Angesehen',
+        detail: 'Schau dir Kevins handschriftliches Ergebnis auf dem verkohlten Zettel genau an – findest du gleich heraus, warum es mit diesem Wert gequalmt hat?',
         fb: '<svg viewBox="0 0 200 150" width="100%"><rect width="200" height="150" rx="8" fill="#FEE2E2" stroke="#18181B" stroke-width="2.5"/><text x="100" y="66" font-size="13" font-weight="900" text-anchor="middle">PRAKTIKANTEN-ZETTEL</text><text x="100" y="96" font-size="17" font-weight="900" fill="#DC2626" text-anchor="middle">R = 0,03 Ω!</text></svg>'
       }
     };
+
+    let log12Draft = { uGes: '', uLed: '', iSoll: '' };
 
     function inspectClue(id) {
       S.sub['1.2_' + id] = true;
@@ -6396,14 +7055,53 @@
       render();
     }
 
+    function chk12Log() {
+      const rawU = (document.getElementById('in-12-uges') && document.getElementById('in-12-uges').value) || '';
+      const rawL = (document.getElementById('in-12-uled') && document.getElementById('in-12-uled').value) || '';
+      const rawI = (document.getElementById('in-12-isoll') && document.getElementById('in-12-isoll').value) || '';
+      log12Draft = { uGes: rawU, uLed: rawL, iSoll: rawI };
+      const fb = document.getElementById('fb-12-log');
+      const uWarnU = unitMismatchMsg(rawU, 'V');
+      if (uWarnU) { playSound('err'); fb.innerHTML = '<div class="fb fb-err">⚠️ Bei U<sub>ges</sub>: ' + uWarnU + '</div>'; return; }
+      const uWarnL = unitMismatchMsg(rawL, 'V');
+      if (uWarnL) { playSound('err'); fb.innerHTML = '<div class="fb fb-err">⚠️ Bei U<sub>LED</sub>: ' + uWarnL + '</div>'; return; }
+      const vU = parseNum(rawU), vL = parseNum(rawL), vI = parseNum(rawI);
+      if (approx(vI, 0.3, 0.01) && !approx(vI, 300, 1)) {
+        fb.innerHTML = '<div class="fb fb-info">💡 0,3 A ist umgerechnet richtig – trage hier bitte den Packungswert in mA (300) ein.</div>';
+        return;
+      }
+      const uWarnI = unitMismatchMsg(rawI, 'mA');
+      if (uWarnI) { playSound('err'); fb.innerHTML = '<div class="fb fb-err">⚠️ Bei I<sub>soll</sub>: ' + uWarnI + '</div>'; return; }
+      if (Number.isNaN(vU) || Number.isNaN(vL) || Number.isNaN(vI)) {
+        fb.innerHTML = '<div class="fb fb-info">Bitte lies alle 3 Werte von den Werkbank-Indizien ab und trage sie in den Mess-Notizblock ein.</div>';
+        return;
+      }
+      const errs = [];
+      if (!approx(vU, 12, 0.05)) errs.push('<b>U<sub>ges</sub></b> passt noch nicht (schau aufs Typenschild „LICHT-NETZ“)');
+      if (!approx(vL, 3, 0.05)) errs.push('<b>U<sub>LED</sub></b> passt noch nicht (schau auf die Power-LED-Packung)');
+      if (!approx(vI, 300, 1)) errs.push('<b>I<sub>soll</sub></b> passt noch nicht (Packungswert in mA ablesen)');
+      if (errs.length) {
+        playSound('err');
+        fb.innerHTML = '<div class="fb fb-err">⚠️ Prüf noch mal die Werkbank-Indizien: ' + errs.join('; ') + '.</div>';
+        return;
+      }
+      S.sub['1.2_log'] = true;
+      save();
+      playSound('ok');
+      render();
+    }
+
     function r12(el) {
       const done = !!S.done['1.2'];
-      const c1 = !!S.sub['1.2_c1'] || done, c2 = !!S.sub['1.2_c2'] || done, c3 = !!S.sub['1.2_c3'] || done;
+      const logDone = !!S.sub['1.2_log'] || done;
       const loupe = activeLoupe ? CLUES_12[activeLoupe] : null;
-      el.innerHTML = chapterBannerHtml(1, false)
+      const vU = logDone ? '12' : (log12Draft.uGes || '').replace(/"/g, '&quot;');
+      const vL = logDone ? '3' : (log12Draft.uLed || '').replace(/"/g, '&quot;');
+      const vI = logDone ? '300' : (log12Draft.iSoll || '').replace(/"/g, '&quot;');
+      el.innerHTML = slimStoryBarHtml('1.2')
         + '<span class="comic-tag">Schritt 1.2 • Werkbank-Spurensuche</span>'
         + '<h2>Indizien untersuchen &amp; Vorwiderstand R<sub>V</sub> berechnen</h2>'
-        + '<div class="speech">Klicke alle <b>3 Werkbank-Indizien</b> an, um sie mit der Lupe zu prüfen und den DIN-Schaltplan zu füllen. Berechne dann <b>R<sub>V</sub></b> in Ω (U = R · I).</div>'
+        + '<div class="speech">Untersuche alle <b>3 Werkbank-Indizien</b> mit der Lupe, übernimm die abgelesenen Werte selbst in deinen <b>Mess-Notizblock</b> und bestimme anschließend den nötigen Vorwiderstand <b>R<sub>V</sub></b> in <b>Ω</b>.</div>'
         + '<div class="clue-grid">'
         + ['c1','c2','c3'].map(cid => {
             const cl = CLUES_12[cid];
@@ -6421,11 +7119,23 @@
             + '<button class="btn" style="padding:0.2rem 0.55rem;font-size:0.75rem;" onclick="activeLoupe=null;render()">Schließen</button></div>'
             + smartImg(loupe.img, loupe.title, loupe.fb, 'ratio-4-3-lg')
             + '<div style="margin-top:0.55rem;font-size:0.9rem;">' + loupe.detail + '</div></div>' : '')
-        + '<div class="svg-box is-din">' + diagHead('din', 'Reihenschaltung Front-LED') + din12Svg(c1, c2, done) + '</div>'
+        + '<div class="mess-notizblock ' + (logDone ? 'done' : '') + '">'
+        + '<div class="werkstatt-doc-head"><span>📝 Dein Mess-Notizblock (Werte ablesen &amp; eintragen)</span><span>' + (logDone ? '<b style="color:var(--green);">✓ Übertragen</b>' : '<span style="color:var(--muted);">Pflicht vor Berechnung</span>') + '</span></div>'
+        + '<div class="mess-notiz-grid">'
+        + '<div class="mess-notiz-field"><label for="in-12-uges">Bordnetz U<sub>ges</sub></label><div class="mess-notiz-input-wrap"><input type="text" inputmode="decimal" id="in-12-uges" placeholder="?" value="' + vU + '" ' + (logDone ? 'disabled' : '') + ' oninput="log12Draft.uGes=this.value" onkeydown="if(event.key===\'Enter\') chk12Log()" /><span class="unit">V</span></div></div>'
+        + '<div class="mess-notiz-field"><label for="in-12-uled">LED U<sub>LED</sub></label><div class="mess-notiz-input-wrap"><input type="text" inputmode="decimal" id="in-12-uled" placeholder="?" value="' + vL + '" ' + (logDone ? 'disabled' : '') + ' oninput="log12Draft.uLed=this.value" onkeydown="if(event.key===\'Enter\') chk12Log()" /><span class="unit">V</span></div></div>'
+        + '<div class="mess-notiz-field"><label for="in-12-isoll">Soll-Strom I<sub>soll</sub></label><div class="mess-notiz-input-wrap"><input type="text" inputmode="decimal" id="in-12-isoll" placeholder="?" value="' + vI + '" ' + (logDone ? 'disabled' : '') + ' oninput="log12Draft.iSoll=this.value" onkeydown="if(event.key===\'Enter\') chk12Log()" /><span class="unit">mA</span></div></div>'
+        + '</div>'
+        + (logDone
+            ? '<div style="font-size:0.82rem;font-weight:800;color:#14532D;">✓ Alle 3 Messwerte in den DIN-Schaltplan eingetragen – jetzt kannst du R<sub>V</sub> berechnen!</div>'
+            : '<button type="button" class="btn btn-y" id="btn-12-log" onclick="chk12Log()">Messwerte übernehmen</button><div id="fb-12-log" style="margin-top:0.5rem;"></div>')
+        + '</div>'
+        + '<div class="svg-box is-din">' + diagHead('din', 'Reihenschaltung Front-LED') + din12Svg(logDone, logDone, done) + '</div>'
+        + (!logDone ? '<div style="font-size:0.8rem;font-weight:800;color:var(--muted);margin-bottom:0.3rem;">🔒 Trage zuerst die 3 abgelesenen Werte oben in deinen Mess-Notizblock ein.</div>' : '')
         + '<div class="input-row"><label><b>R<sub>V</sub> =</b></label>'
-        + '<input type="text" inputmode="decimal" id="in-12" placeholder="Zahl in Ω" ' + (done ? 'value="30" disabled' : '') + ' onkeydown="if(event.key===\'Enter\') chk12()" />'
+        + '<input type="text" inputmode="decimal" id="in-12" placeholder="Zahl in Ω" ' + (done ? 'value="30" disabled' : (!logDone ? 'disabled' : '')) + ' onkeydown="if(event.key===\'Enter\') chk12()" />'
         + '<span class="unit">Ω</span>'
-        + '<button class="btn btn-y" onclick="chk12()" ' + (done ? 'disabled' : '') + '>Antwort prüfen</button></div>'
+        + '<button class="btn btn-y" id="btn-12" onclick="chk12()" ' + ((done || !logDone) ? 'disabled' : '') + '>Antwort prüfen</button></div>'
         + '<div id="fb-12">' + (done ? '<div class="fb fb-ok">✓ 30 Ω stimmt!<div class="payoff">Ronnie: „Endlich leuchtet die Lampe und nicht der Widerstand!“ Emilio greift ins Ersatzteilregal – Mist: das 30-Ω-Fach ist komplett leer, nur noch 60-Ω-Widerstände da!</div>' + nextBtn('1.3', 'Ins leere 30-Ω-Fach schauen (1.3) →') + '</div>' : '') + '</div>';
     }
 
@@ -6452,13 +7162,24 @@
 
     function r13(el) {
       const done = !!S.done['1.3'], pOk = !!S.sub['1.3_plan'] || done;
-      el.innerHTML = chapterBannerHtml(1, false)
-        + '<div class="datasheet"><span class="ds-chip">Gesucht: R<sub>V</sub> = 30 Ω</span><span class="ds-chip">Im Regal: 2 × 60 Ω (je 2 W)</span><span class="ds-chip">I<sub>ges</sub> = 300 mA</span></div>'
+      const docVis = isDocVisible('1.3_doc', done), docSeen = isDocVisited('1.3_doc', done);
+      el.innerHTML = slimStoryBarHtml('1.3')
         + '<span class="comic-tag">Schritt 1.3 • Leeres 30-Ω-Fach</span>'
         + '<h2>DIN-Schaltplan wählen &amp; Teilstrom I<sub>1</sub> bestimmen</h2>'
+        + '<div class="werkstatt-doc-row">'
+        + '<button type="button" class="werkstatt-doc-btn ' + (docSeen ? 'opened' : '') + '" onclick="toggleDoc(\'1.3_doc\')">' + uiIcon('clip', 16) + ' ' + (docSeen ? '✓ Ersatzteil-Regalkarte' : '🔍 Ersatzteil-Regalkarte öffnen') + '</button>'
+        + '</div>'
+        + (docVis ? '<div class="werkstatt-doc">'
+            + '<div class="werkstatt-doc-head"><span>🗄️ Ersatzteil-Regal • Fachübersicht Widerstände</span><span style="color:var(--muted);font-size:0.76rem;">Lagerbestand Halle 4</span></div>'
+            + '<div class="doc-spec-grid">'
+            + '<div class="doc-spec-cell"><span>30-Ω-Fach</span><b style="color:#DC2626;">LEER (0 Stück)</b></div>'
+            + '<div class="doc-spec-cell"><span>60-Ω-Fach</span><b style="color:#15803D;">Vorrätig (max. 2 W)</b></div>'
+            + '</div>'
+            + '<div style="font-size:0.78rem;font-weight:700;color:var(--muted);margin-top:0.45rem;">Hinweis: Benötigter Vorwiderstand R<sub>V</sub> und LED-Sollstrom I<sub>ges</sub> stammen aus deiner Messung in 1.2.</div>'
+            + '</div>' : '')
         + (pOk
             ? '<div class="fb fb-ok" style="padding:0.5rem 0.75rem;font-size:0.86rem;">✓ <b>(a)</b> Plan B stimmt! Zwei 60-Ω-Widerstände parallel ergeben exakt 30 Ω.</div>'
-            : '<div class="speech"><b>(a)</b> Skizziere erst kurz auf Papier, wie zwei 60-Ω-Widerstände zusammen 30 Ω vor der LED ergeben, und wähle den richtigen DIN-Schaltplan:</div>'
+            : '<div class="speech"><b>(a)</b> Schau auf die Ersatzteil-Regalkarte und skizziere kurz auf Papier, wie du mit den vorrätigen Bauteilen denselben Gesamtwiderstand wie in 1.2 erreichst. Wähle den richtigen DIN-Schaltplan:</div>'
               + diagHead('din', '4 Schaltungs-Varianten A–D im Vergleich')
               + '<div class="choice-grid">'
               + ['A','B','C','D'].map(k => '<button class="choice" onclick="pickMC(this,\'' + k + '\')"><b>Plan ' + k + '</b>' + dinPlanSvg(k) + '</button>').join('')
@@ -6489,6 +7210,7 @@
             : 'In Plan D liegt R2 parallel zur LED statt parallel zu R1 – so teilt sich R1 gar nicht auf 30 Ω herunter! Verfolge den Strompfad ab der 12-V-Quelle: Erst muss der Strom durch zwei parallele 60-Ω-Wege und danach komplett durch die LED.';
         fb.innerHTML = '<div class="fb fb-err">⚠️ ' + msg13a + '</div>';
         startCooldown('btn-13a', 'Schaltplan prüfen');
+        checkStockenImpulse('1.3');
       }
     }
 
@@ -6507,28 +7229,40 @@
         else if (approx(v, 600, 2)) msg13b = '600 mA wäre doppelt so groß wie der Gesamtstrom (300 · 2)! In einer Verzweigung teilt sich I_ges = 300 mA auf beide Zweige auf.';
         else if (approx(v, 0.15, 0.01)) msg13b = 'Fast! 0,15 ist der richtige Zweigstrom in Ampere (A) – gefragt ist der Wert aber in Milliampere (mA, also · 1000).';
         fb.innerHTML = '<div class="fb fb-err">⚠️ ' + msg13b + '</div>';
+        checkStockenImpulse('1.3');
       }
     }
 
     function r14(el) {
       const done = !!S.done['1.4'], pOk = !!S.sub['1.4a'] || done;
-      el.innerHTML = chapterBannerHtml(1, false)
-        + '<div class="datasheet"><span class="ds-chip">U<sub>R</sub> = 9 V</span><span class="ds-chip">I<sub>1</sub> = 150 mA</span><span class="ds-chip">P<sub>max</sub> je Bauteil = 2 W</span></div>'
+      const docVis = isDocVisible('1.4_doc', done), docSeen = isDocVisited('1.4_doc', done);
+      el.innerHTML = slimStoryBarHtml('1.4')
         + '<span class="comic-tag">Schritt 1.4 • Hitzetest am Schaltplan</span>'
         + '<h2>Wärmeleistung P<sub>1</sub> an EINEM Widerstand prüfen</h2>'
+        + '<div class="werkstatt-doc-row">'
+        + '<button type="button" class="werkstatt-doc-btn ' + (docSeen ? 'opened' : '') + '" onclick="toggleDoc(\'1.4_doc\')">' + uiIcon('clip', 16) + ' ' + (docSeen ? '✓ Bauteil-Datenblatt (60-Ω-Widerstand)' : '🔍 Bauteil-Datenblatt öffnen') + '</button>'
+        + '</div>'
+        + (docVis ? '<div class="werkstatt-doc">'
+            + '<div class="werkstatt-doc-head"><span>📄 Bauteil-Datenblatt • Schichtwiderstand 60 Ω</span><span style="color:var(--muted);font-size:0.76rem;">Typ 0207-P</span></div>'
+            + '<div class="doc-spec-grid">'
+            + '<div class="doc-spec-cell"><span>Nennwiderstand</span><b>60 Ω</b></div>'
+            + '<div class="doc-spec-cell"><span>Max. Belastbarkeit P<sub>max</sub></span><b style="color:#B91C1C;">2 W je Bauteil</b></div>'
+            + '</div>'
+            + '<div style="font-size:0.78rem;font-weight:700;color:var(--muted);margin-top:0.45rem;">Lies Spannung U<sub>R</sub> und Teilstrom I<sub>1</sub> direkt aus dem DIN-Schaltplan unten ab.</div>'
+            + '</div>' : '')
         + '<div class="svg-box is-din">' + diagHead('din', 'Geprüfter Schaltplan aus Schritt 1.3') + din14Svg() + '</div>'
         + '<div class="gauge-box">'
-        + '<div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:900;"><span>Thermische Belastung je 60-Ω-Widerstand: ' + (pOk ? '<b style="color:#15803D;">1,35 W (67,5 %)</b>' : '<b>? W</b>') + '</span><span style="color:#B91C1C;">Limit: 2,0 W</span></div>'
+        + '<div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:900;"><span>Thermische Belastung je 60-Ω-Widerstand: ' + (pOk ? '<b style="color:#15803D;">1,35 W (67,5 %)</b>' : '<b>? W</b>') + '</span><span style="color:#B91C1C;">Limit: ' + (docSeen ? '2,0 W' : '? W (siehe Datenblatt)') + '</span></div>'
         + '<div class="gauge-track"><div class="gauge-fill" style="width:' + (pOk ? '67.5' : '0') + '%;background:' + (pOk ? '#16A34A' : '#94A3B8') + ';"></div></div>'
         + '</div>'
-        + '<div class="speech"><b>(a)</b> Berechne die Wärmeleistung <b>P<sub>1</sub></b> an <b>EINEM</b> der beiden 60-Ω-Widerstände in Watt (P = U · I).</div>'
+        + '<div class="speech"><b>(a)</b> Lies die Spannung direkt am Widerstand und den Teilstrom aus dem Schaltplan ab und berechne die Wärmeleistung <b>P<sub>1</sub></b> an <b>EINEM</b> der beiden 60-Ω-Widerstände in Watt.</div>'
         + '<div class="input-row"><label><b>P<sub>1</sub> =</b></label>'
         + '<input type="text" inputmode="decimal" id="in-14a" placeholder="Zahl in W" ' + (pOk ? 'value="1,35" disabled' : '') + ' onkeydown="if(event.key===\'Enter\') chk14a()" />'
         + '<span class="unit">W</span>'
         + '<button class="btn btn-y" onclick="chk14a()" ' + (pOk ? 'disabled' : '') + '>Antwort prüfen</button></div>'
         + '<div id="fb-14a">' + (pOk ? '<div class="fb fb-ok">✓ 1,35 W je Widerstand stimmt!</div>' : '') + '</div>'
         + '<div class="' + (pOk ? '' : 'hidden') + '" style="margin-top:1rem;padding-top:1rem;border-top:2px solid var(--ink);">'
-        + '<div class="speech"><b>(b)</b> Jeder 60-Ω-Widerstand verträgt maximal <b>2 W</b>. Hält die Schaltung den Hitzetest aus?</div>'
+        + '<div class="speech"><b>(b)</b> Vergleiche deinen Wert mit der maximalen Belastbarkeit auf dem Bauteil-Datenblatt. Hält die Schaltung den Hitzetest aus?</div>'
         + '<div class="choice-grid">'
         + '<button class="choice ' + (done ? 'ok' : '') + '" onclick="pickMC(this,\'JA\')" ' + (done ? 'disabled' : '') + '>Ja, 1,35 W &lt; 2 W – beide Widerstände bleiben sicher kühl.</button>'
         + '<button class="choice" onclick="pickMC(this,\'NEIN\')" ' + (done ? 'disabled' : '') + '>Nein, 1,35 W ist größer als 2 W – die Bauteile brennen durch.</button>'
@@ -6601,17 +7335,29 @@
       const done = !!S.done['2.1'];
       const tapeVal = done ? 25 : (S.sub['2.1_tape'] || 10);
       const locked = tapeVal === 25 || done;
-      el.innerHTML = chapterBannerHtml(2, true)
-        + '<div class="datasheet"><span class="ds-chip">Handbuch: Reifendruck 2,8 bar</span><span class="ds-chip">Gewicht: 18 kg</span><span class="ds-chip">Hinterradmutter: M = 40 Nm</span><span class="ds-chip">Formel: M = F · l</span></div>'
+      const docVis = isDocVisible('2.1_doc', done), docSeen = isDocVisited('2.1_doc', done);
+      el.innerHTML = slimStoryBarHtml('2.1')
         + '<span class="comic-tag">Schritt 2.1 • Maßband &amp; Federwaage</span>'
         + '<h2>Hebelarm messen &amp; Handkraft F berechnen</h2>'
+        + '<div class="werkstatt-doc-row">'
+        + '<button type="button" class="werkstatt-doc-btn ' + (docSeen ? 'opened' : '') + '" onclick="toggleDoc(\'2.1_doc\')">' + uiIcon('clip', 16) + ' ' + (docSeen ? '✓ Werkstatt-Handbuch (Seite 14)' : '📖 Werkstatt-Handbuch öffnen') + '</button>'
+        + '</div>'
+        + (docVis ? '<div class="werkstatt-doc handbuch-page">'
+            + '<div class="werkstatt-doc-head"><span>📖 Werkstatt-Handbuch • E-Scooter-Wartung (S. 14)</span><span style="color:var(--muted);font-size:0.76rem;">Typ RR-720</span></div>'
+            + '<div class="doc-spec-grid">'
+            + '<div class="doc-spec-cell"><span>Reifendruck v./h.</span><b>2,8 bar</b></div>'
+            + '<div class="doc-spec-cell"><span>Leergewicht</span><b>18 kg</b></div>'
+            + '<div class="doc-spec-cell"><span>Hinterradmutter Anzugsmoment</span><b style="color:#B91C1C;">M = 40 Nm</b></div>'
+            + '</div>'
+            + '<div style="font-size:0.78rem;font-weight:700;color:var(--muted);margin-top:0.45rem;">Hinweis: Hebelarm l zunächst direkt am Schlüssel einmessen.</div>'
+            + '</div>' : '')
         + '<div class="speech"><b>(a)</b> Ziehe das gelbe Stahl-Maßband exakt bis zum Griffpunkt des Schlüssels (rastet grün ein):</div>'
         + '<div class="svg-box is-tech">' + diagHead('tech', 'Hebelarm-Messung (Drehpunkt → Griffpunkt)')
         + '<svg viewBox="-16 0 476 126" width="100%" style="max-width:476px">'
         + '<rect id="tape-rect" x="55" y="12" width="' + (tapeVal * 10) + '" height="22" rx="3" fill="' + (locked ? '#DCFCE7' : '#FACC15') + '" stroke="#18181B" stroke-width="2.2"/>'
         + '<text id="tape-lbl" x="' + (65 + tapeVal * 10) + '" y="28" font-size="12" font-weight="900" fill="#18181B">l = ' + tapeVal + ' cm' + (locked ? ' ✓' : '') + '</text>'
         + '<circle cx="55" cy="74" r="18" fill="#64748B" stroke="#18181B" stroke-width="3"/>'
-        + '<text x="55" y="106" font-size="9.5" font-weight="900" fill="#18181B" text-anchor="middle">Drehpunkt (M = 40 Nm)</text>'
+        + '<text x="55" y="106" font-size="9.5" font-weight="900" fill="#18181B" text-anchor="middle">Drehpunkt (M = ' + (docSeen ? '40 Nm' : '? Nm') + ')</text>'
         + '<rect x="65" y="67" width="240" height="14" rx="4" fill="#94A3B8" stroke="#18181B" stroke-width="2.5"/>'
         + '<rect x="285" y="64" width="38" height="20" rx="5" fill="#2563EB" stroke="#18181B" stroke-width="2.5"/>'
         + '<line x1="305" y1="45" x2="305" y2="105" stroke="#B91C1C" stroke-width="2" stroke-dasharray="4 3"/>'
@@ -6622,7 +7368,7 @@
         + (locked ? '✓ Griffpunkt exakt eingemessen: l = 25 cm!' : 'Ziehe das Maßband genau auf die rote Griffpunkt-Linie…')
         + '</div>'
         + '</div>'
-        + '<div class="speech"><b>(b)</b> Berechne die nötige Zugkraft <b>F</b> an der Federwaage in <b>Newton (N)</b> für M = 40 Nm am gemessenen Hebelarm:</div>'
+        + '<div class="speech"><b>(b)</b> Lies das nötige Anzugsmoment im Werkstatt-Handbuch nach und berechne die erforderliche Zugkraft <b>F</b> an der Federwaage in <b>Newton (N)</b> am gemessenen Hebelarm:</div>'
         + '<div class="input-row"><label><b>F =</b></label>'
         + '<input type="text" inputmode="decimal" id="in-21" placeholder="Zahl in N" ' + (done ? 'value="160" disabled' : '') + ' onkeydown="if(event.key===\'Enter\') chk21()" />'
         + '<span class="unit">N</span>'
@@ -6651,11 +7397,22 @@
 
     function r22(el) {
       const done = !!S.done['2.2'], cOk = !!S.sub['2.2a'] || done;
-      el.innerHTML = chapterBannerHtml(2, false)
-        + '<div class="datasheet"><span class="ds-chip">Soll: M = 40 Nm</span><span class="ds-chip">Emilios max. Kraft: F<sub>max</sub> = 80 N</span><span class="ds-chip">Formel: M = F · l</span></div>'
+      const docVis = isDocVisible('2.2_doc', done), docSeen = isDocVisited('2.2_doc', done);
+      el.innerHTML = slimStoryBarHtml('2.2')
         + '<span class="comic-tag">Schritt 2.2 • Schlüssel-Regal</span>'
         + '<h2>Gesamthebellänge l<sub>ges</sub> berechnen &amp; Schlüssel wählen</h2>'
-        + '<div class="speech"><b>(a)</b> Berechne die nötige Gesamthebellänge <b>l<sub>ges</sub></b> in <b>cm</b>, damit 80 N für 40 Nm ausreichen:</div>'
+        + '<div class="werkstatt-doc-row">'
+        + '<button type="button" class="werkstatt-doc-btn ' + (docSeen ? 'opened' : '') + '" onclick="toggleDoc(\'2.2_doc\')">' + uiIcon('clip', 16) + ' ' + (docSeen ? '✓ Federwaage &amp; Kraft-Notiz' : '📝 Kraft-Notiz &amp; Federwaage prüfen') + '</button>'
+        + '</div>'
+        + (docVis ? '<div class="werkstatt-doc">'
+            + '<div class="werkstatt-doc-head"><span>📝 Federwaage-Test • Emilios Griffkraft</span><span style="color:var(--muted);font-size:0.76rem;">Notizblock</span></div>'
+            + '<div class="doc-spec-grid">'
+            + '<div class="doc-spec-cell"><span>Emilios max. Zugkraft</span><b style="color:#B91C1C;">F<sub>max</sub> = 80 N</b></div>'
+            + '<div class="doc-spec-cell"><span>Soll-Moment (aus 2.1)</span><b>M = 40 Nm</b></div>'
+            + '</div>'
+            + '<div style="font-size:0.78rem;font-weight:700;color:var(--muted);margin-top:0.45rem;">Mit mehr als F<sub>max</sub> schafft Emilio die Hinterradmutter nicht sauber.</div>'
+            + '</div>' : '')
+        + '<div class="speech"><b>(a)</b> Prüfe Emilios maximale Zugkraft auf der Kraft-Notiz und nimm das Anzugsmoment aus Schritt 2.1. Berechne die nötige Gesamthebellänge <b>l<sub>ges</sub></b> in <b>cm</b>:</div>'
         + '<div class="input-row"><label><b>l<sub>ges</sub> =</b></label>'
         + '<input type="text" inputmode="decimal" id="in-22a" placeholder="Zahl in cm" ' + (cOk ? 'value="50" disabled' : '') + ' onkeydown="if(event.key===\'Enter\') chk22a()" />'
         + '<span class="unit">cm</span>'
@@ -6723,12 +7480,30 @@
        ======================================================================== */
     function r31(el) {
       const done = !!S.done['3.1'], cOk = !!S.sub['3.1a'] || done;
-      el.innerHTML = chapterBannerHtml(3, true)
-        + '<div class="datasheet"><span class="ds-chip">Antriebsakku: U = 36 V</span><span class="ds-chip">E = 180 Wh</span><span class="ds-chip">P = 720 W</span><span class="ds-chip">P = U · I</span></div>'
+      const akkuVis = isDocVisible('3.1_akku', done), akkuSeen = isDocVisited('3.1_akku', done);
+      const boostVis = isDocVisible('3.1_boost', done), boostSeen = isDocVisited('3.1_boost', done);
+      const bothSeen = (akkuSeen && boostSeen) || done;
+      el.innerHTML = slimStoryBarHtml('3.1')
         + '<span class="comic-tag">Schritt 3.1 • Sicherungskasten</span>'
         + '<h2>Booster-Strom berechnen &amp; Sicherung stecken</h2>'
-        + '<div class="svg-box is-din">' + diagHead('din', 'Booster-Stromkreis mit Schmelzsicherung F1') + din31Svg() + '</div>'
-        + '<div class="speech"><b>(a)</b> Der Raketen-Booster zieht bei <b>U = 36 V</b> volle <b>P = 720 W</b>. Berechne zuerst den Betriebsstrom <b>I</b> in Ampere, damit wir die passende Flachsicherung für <b>F1</b> wählen können:</div>'
+        + '<div class="werkstatt-doc-row">'
+        + '<button type="button" class="werkstatt-doc-btn ' + (akkuSeen ? 'opened' : '') + '" onclick="toggleDoc(\'3.1_akku\')">' + uiIcon('clip', 16) + ' ' + (akkuSeen ? '✓ Typenschild Antriebsakku' : '🔋 Typenschild Antriebsakku ablesen') + '</button>'
+        + '<button type="button" class="werkstatt-doc-btn ' + (boostSeen ? 'opened' : '') + '" onclick="toggleDoc(\'3.1_boost\')">' + uiIcon('clip', 16) + ' ' + (boostSeen ? '✓ Typenschild Booster' : '⚡ Typenschild Booster ablesen') + '</button>'
+        + '</div>'
+        + (akkuVis ? '<div class="werkstatt-doc type-plate">'
+            + '<div class="werkstatt-doc-head"><span>🔋 Typenschild • Antriebsakku Li-Ion</span><span style="font-size:0.74rem;opacity:0.85;">MOD. RR-36</span></div>'
+            + '<div class="doc-spec-grid">'
+            + '<div class="doc-spec-cell"><span>Nennspannung U</span><b>36 V DC</b></div>'
+            + '<div class="doc-spec-cell"><span>Energieinhalt E</span><b>180 Wh</b></div>'
+            + '</div></div>' : '')
+        + (boostVis ? '<div class="werkstatt-doc type-plate">'
+            + '<div class="werkstatt-doc-head"><span>⚡ Typenschild • Raketen-Booster</span><span style="font-size:0.74rem;opacity:0.85;">BOOST-720</span></div>'
+            + '<div class="doc-spec-grid">'
+            + '<div class="doc-spec-cell"><span>Nennleistung P</span><b>720 W</b></div>'
+            + '<div class="doc-spec-cell"><span>Absicherung</span><b>F1 (Flachsicherung)</b></div>'
+            + '</div></div>' : '')
+        + '<div class="svg-box is-din">' + diagHead('din', 'Booster-Stromkreis mit Schmelzsicherung F1') + din31Svg(bothSeen) + '</div>'
+        + '<div class="speech"><b>(a)</b> Lies beide Typenschilder am Antriebsakku und am Booster ab. Berechne zuerst den Betriebsstrom <b>I</b> in Ampere, damit wir die passende Flachsicherung für <b>F1</b> wählen können:</div>'
         + '<div class="input-row"><label><b>I =</b></label>'
         + '<input type="text" inputmode="decimal" id="in-31a" placeholder="Zahl in A" ' + (cOk ? 'value="20" disabled' : '') + ' onkeydown="if(event.key===\'Enter\') chk31a()" />'
         + '<span class="unit">A</span>'
@@ -6841,6 +7616,7 @@
         const wrap = document.getElementById('grenz32-wrap');
         if (wrap) wrap.innerHTML = grenz32InnerHtml();
         startCooldown('btn-grenz32', 'Prüfen', 'grenz32');
+        checkStockenImpulse('3.2');
       }
     }
 
@@ -6855,11 +7631,20 @@
     function r32(el) {
       const done = !!S.done['3.2'], pOk = !!S.sub['3.2_puz'] || done;
       if (pOk) puzzleSeq = [0,1,2,3,4];
-      el.innerHTML = chapterBannerHtml(3, false)
-        + '<div class="datasheet"><span class="ds-chip">U = 36 V</span><span class="ds-chip">P<sub>max</sub> = 18 W</span><span class="ds-chip">P = ' + frac('U²','R') + '</span></div>'
+      const docVis = isDocVisible('3.2_doc', done), docSeen = isDocVisited('3.2_doc', done);
+      el.innerHTML = slimStoryBarHtml('3.2')
         + '<span class="comic-tag">Schritt 3.2 • 5-Schnipsel-Waage &amp; Nenner-Falle</span>'
         + '<h2>Zerrissene Anleitung ordnen &amp; R<sub>ent</sub> berechnen</h2>'
-        + '<div class="svg-box is-din">' + diagHead('din', 'Zwischenkreis-Kondensator C & Entladewiderstand') + din32Svg() + '</div>'
+        + '<div class="werkstatt-doc-row">'
+        + '<button type="button" class="werkstatt-doc-btn ' + (docSeen ? 'opened' : '') + '" onclick="toggleDoc(\'3.2_doc\')">' + uiIcon('clip', 16) + ' ' + (docSeen ? '✓ Kondensator-Aufkleber' : '🏷️ Kondensator-Aufkleber ablesen') + '</button>'
+        + '</div>'
+        + (docVis ? '<div class="werkstatt-doc">'
+            + '<div class="werkstatt-doc-head"><span>🏷️ Aufkleber • Zwischenkreis-Kondensator C</span><span style="color:var(--muted);font-size:0.76rem;">Entlade-Vorgabe</span></div>'
+            + '<div class="doc-spec-grid">'
+            + '<div class="doc-spec-cell"><span>Ladespannung U</span><b>36 V DC</b></div>'
+            + '<div class="doc-spec-cell"><span>Max. Entladeleistung P<sub>max</sub></span><b style="color:#B91C1C;">18 W</b></div>'
+            + '</div></div>' : '')
+        + '<div class="svg-box is-din">' + diagHead('din', 'Zwischenkreis-Kondensator C & Entladewiderstand') + din32Svg(docSeen) + '</div>'
         + '<div id="grenz32-wrap">' + grenz32InnerHtml() + '</div>'
         + (pOk
             ? '<div class="fb fb-ok" style="padding:0.5rem 0.75rem;font-size:0.86rem;">✓ <b>(a)</b> Waage-Umstellung gelöst: <b>R = U² / P</b> (erst · R, dann : P).</div>'
@@ -6891,6 +7676,7 @@
         const fb2 = document.getElementById('fb-32a');
         if (fb2) fb2.innerHTML = '<div class="fb fb-err">⚠️ Reihenfolge stimmt noch nicht – starte mit der Ausgangsformel und hole R zuerst mit „· R“ aus dem Nenner!</div>';
         startCooldown('btn-32a', 'Waage prüfen');
+        checkStockenImpulse('3.2');
       }
     }
 
@@ -6916,27 +7702,37 @@
 
     function r33(el) {
       const done = !!S.done['3.3'], pOk = !!S.sub['3.3a'] || done;
+      const docVis = isDocVisible('3.3_doc', done), docSeen = isDocVisited('3.3_doc', done);
       const wireBoxSvg = '<svg viewBox="0 0 420 132" width="100%" style="max-width:420px;">'
         + '<rect x="14" y="10" width="392" height="112" rx="12" fill="#334155" stroke="#18181B" stroke-width="3"/>'
         + '<rect x="26" y="22" width="368" height="88" rx="8" fill="#1E293B" stroke="#18181B" stroke-width="2"/>'
         + '<circle class="safety-led-dot" cx="46" cy="40" r="7" fill="' + (done ? '#22C55E' : '#EF4444') + '" stroke="#FFFFFF" stroke-width="1.5"/>'
-        + '<text x="62" y="44" font-size="10.5" font-weight="900" fill="' + (done ? '#86EFAC' : '#FCA5A5') + '">' + (done ? 'STATUS: ENTSCHÄRFT (36 V AKTIV)' : 'WARNUNG: 72-V-SABOTAGEKABEL AKTIV!') + '</text>'
+        + '<text x="62" y="44" font-size="10.5" font-weight="900" fill="' + (done ? '#86EFAC' : '#FCA5A5') + '">' + (done ? 'STATUS: ENTSCHÄRFT (36 V AKTIV)' : (docSeen ? 'WARNUNG: 72-V-SABOTAGEKABEL AKTIV!' : 'KONTROLLE: KABELBOX-ANHÄNGER PRÜFEN!')) + '</text>'
         + '<path d="M 38 68 Q 140 54 210 68 T 382 68" fill="none" stroke="#22C55E" stroke-width="7" stroke-linecap="round"/>'
-        + '<rect x="172" y="56" width="76" height="20" rx="5" fill="#DCFCE7" stroke="#18181B" stroke-width="2"/><text x="210" y="70" font-size="10" font-weight="900" text-anchor="middle">36 V (SOLL)</text>'
+        + '<rect x="172" y="56" width="76" height="20" rx="5" fill="#DCFCE7" stroke="#18181B" stroke-width="2"/><text x="210" y="70" font-size="10" font-weight="900" text-anchor="middle">' + (docSeen ? '36 V (SOLL)' : '? V (SOLL)') + '</text>'
         + (done
           ? '<path d="M 38 94 Q 110 88 175 94" fill="none" stroke="#EF4444" stroke-width="7" stroke-linecap="round"/>'
             + '<path d="M 245 94 Q 315 100 382 94" fill="none" stroke="#EF4444" stroke-width="7" stroke-linecap="round"/>'
             + '<text x="210" y="99" font-size="14" font-weight="900" text-anchor="middle" fill="#FACC15">✂️ ⚡ GETRENNT!</text>'
           : '<path d="M 38 94 Q 140 106 210 94 T 382 94" fill="none" stroke="#EF4444" stroke-width="7" stroke-linecap="round"/>'
-            + '<rect x="158" y="83" width="104" height="20" rx="5" fill="#FEE2E2" stroke="#18181B" stroke-width="2"/><text x="210" y="97" font-size="10" font-weight="900" fill="#B91C1C" text-anchor="middle">72 V (SABOTAGE)</text>')
+            + '<rect x="158" y="83" width="104" height="20" rx="5" fill="#FEE2E2" stroke="#18181B" stroke-width="2"/><text x="210" y="97" font-size="10" font-weight="900" fill="#B91C1C" text-anchor="middle">' + (docSeen ? '72 V (SABOTAGE)' : '? V (SABOTAGE)') + '</text>')
         + '</svg>';
-      el.innerHTML = chapterBannerHtml(3, false)
-        + '<div class="datasheet"><span class="ds-chip">R = 72 Ω</span><span class="ds-chip">Sabotage-Akku: U<sub>2</sub> = 72 V</span><span class="ds-chip">P = ' + frac('U²','R') + '</span></div>'
+      el.innerHTML = slimStoryBarHtml('3.3')
         + '<span class="comic-tag">Schritt 3.3 • Sabotage-Kabelbox</span>'
-        + '<h2>72-V-Ragebait beweisen &amp; Kabel durchschneiden</h2>'
-        + '<div class="svg-box is-din">' + diagHead('din', 'Ersatzschaltbild: 72-V-Fehlanschluss an R = 72 Ω') + din33Svg() + '</div>'
+        + '<h2>Sabotage-Kabel entlarven &amp; durchschneiden</h2>'
+        + '<div class="werkstatt-doc-row">'
+        + '<button type="button" class="werkstatt-doc-btn ' + (docSeen ? 'opened' : '') + '" onclick="toggleDoc(\'3.3_doc\')">' + uiIcon('clip', 16) + ' ' + (docSeen ? '✓ Kabelbox-Inspektion &amp; Anhänger' : '🔍 Kabelbox &amp; Anhänger inspizieren') + '</button>'
+        + '</div>'
+        + (docVis ? '<div class="werkstatt-doc">'
+            + '<div class="werkstatt-doc-head"><span>🔍 Kabelbox-Inspektion • Anhänger an den Klemmen</span><span style="color:var(--muted);font-size:0.76rem;">Prüfprotokoll</span></div>'
+            + '<div class="doc-spec-grid">'
+            + '<div class="doc-spec-cell"><span>Rotes Sabotagekabel</span><b style="color:#B91C1C;">U<sub>2</sub> = 72 V</b></div>'
+            + '<div class="doc-spec-cell"><span>Grünes Soll-Kabel</span><b style="color:#15803D;">U = 36 V</b></div>'
+            + '<div class="doc-spec-cell"><span>Entladewiderstand (aus 3.2)</span><b>R = 72 Ω</b></div>'
+            + '</div></div>' : '')
+        + '<div class="svg-box is-din">' + diagHead('din', 'Ersatzschaltbild: Fehlanschluss am Widerstand R') + din33Svg(docSeen) + '</div>'
         + '<div class="svg-box">' + diagHead('sym', 'Sabotage-Kabelbox am Scooter (kein Schaltplan)') + wireBoxSvg + '</div>'
-        + '<div class="speech"><b>(a)</b> Der Praktikant behauptet: „72 V ist doppelte Spannung, also nur 36 W.“ Berechne die echte Heizleistung <b>P<sub>2</sub></b> in Watt, um den VDE-Seitenschneider freizuschalten!</div>'
+        + '<div class="speech"><b>(a)</b> Inspiziere Kabelbox und Anhänger. Der Praktikant behauptet: „Doppelte Spannung heißt auch nur doppelte Leistung!“ Berechne die echte Heizleistung <b>P<sub>2</sub></b> in Watt am roten Kabel, um den VDE-Seitenschneider freizuschalten!</div>'
         + '<div class="input-row"><label><b>P<sub>2</sub> =</b></label>'
         + '<input type="text" inputmode="decimal" id="in-33a" placeholder="Zahl in W" ' + (pOk ? 'value="72" disabled' : '') + ' onkeydown="if(event.key===\'Enter\') chk33a()" />'
         + '<span class="unit">W</span>'
@@ -7087,15 +7883,24 @@
     function r41(el) {
       const done = !!S.done['4.1'];
       const tb = S.sub['4.1_b'] || 6, th = S.sub['4.1_h'] || 12;
-      el.innerHTML = chapterBannerHtml(4, true)
-        + '<div class="datasheet"><span class="ds-chip">Handy innen: Breite b, Höhe h</span><span class="ds-chip">Alu-Klemmrand: 2 cm an ALLEN 4 Seiten</span></div>'
+      const docVis = isDocVisible('4.1_doc', done), docSeen = isDocVisited('4.1_doc', done);
+      el.innerHTML = slimStoryBarHtml('4.1')
         + '<span class="comic-tag">Schritt 4.1 • Live-CAD &amp; Test-Konsole</span>'
         + '<h2>Korrektes CNC-Programm entlarven</h2>'
-        + '<div class="speech">Emilio will eine Alu-Rahmenhalterung fräsen: Das Handy (Breite <b>b</b>, Höhe <b>h</b>) liegt genau in der Mitte, rundherum stehen <b>2 cm Alu-Rand</b> über. Prüfe mit eigenen Zahlen an der CAD-Zeichnung, welches Programm den echten <b>Außenumfang U</b> (alle 4 Außenkanten zusammen) berechnet:</div>'
+        + '<div class="werkstatt-doc-row">'
+        + '<button type="button" class="werkstatt-doc-btn ' + (docSeen ? 'opened' : '') + '" onclick="toggleDoc(\'4.1_doc\')">' + uiIcon('clip', 16) + ' ' + (docSeen ? '✓ Fräsauftrag-Notiz' : '📝 Fräsauftrag-Notiz öffnen') + '</button>'
+        + '</div>'
+        + (docVis ? '<div class="werkstatt-doc">'
+            + '<div class="werkstatt-doc-head"><span>📝 Fräsauftrag #41 • Alu-Halterung</span><span style="color:var(--muted);font-size:0.76rem;">CAD-Vorgabe</span></div>'
+            + '<div class="doc-spec-grid">'
+            + '<div class="doc-spec-cell"><span>Handy innen</span><b>Breite b, Höhe h</b></div>'
+            + '<div class="doc-spec-cell"><span>Alu-Klemmrand</span><b style="color:#B91C1C;">2 cm an allen 4 Seiten</b></div>'
+            + '</div></div>' : '')
+        + '<div class="speech">Emilio will eine Alu-Rahmenhalterung fräsen: Das Handy (Breite <b>b</b>, Höhe <b>h</b>) liegt genau in der Mitte, außen läuft der im Fräsauftrag notierte Alu-Klemmrand rundherum. Prüfe mit eigenen Zahlen an der CAD-Zeichnung, welches Programm den echten <b>Außenumfang U</b> (alle 4 Außenkanten zusammen) berechnet:</div>'
         + '<div class="cad-showcase-grid">'
         + '<div class="cad-photo-box">'
         + smartImg('cnc_cad_ansicht', 'Gefräster Alu-Rahmen mit Handy in der Mitte und Messschieber vor CAD-Monitor', '', 'ratio-16-9')
-        + '<div style="font-size:0.76rem;font-weight:800;color:var(--muted);margin-top:0.42rem;line-height:1.35;">Alu-Rahmen ums Handy: links + rechts und oben + unten stehen jeweils <b>2 cm</b> über.</div>'
+        + '<div style="font-size:0.76rem;font-weight:800;color:var(--muted);margin-top:0.42rem;line-height:1.35;">Alu-Rahmen ums Handy: Prüfe die Randvorgabe in der Fräsauftrag-Notiz und teste verschiedene Handymaße live.</div>'
         + '</div>'
         + '<div class="svg-box is-tech" style="margin:0;">'
         + '<div class="diag-kind-bar"><span class="diag-badge kind-tech">' + uiIcon('tech', 14) + ' Technische Zeichnung • CAD</span><span id="cnc-cad-hdr" style="font-family:var(--mono);font-size:0.74rem;font-weight:900;color:#1E3A8A;">Handy: b = ' + tb + ' cm · h = ' + th + ' cm</span></div>'
@@ -7138,30 +7943,42 @@
             : 'In 2b + h + 16 fehlt die zweite Handy-Höhe h! Ein Rahmen hat oben/unten je Breite b und links/rechts je Höhe h. Teste b = 1, h = 2 in der Konsole: 2(5) + 2(6) = 22 cm, dein Term ergibt nur 20 cm!';
         fb.innerHTML = '<div class="fb fb-err">⚠️ ' + msg41 + '</div>';
         startCooldown('btn-41', 'Programm freigeben');
+        checkStockenImpulse('4.1');
       }
     }
 
     function r42(el) {
       const done = !!S.done['4.2'];
+      const docVis = isDocVisible('4.2_doc', done), docSeen = isDocVisited('4.2_doc', done);
       const benchSvg = '<svg viewBox="0 0 430 148" width="100%" style="max-width:430px;">'
         + '<rect x="10" y="10" width="410" height="128" rx="12" fill="#FEF9C3" stroke="#18181B" stroke-width="2.5"/>'
         + '<rect x="52" y="24" width="170" height="100" rx="12" fill="#CBD5E1" stroke="' + (done ? '#16A34A' : '#18181B') + '" stroke-width="' + (done ? '5' : '2.5') + '" class="' + (done ? 'gasket-anim' : '') + '"/>'
         + '<rect x="82" y="44" width="110" height="60" rx="7" fill="#18181B" stroke="#18181B" stroke-width="2"/>'
         + '<rect x="88" y="49" width="98" height="50" rx="4" fill="#38BDF8"/>'
         + '<text x="137" y="72" font-size="10.5" font-weight="900" text-anchor="middle" fill="#18181B">EMILIOS HANDY</text>'
-        + '<text x="137" y="86" font-size="10" font-weight="900" text-anchor="middle" fill="#18181B">b = 7 cm • h = 15 cm</text>'
+        + '<text x="137" y="86" font-size="10" font-weight="900" text-anchor="middle" fill="#18181B">' + (docSeen ? 'b = 7 cm • h = 15 cm' : 'b = ? cm • h = ? cm') + '</text>'
         + '<text x="137" y="38" font-size="9" font-weight="900" text-anchor="middle" fill="#2563EB">+2 cm Rand rundum</text>'
         + '<circle cx="322" cy="74" r="34" fill="#334155" stroke="#18181B" stroke-width="3"/>'
         + '<circle cx="322" cy="74" r="14" fill="#F5F1E6" stroke="#18181B" stroke-width="2.5"/>'
         + '<line x1="222" y1="92" x2="292" y2="92" stroke="' + (done ? '#16A34A' : '#EF4444') + '" stroke-width="5" stroke-dasharray="8 4"/>'
         + '<text x="322" y="124" font-size="10" font-weight="900" text-anchor="middle">' + (done ? '✂️ 60 cm sauber zugeschnitten!' : '✂️ Gummidichtungs-Rolle') + '</text>'
         + '</svg>';
-      el.innerHTML = chapterBannerHtml(4, false)
-        + '<div class="datasheet"><span class="ds-chip">Emilios Handy: b = 7 cm, h = 15 cm</span><span class="ds-chip">Term: U = 2b + 2h + 16</span></div>'
+      el.innerHTML = slimStoryBarHtml('4.2')
         + '<span class="comic-tag">Schritt 4.2 • Dichtungsband zuschneiden</span>'
         + '<h2>Gummidichtung für Emilios CNC-Rahmen abmessen</h2>'
+        + '<div class="werkstatt-doc-row">'
+        + '<button type="button" class="werkstatt-doc-btn ' + (docSeen ? 'opened' : '') + '" onclick="toggleDoc(\'4.2_doc\')">' + uiIcon('clip', 16) + ' ' + (docSeen ? '✓ Handy-Messzettel (Emilio)' : '📏 Handy-Messzettel ablesen') + '</button>'
+        + '</div>'
+        + (docVis ? '<div class="werkstatt-doc">'
+            + '<div class="werkstatt-doc-head"><span>📏 Messzettel • Emilios Smartphone</span><span style="color:var(--muted);font-size:0.76rem;">Messschieber</span></div>'
+            + '<div class="doc-spec-grid">'
+            + '<div class="doc-spec-cell"><span>Breite b</span><b>7 cm</b></div>'
+            + '<div class="doc-spec-cell"><span>Höhe h</span><b>15 cm</b></div>'
+            + '</div>'
+            + '<div style="font-size:0.78rem;font-weight:700;color:var(--muted);margin-top:0.45rem;">Außenumfang des CNC-Rahmens aus Schritt 4.1 nutzen!</div>'
+            + '</div>' : '')
         + '<div class="svg-box is-tech">' + diagHead('tech', 'Außenkontur & Dichtungsband-Zuschnitt') + benchSvg + '</div>'
-        + '<div class="speech">Die Alu-Halterung ist fertig gefräst! Damit Emilios Handy nicht klappert, schneide jetzt die exakt passende Länge <b>U</b> Gummidichtungsband für den Außenumfang ab:</div>'
+        + '<div class="speech">Die Alu-Halterung ist fertig gefräst! Lies Emilios Handymaße auf dem Messzettel ab und schneide mit deinem Term aus 4.1 die exakt passende Länge <b>U</b> Gummidichtungsband für den Außenumfang ab:</div>'
         + '<div class="input-row"><label><b>U =</b></label>'
         + '<input type="text" inputmode="decimal" id="in-42" placeholder="Zahl in cm" ' + (done ? 'value="60" disabled' : '') + ' onkeydown="if(event.key===\'Enter\') chk42()" />'
         + '<span class="unit">cm</span>'
@@ -7189,6 +8006,7 @@
 
     function r43(el) {
       const done = !!S.done['4.3'], cOk = !!S.sub['4.3a'] || done;
+      const docVis = isDocVisible('4.3_doc', done), docSeen = isDocVisited('4.3_doc', done);
       const fbFund = '<svg viewBox="0 0 460 170" width="100%"><rect width="460" height="170" rx="10" fill="#DBEAFE" stroke="#18181B" stroke-width="3"/>'
         + '<rect x="34" y="24" width="180" height="122" rx="8" fill="#FFFBEB" stroke="#18181B" stroke-width="2.5"/>'
         + '<text x="124" y="52" font-size="12" font-weight="900" text-anchor="middle">🔒 FUNDBÜRO-AKTE</text>'
@@ -7197,12 +8015,21 @@
         + '<text x="124" y="122" font-size="12" font-weight="900" fill="#DC2626" text-anchor="middle">Breite b = [GELÖSCHT]</text>'
         + '<text x="340" y="88" font-size="14" font-weight="900" text-anchor="middle">📱 📱 📱 📱</text>'
         + '<text x="340" y="114" font-size="11" font-weight="800" fill="#52525B" text-anchor="middle">4 Handys auf dem Tisch</text></svg>';
-      el.innerHTML = chapterBannerHtml(4, false)
-        + '<div class="datasheet"><span class="ds-chip">Fundbüro-Profil: U = 56 cm</span><span class="ds-chip">h = 14 cm</span><span class="ds-chip">U = 2b + 2h + 16</span></div>'
+      el.innerHTML = slimStoryBarHtml('4.3')
         + '<span class="comic-tag">Schritt 4.3 • Fundbüro-Tresor</span>'
         + '<h2>Wem gehört die vergessene Alu-Halterung?</h2>'
+        + '<div class="werkstatt-doc-row">'
+        + '<button type="button" class="werkstatt-doc-btn ' + (docSeen ? 'opened' : '') + '" onclick="toggleDoc(\'4.3_doc\')">' + uiIcon('clip', 16) + ' ' + (docSeen ? '✓ Abgerissener Anhänger &amp; Fundbüro-Akte' : '🏷️ Abgerissenen Anhänger prüfen') + '</button>'
+        + '</div>'
+        + (docVis ? '<div class="werkstatt-doc torn-tag">'
+            + '<div class="werkstatt-doc-head"><span>🏷️ Fundbüro-Akte • Abgerissener Zettel am CNC-Rahmen</span><span style="color:#B91C1C;font-size:0.76rem;">Risskante</span></div>'
+            + '<div class="doc-spec-grid">'
+            + '<div class="doc-spec-cell"><span>CNC-Außenumfang U</span><b>56 cm</b></div>'
+            + '<div class="doc-spec-cell"><span>Handy-Höhe h</span><b>14 cm</b></div>'
+            + '<div class="doc-spec-cell"><span>Handy-Breite b</span><b style="color:#B91C1C;">[abgerissen!]</b></div>'
+            + '</div></div>' : '')
         + '<div class="svg-box">' + smartImg('szene_fundbuero', 'Fundbüro-Tisch mit 4 Smartphones und leerer Alu-Hülle', fbFund, 'ratio-16-9') + '</div>'
-        + '<div class="speech"><b>(a)</b> Im Fundbüro liegt eine fertige CNC-Halterung (<b>U = 56 cm</b>), aber der Zettel mit der Handybreite <b>b</b> ist abgerissen (nur <b>h = 14 cm</b> ist noch lesbar). Rekonstruiere die fehlende Breite <b>b</b>!</div>'
+        + '<div class="speech"><b>(a)</b> Im Fundbüro liegt eine fertige CNC-Halterung samt abgerissenem Anhänger. Lies die noch lesbaren Maße ab und rekonstruiere die fehlende Handybreite <b>b</b>!</div>'
         + '<div class="input-row"><label><b>b =</b></label>'
         + '<input type="text" inputmode="decimal" id="in-43a" placeholder="Zahl in cm" ' + (cOk ? 'value="6" disabled' : '') + ' onkeydown="if(event.key===\'Enter\') chk43a()" />'
         + '<span class="unit">cm</span>'
@@ -7381,16 +8208,16 @@
         3: '🏫 <b>Etappe 3 (Endspurt Hauptstraße): 1 km</b> abgecheckt – gerade Strecke direkt bis vors Schultor!'
       };
       const mapStatusHtml = checkedCnt === 3
-        ? '<div class="map-inline-status all-done">✓ <b>Alle 3 Etappen auf dem Stadtplan abgecheckt (1,2 km + 800 m + 1 km)!</b><br/>Wandle alle Etappen in Meter um, lies die Fahrzeit (07:25 → 07:30 Uhr) in Sekunden ab und berechne unten <b>v</b> in <b>m/s</b>.</div>'
+        ? '<div class="map-inline-status all-done">✓ <b>Alle 3 Etappen auf dem Stadtplan abgecheckt (1,2 km + 800 m + 1 km)!</b><br/>Wandle alle Etappen in Meter um, lies Abfahrts- und Klingelzeit an der Werkstatt-Uhr ab und berechne unten <b>v</b> in <b>m/s</b>.</div>'
         : checkedCnt > 0
           ? '<div class="map-inline-status">' + (segNotes[f1LastSeg] || 'Etappe abgecheckt!') + ' <span style="color:var(--muted);">(' + checkedCnt + ' / 3 Etappen geprüft)</span></div>'
           : '<div class="map-inline-status" style="background:#EFF6FF;">👆 Klicke die <b>3 Straßenabschnitte direkt auf dem Stadtplan</b> (oder die Buttons darunter) an, um deinen Schulweg abzuchecken!</div>';
 
-      el.innerHTML = '<div class="datasheet"><span class="ds-chip">Start: 07:25 Uhr → Klingel: 07:30 Uhr</span><span class="ds-chip">Strecke: 1,2 km + 800 m + 1 km</span><span class="ds-chip">v = ' + frac('s','t') + '</span></div>'
-        + '<span class="comic-tag">Finale F.1 • Nächster Morgen, 07:25 Uhr vor Halle 4</span>'
+      el.innerHTML = slimStoryBarHtml('F.1')
+        + '<span class="comic-tag">Finale F.1 • Nächster Morgen vor Halle 4</span>'
         + '<h2>Startlinie: Route abchecken &amp; Tacho einstellen</h2>'
         + '<div class="svg-box" style="margin-bottom:0.65rem;">' + smartImg('szene_startlinie', '07:25 Uhr vor Ronnies Garage: Emilio auf dem getunten Scooter', startFb, 'ratio-16-9') + '</div>'
-        + '<div class="speech"><b>Nächster Morgen, 07:25 Uhr:</b> Licht, Hinterrad, Booster und CNC-Halterung sind fertig montiert! <b>Onkel Ronnie</b> steht mit der Stoppuhr am Tor: <i>„Noch genau 5 Minuten bis zur ersten Stunde, Atze – check deine 3 Etappen auf dem Stadtplan ab und stell den Tacho auf das nötige Tempo!“</i></div>'
+        + '<div class="speech"><b>Nächster Morgen vor Halle 4:</b> Licht, Hinterrad, Booster und CNC-Halterung sind fertig montiert! <b>Onkel Ronnie</b> steht mit der Stoppuhr am Tor: <i>„Abfahrts- und Klingelzeit stehen auf der Werkstatt-Uhr, die drei Etappen auf dem Stadtplan – check alles ab und stell den Tacho auf das nötige Mindesttempo!“</i></div>'
         + '<div class="artifact-card">'
         + diagHead('sym', 'Interaktiver Schulweg-Stadtplan & Tacho')
         + '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.8rem;flex-wrap:wrap;">'
@@ -7408,7 +8235,7 @@
         + '</div>'
         + mapStatusHtml
         + '</div>'
-        + '<div class="speech"><b>(a)</b> Von <b>07:25 Uhr</b> bis zum Klingeln um <b>07:30 Uhr</b> bleiben genau <b>5 Minuten</b> für alle 3 Etappen zusammen. Berechne die nötige Mindestgeschwindigkeit <b>v</b> in <b>m/s</b>:</div>'
+        + '<div class="speech"><b>(a)</b> Lies Start- und Klingelzeit an der Werkstatt-Uhr ab und summiere alle 3 Etappen vom Stadtplan. Berechne die nötige Mindestgeschwindigkeit <b>v</b> in <b>m/s</b>:</div>'
         + '<div class="input-row"><label><b>(a) v =</b></label>'
         + '<input type="text" inputmode="decimal" id="in-f1a" placeholder="Zahl in m/s" ' + (aOk ? 'value="10" disabled' : '') + ' onkeydown="if(event.key===\'Enter\') chkF1a()" />'
         + '<span class="unit">m/s</span>'
@@ -7477,22 +8304,33 @@
 
     function rF2(el) {
       const done = !!S.done['F.2'], aOk = !!S.sub['F.2a'] || done;
+      const docVis = isDocVisible('F.2_doc', done), docSeen = isDocVisited('F.2_doc', done);
       const batSvg = '<svg viewBox="0 0 430 92" width="100%" style="max-width:430px;">'
         + '<rect x="14" y="16" width="244" height="58" rx="10" fill="#18181B"/>'
         + '<rect x="258" y="31" width="12" height="28" rx="4" fill="#18181B"/>'
-        + '<rect x="22" y="24" width="70" height="42" rx="5" fill="#22C55E"/><text x="57" y="49" font-size="10" font-weight="900" text-anchor="middle" fill="#14532D">HIN (5m)</text>'
-        + '<rect x="98" y="24" width="70" height="42" rx="5" fill="#38BDF8"/><text x="133" y="49" font-size="10" font-weight="900" text-anchor="middle" fill="#0C4A6E">RÜCK (5m)</text>'
+        + '<rect x="22" y="24" width="70" height="42" rx="5" fill="#22C55E"/><text x="57" y="49" font-size="10" font-weight="900" text-anchor="middle" fill="#14532D">HIN (' + (docSeen ? '5m' : '?m') + ')</text>'
+        + '<rect x="98" y="24" width="70" height="42" rx="5" fill="#38BDF8"/><text x="133" y="49" font-size="10" font-weight="900" text-anchor="middle" fill="#0C4A6E">RÜCK (' + (docSeen ? '5m' : '?m') + ')</text>'
         + '<rect x="174" y="24" width="76" height="42" rx="5" fill="' + (aOk ? '#FACC15' : '#475569') + '"/><text x="212" y="49" font-size="10" font-weight="900" text-anchor="middle" fill="' + (aOk ? '#713F12' : '#E2E8F0') + '">' + (aOk ? '+5m RES ✓' : '? min') + '</text>'
         + '<rect x="284" y="16" width="134" height="58" rx="10" fill="' + (aOk ? '#DCFCE7' : '#FEF9C3') + '" stroke="#18181B" stroke-width="2.5"/>'
-        + '<text x="351" y="38" font-size="10.5" font-weight="900" text-anchor="middle">🔋 180 Wh AKKU</text>'
-        + '<text x="351" y="54" font-size="10" font-weight="800" text-anchor="middle" fill="#52525B">Booster: 720 W</text>'
+        + '<text x="351" y="38" font-size="10.5" font-weight="900" text-anchor="middle">🔋 ' + (docSeen ? '180 Wh' : '? Wh') + ' AKKU</text>'
+        + '<text x="351" y="54" font-size="10" font-weight="800" text-anchor="middle" fill="#52525B">Booster: ' + (docSeen ? '720 W' : '? W') + '</text>'
         + '<text x="351" y="68" font-size="9.5" font-weight="900" text-anchor="middle" fill="' + (aOk ? '#16A34A' : '#DC2626') + '">' + (aOk ? 'ZÜNDUNG FREI!' : 'LAUFZEIT PRÜFEN') + '</text>'
         + '</svg>';
-      el.innerHTML = '<div class="datasheet"><span class="ds-chip">Akku: E = 180 Wh</span><span class="ds-chip">Booster: P = 720 W</span><span class="ds-chip">Hin- &amp; Rückweg: 2 × 5 min = 10 min</span></div>'
+      el.innerHTML = slimStoryBarHtml('F.2')
         + '<span class="comic-tag">Finale F.2 • Akku-Reserve &amp; Schulfahrt</span>'
         + '<h2>Laufzeit prüfen &amp; Raketen-Scooter starten!</h2>'
+        + '<div class="werkstatt-doc-row">'
+        + '<button type="button" class="werkstatt-doc-btn ' + (docSeen ? 'opened' : '') + '" onclick="toggleDoc(\'F.2_doc\')">' + uiIcon('clip', 16) + ' ' + (docSeen ? '✓ Akku-Typenschild &amp; Strecken-Log' : '🔋 Akku-Typenschild &amp; Strecken-Log ablesen') + '</button>'
+        + '</div>'
+        + (docVis ? '<div class="werkstatt-doc type-plate">'
+            + '<div class="werkstatt-doc-head"><span>🔋 Akku-Typenschild &amp; Strecken-Log</span><span style="font-size:0.74rem;opacity:0.85;">MOD. RR-36</span></div>'
+            + '<div class="doc-spec-grid">'
+            + '<div class="doc-spec-cell"><span>Antriebsakku Energie E</span><b>180 Wh</b></div>'
+            + '<div class="doc-spec-cell"><span>Booster Vollgas P</span><b>720 W</b></div>'
+            + '<div class="doc-spec-cell"><span>Hin- &amp; Rückweg</span><b>2 × 5 min = 10 min</b></div>'
+            + '</div></div>' : '')
         + '<div class="svg-box">' + diagHead('sym', 'Akku-Ladezustand & Reserve-Anzeige') + batSvg + '</div>'
-        + '<div class="speech"><b>36 km/h sind am Tacho eingeloggt!</b> Bevor Onkel Ronnie die Stoppuhr drückt, noch ein letzter Check: Wie viele <b>Minuten</b> hält der 180-Wh-Akku bei 720 W Vollgas durch – reicht es für Hin- UND Rückweg, oder schiebt Emilio heute Mittag nach Hause?</div>'
+        + '<div class="speech"><b>36 km/h sind am Tacho eingeloggt!</b> Bevor Onkel Ronnie die Stoppuhr drückt, noch ein letzter Check am Akku-Typenschild &amp; Strecken-Log: Wie viele <b>Minuten</b> hält der Akku bei Vollgas durch – reicht es für Hin- UND Rückweg, oder schiebt Emilio heute Mittag nach Hause?</div>'
         + '<div class="input-row"><label><b>Laufzeit t =</b></label>'
         + '<input type="text" inputmode="decimal" id="in-f2a" placeholder="Zahl in min" ' + (aOk ? 'value="15" disabled' : '') + ' onkeydown="if(event.key===\'Enter\') chkF2a()" />'
         + '<span class="unit">min</span>'
@@ -7656,7 +8494,7 @@
        ======================================================================== */
     function renderSimpleExtra(el, cfg) {
       const done = !!S.done[cfg.k], aOk = !!S.sub[cfg.k + 'a'] || done;
-      el.innerHTML = '<div class="datasheet">' + cfg.ds.map(x => '<span class="ds-chip">' + x + '</span>').join('') + '</div>'
+      el.innerHTML = slimStoryBarHtml(cfg.k)
         + '<span class="comic-tag">' + cfg.tier + '-Krimi • +' + cfg.coins + ' Coins</span>'
         + '<h2>' + cfg.title + '</h2>'
         + (cfg.heroHtml ? cfg.heroHtml : '')
@@ -7694,6 +8532,7 @@
         else if (k === 'E.4' && v > 250) msg = 'Über 250 V an einem winzigen SMD-Widerstand? Rechne 500 mW zuerst in Watt um (durch 1000)!';
         else if (k === 'E.5' && approx(v, 1.25, 0.05)) msg = 'Achtung: 1,25 mm² gilt nur für EINEN Leiter! Denk an Hin- UND Rückleiter (2 · 1,4 m im Zähler).';
         fb.innerHTML = '<div class="fb fb-err">⚠️ ' + msg + extraHtml + '</div>';
+        checkStockenImpulse(k);
       }
     }
 
@@ -7717,9 +8556,9 @@
         + '</div></div></div>';
       renderSimpleExtra(el, {
         k: 'E.1', tier: 'Bronze', coins: 45, title: 'Fake-Kleinanzeige entlarven',
-        ds: ['Typenschild: E = 240 Wh', 'Motor: P = 480 W', 'Behauptung: „2 Stunden Vollgas!“'],
+        ds: [],
         artifactHtml: adHtml,
-        q: '<b>Ronnies Nebenjob:</b> Dein Onkel will günstig einen Zweitakku auf Kleinanzeigen schießen – riecht aber nach Abzocke! Berechne, wie viele <b>Minuten (t)</b> ein 240-Wh-Akku bei 480 W wirklich durchhält, bevor du den ABZOCKE-Stempel knallst:',
+        q: '<b>Ronnies Nebenjob:</b> Dein Onkel will günstig einen Zweitakku auf Kleinanzeigen schießen – riecht aber nach Abzocke! Prüfe Inserat, Typenschild und Verkäufer-Chat und berechne, wie viele <b>Minuten (t)</b> der Akku bei Motor-Vollgas wirklich durchhält, bevor du den ABZOCKE-Stempel knallst:',
         lbl: 't', ans: 30, unit: 'min', err: 'Prüfe die Einheit: Berechne zuerst die Laufzeit in Stunden (E geteilt durch P) und wandle danach in Minuten um (· 60)!',
         act: '🚫 ABZOCKE ENTLARVT stempeln!', payoff: 'Emilio: „Haha, TurboKevin99 hat mich direkt blockiert! Netter Versuch, Kumpel – Ronnies Geld bleibt schön in der Kasse.“'
       });
@@ -7728,9 +8567,10 @@
     function rE2(el) {
       const done = !!S.done['E.2'], aOk = !!S.sub['E.2a'] || done;
       if (done) e2Picks = ['60','120'];
+      const docVis = isDocVisible('E.2_doc', done), docSeen = isDocVisited('E.2_doc', done);
       const blinkFb = '<svg viewBox="0 0 460 140" width="100%"><rect width="460" height="140" rx="10" fill="#FFEDD5" stroke="#18181B" stroke-width="3"/>'
         + '<text x="230" y="64" font-size="18" font-weight="900" text-anchor="middle">🚨 BLINKER-AUTOPSIE AUF DER WERKBANK</text>'
-        + '<text x="230" y="92" font-size="10.5" font-weight="800" fill="#52525B" text-anchor="middle">2 Blinker-LEDs (je 3 V) in Reihe • Vorwiderstand abgeraucht (0,04 Ω)</text></svg>';
+        + '<text x="230" y="92" font-size="10.5" font-weight="800" fill="#52525B" text-anchor="middle">Kunden-Roller • Vorwiderstand abgeraucht (siehe Auftragszettel)</text></svg>';
       const resIcons = {
         '60':  ['#2563EB','#18181B','#18181B'],
         '80':  ['#64748B','#18181B','#18181B'],
@@ -7750,12 +8590,24 @@
         + '<text x="180" y="72" font-size="10.5" font-weight="900" text-anchor="middle">R2 = ' + slot2 + (e2Picks[1] ? ' Ω' : '') + '</text>'
         + '</svg></div>';
 
-      el.innerHTML = '<div class="datasheet"><span class="ds-chip">U<sub>R</sub> = 6 V</span><span class="ds-chip">I = 150 mA</span><span class="ds-chip">Multimeter-Fehler: 0,04 Ω</span></div>'
+      el.innerHTML = slimStoryBarHtml('E.2')
         + '<span class="comic-tag">Bronze-Krimi • +45 Coins</span>'
         + '<h2>Blinker-Autopsie &amp; Kehrwert-Regal</h2>'
+        + '<div class="werkstatt-doc-row">'
+        + '<button type="button" class="werkstatt-doc-btn ' + (docSeen ? 'opened' : '') + '" onclick="toggleDoc(\'E.2_doc\')">' + uiIcon('clip', 16) + ' ' + (docSeen ? '✓ Werkstatt-Auftragszettel' : '📋 Werkstatt-Auftragszettel öffnen') + '</button>'
+        + '</div>'
+        + (docVis ? '<div class="werkstatt-doc">'
+            + '<div class="werkstatt-doc-head"><span>📋 Werkstatt-Auftragszettel • Blinker-Kunde</span><span style="color:var(--muted);font-size:0.76rem;">Fall #E2</span></div>'
+            + '<div class="doc-spec-grid">'
+            + '<div class="doc-spec-cell"><span>Bordnetz</span><b>12 V</b></div>'
+            + '<div class="doc-spec-cell"><span>Blinker-LEDs in Reihe</span><b>2 × 3-V-LEDs</b></div>'
+            + '<div class="doc-spec-cell"><span>Restspannung am R<sub>V</sub></span><b>' + (aOk ? 'U<sub>R</sub> = 6 V' : 'U<sub>R</sub> = ? V') + '</b></div>'
+            + '<div class="doc-spec-cell"><span>Blinker-Nennstrom</span><b>I = 150 mA</b></div>'
+            + '<div class="doc-spec-cell"><span>Kevins Bauteil</span><b style="color:#B91C1C;">0,04 Ω (abgeraucht!)</b></div>'
+            + '</div></div>' : '')
         + '<div class="svg-box" style="margin-bottom:0.6rem;">' + smartImg('krimi_blinker', 'Blinker-Autopsie auf der Werkbank', blinkFb, 'ratio-16-9') + '</div>'
-        + '<div class="svg-box is-din">' + diagHead('din', 'Blinker-Schaltung (2 LEDs in Reihe)') + dinE2Svg() + '</div>'
-        + '<div class="speech"><b>(a) Liegengebliebener Kunden-Roller:</b> Ein Stammkunde hat seinen Roller mit abgerauchtem Blinker abgestellt – und Praktikant Kevin hat schon 0,04 Ω eingebaut! Zwei 3-V-Blinker-LEDs hängen in Reihe am 12-V-Netz (<b>I = 150 mA</b>). Berechne den echten Vorwiderstand <b>R<sub>V</sub></b> in Ω:</div>'
+        + '<div class="svg-box is-din">' + diagHead('din', 'Blinker-Schaltung (2 LEDs in Reihe)') + dinE2Svg(docSeen, aOk) + '</div>'
+        + '<div class="speech"><b>(a) Liegengebliebener Kunden-Roller:</b> Ein Stammkunde hat seinen Roller mit abgerauchtem Blinker abgestellt. Prüfe den Werkstatt-Auftragszettel sowie das DIN-Schaltbild und berechne den echten Vorwiderstand <b>R<sub>V</sub></b> in Ω:</div>'
         + '<div class="input-row"><label><b>(a) R<sub>V</sub> =</b></label>'
         + '<input type="text" inputmode="decimal" id="in-ex" placeholder="Zahl in Ω" ' + (aOk ? 'value="40" disabled' : '') + ' onkeydown="if(event.key===\'Enter\') chkExA(\'E.2\',40,\'Einheiten-Check: Hast du 150 mA sauber in Ampere umgerechnet (durch 1000) und mit U_R = 6 V gerechnet?\')" />'
         + '<span class="unit">Ω</span>'
@@ -7799,6 +8651,7 @@
           : '80 Ω || 120 Ω ist noch zu groß für 40 Ω! Mach die Kehrwert-Probe: ' + frac('1','80') + ' + ' + frac('1','120') + ' = ' + frac('5','240') + ' → R_ges = 48 Ω. Tausche einen Widerstand gegen den kleineren Wert und prüfe mit ' + frac('1','R1') + ' + ' + frac('1','R2') + ' = ' + frac('1','40') + '!';
         fb.innerHTML = '<div class="fb fb-err">⚠️ ' + msgE2b + '</div>';
         startCooldown('btn-e2b', 'Parallelschaltung testen');
+        checkStockenImpulse('E.2');
       }
     }
 
@@ -7806,7 +8659,7 @@
       const done = !!S.done['E.3'];
       const orderFb = '<svg viewBox="0 0 460 140" width="100%"><rect width="460" height="140" rx="10" fill="#FEE2E2" stroke="#18181B" stroke-width="3"/>'
         + '<text x="230" y="64" font-size="18" font-weight="900" text-anchor="middle">📦 EILBESTELLUNG #4092 – ALARM!</text>'
-        + '<text x="230" y="92" font-size="12" font-weight="800" fill="#52525B" text-anchor="middle">Praktikant hat einfach +20 % auf 72 W gerechnet (86,4 W)!</text></svg>';
+        + '<text x="230" y="92" font-size="12" font-weight="800" fill="#52525B" text-anchor="middle">Praktikant hat einfach +20 % auf die Betriebsleistung gerechnet!</text></svg>';
       const sheetHtml = '<div class="clipboard-sheet">'
         + '<div class="clipboard-clip"></div>'
         + '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.5rem;">'
@@ -7815,17 +8668,17 @@
             ? '<span class="ds-chip" style="background:#DCFCE7;border-color:#15803D;color:#14532D;transform:rotate(-2deg);">✓ STORNIERT → 90 W!</span>'
             : '<span class="ds-chip" style="background:#FEE2E2;color:#B91C1C;">MAX. 80 % DAUERLAST!</span>')
         + '</div>'
-        + '<div class="order-line"><span>Betriebsdaten Verbraucher:</span><b>U = 48 V &nbsp;•&nbsp; I = 1,5 A → P<sub>real</sub> = 72 W</b></div>'
+        + '<div class="order-line"><span>Betriebsdaten Verbraucher:</span><b>U = 48 V &nbsp;•&nbsp; I = 1,5 A</b></div>'
         + '<div class="order-line"><span>Sicherheits-Vorgabe Hersteller:</span><b>P<sub>real</sub> darf max. 80 % (= 0,8) von P<sub>Nenn</sub> sein</b></div>'
         + '<div class="order-line"><span>Eintrag Praktikant (+20 % gerechnet):</span><span class="' + (done ? 'strike-red' : '') + '" style="font-weight:900;">86,4 W Hochlast-Widerstand</span></div>'
         + (done ? '<div class="order-line" style="border-bottom:0;color:#15803D;"><span><b>Korrigierte Bestellung:</b></span><b>✓ 90 W (80 % von 90 W = 72 W!)</b></div>' : '')
         + '</div>';
       renderSimpleExtra(el, {
         k: 'E.3', tier: 'Silber', coins: 65, title: 'Bestellschein 80-%-Falle',
-        ds: ['U = 48 V', 'I = 1,5 A → P_real = 72 W', 'Max. 80 % Auslastung', 'Fehlbestellung: 86,4 W'],
+        ds: [],
         heroHtml: '<div class="svg-box" style="margin-bottom:0.6rem;">' + smartImg('krimi_bestellschein', 'Ronnie vor dem Bestellschein-Chaos', orderFb, 'ratio-16-9') + '</div>',
         artifactHtml: sheetHtml,
-        q: '<b>Eil-Anruf aus dem Lager:</b> Der Lieferwagen rollt gleich vom Hof – und Praktikant Kevin hat einfach +20 % aufgeschlagen (86,4 W)! Berechne die echte nötige Nennleistung <b>P<sub>Nenn</sub></b> in Watt (P_real = 0,8 · P_Nenn), um die Fehlbestellung zu stoppen:',
+        q: '<b>Eil-Anruf aus dem Lager:</b> Der Lieferwagen rollt gleich vom Hof – und Praktikant Kevin hat einfach +20 % auf die Betriebsleistung aufgeschlagen! Berechne anhand von Bestellschein #4092 zuerst die Betriebsleistung und daraus die echte nötige Nennleistung <b>P<sub>Nenn</sub></b> in Watt, um die Fehlbestellung zu stoppen:',
         lbl: 'P_Nenn', ans: 90, unit: 'W', err: 'Achtung 80-%-Falle: Prüfe deine Zahl mit der Rückwärtsprobe (0,8 · deine Zahl muss exakt 72 W ergeben – nicht einfach +20 % aufschlagen!).',
         act: '🛑 86,4-W-Bestellung stornieren & 90 W bestellen!', payoff: 'Ronnie: „Puh, kurz vor dem Crashout aufgeatmet – 90 W sind bestellt, und Kevin kriegt Hausverbot am Bestellblock!“'
       });
@@ -7833,17 +8686,28 @@
 
     function rE4(el) {
       const done = !!S.done['E.4'];
+      const docVis = isDocVisible('E.4_doc', done), docSeen = isDocVisited('E.4_doc', done);
       const smdFb = '<svg viewBox="0 0 460 140" width="100%"><rect width="460" height="140" rx="10" fill="#DCFCE7" stroke="#18181B" stroke-width="3"/>'
         + '<text x="230" y="64" font-size="18" font-weight="900" text-anchor="middle">🔬 ABGERAUCHTE SMD-PLATINE</text>'
-        + '<text x="230" y="92" font-size="12" font-weight="800" fill="#52525B" text-anchor="middle">R4 = 200 Ω • P_max = 500 mW • Kunden-Netzteil: 12 V</text></svg>';
+        + '<text x="230" y="92" font-size="12" font-weight="800" fill="#52525B" text-anchor="middle">Bauteil R4 • Kunden-Netzteil: 12 V</text></svg>';
       const lupeFb = '<svg viewBox="0 0 260 118" width="100%">'
         + '<rect x="6" y="6" width="248" height="106" rx="8" fill="#065F46" stroke="#34D399" stroke-width="2"/>'
         + '<line x1="22" y1="58" x2="96" y2="58" stroke="#FACC15" stroke-width="4"/>'
         + '<line x1="164" y1="58" x2="238" y2="58" stroke="#FACC15" stroke-width="4"/>'
         + '<rect x="96" y="42" width="68" height="32" rx="4" fill="#18181B" stroke="#CBD5E1" stroke-width="2.5"/>'
-        + '<text x="130" y="62" font-size="11" font-weight="900" text-anchor="middle" fill="#FEF08A">R4 · 200 Ω</text>'
+        + '<text x="130" y="62" font-size="11" font-weight="900" text-anchor="middle" fill="#FEF08A">R4 · ' + (docSeen ? '200 Ω' : '? Ω') + '</text>'
         + '</svg>';
-      const pcbHtml = '<div class="svg-box is-din" style="margin-bottom:0.65rem;">' + diagHead('din', 'Ersatzschaltbild SMD-Widerstand R4 (200 Ω / 500 mW)') + dinE4Svg() + '</div>'
+      const pcbHtml = '<div class="werkstatt-doc-row">'
+        + '<button type="button" class="werkstatt-doc-btn ' + (docSeen ? 'opened' : '') + '" onclick="toggleDoc(\'E.4_doc\')">' + uiIcon('clip', 16) + ' ' + (docSeen ? '✓ SMD-Datenblatt &amp; Platinen-Check' : '🔬 SMD-Datenblatt für R4 prüfen') + '</button>'
+        + '</div>'
+        + (docVis ? '<div class="werkstatt-doc">'
+            + '<div class="werkstatt-doc-head"><span>🔬 SMD-Datenblatt • Widerstand R4</span><span style="color:var(--muted);font-size:0.76rem;">Bauform 0805</span></div>'
+            + '<div class="doc-spec-grid">'
+            + '<div class="doc-spec-cell"><span>Nennwiderstand R</span><b>200 Ω</b></div>'
+            + '<div class="doc-spec-cell"><span>Max. Belastbarkeit P<sub>max</sub></span><b style="color:#B91C1C;">500 mW</b></div>'
+            + '<div class="doc-spec-cell"><span>Kunden-Netzteil</span><b>12 V</b></div>'
+            + '</div></div>' : '')
+        + '<div class="svg-box is-din" style="margin-bottom:0.65rem;">' + diagHead('din', 'Ersatzschaltbild SMD-Widerstand R4') + dinE4Svg(docSeen) + '</div>'
         + '<div class="pcb-grid">'
         + '<div class="artifact-card" style="margin:0;background:#FFFDF7;padding:0.55rem;">'
         + smartImg('smd_lupe', 'Platinen-Lupe auf verkohlten SMD-Widerstand R4', lupeFb, 'ratio-16-9')
@@ -7851,14 +8715,14 @@
         + '<div class="sticky-angry">'
         + (done ? '<div class="artifact-stamp" style="right:6px;top:auto;bottom:8px;font-size:0.78rem;">KUNDENFEHLER!</div>' : '')
         + '<div style="font-weight:900;font-size:0.86rem;color:#B91C1C;margin-bottom:0.35rem;">REKLAMATIONS-ZETTEL:</div>'
-        + '<p style="margin:0;font-size:0.82rem;line-height:1.45;font-weight:700;">„Unverschämtheit!! Euer Bauteil (<b>200 Ω / 500 mW</b>) ist sofort abgeraucht! Dabei habe ich nur mein ganz normales <b>12-V-Netzteil</b> angeschlossen. Ich verlange SOFORT Ersatz!!“</p>'
+        + '<p style="margin:0;font-size:0.82rem;line-height:1.45;font-weight:700;">„Unverschämtheit!! Euer Bauteil R4 ist sofort abgeraucht! Dabei habe ich nur mein ganz normales <b>12-V-Netzteil</b> angeschlossen. Ich verlange SOFORT Ersatz!!“</p>'
         + '</div></div>';
       renderSimpleExtra(el, {
         k: 'E.4', tier: 'Gold', coins: 85, title: 'Abgerauchte SMD-Platine',
-        ds: ['R = 200 Ω', 'P_max = 500 mW', 'Kunden-Netzteil: 12 V', 'P = ' + frac('U²','R')],
+        ds: [],
         heroHtml: '<div class="svg-box" style="margin-bottom:0.6rem;">' + smartImg('krimi_smd', 'Abgerauchte SMD-Platine neben 12-V-Netzteil', smdFb, 'ratio-16-9') + '</div>',
         artifactHtml: pcbHtml,
-        q: '<b>Stress am Tresen:</b> Ein wütender Kunde knallt eine verkohlte SMD-Platine auf Ronnies Werkbank und fordert Ersatz. Beweise ihm schwarz auf weiß, wie hoch die maximal zulässige Spannung <b>U<sub>max</sub></b> in Volt wirklich ist:',
+        q: '<b>Stress am Tresen:</b> Ein wütender Kunde knallt eine verkohlte SMD-Platine auf Ronnies Werkbank und fordert Ersatz. Prüfe das SMD-Datenblatt zu R4 und beweise ihm schwarz auf weiß, wie hoch die maximal zulässige Spannung <b>U<sub>max</sub></b> in Volt wirklich ist:',
         lbl: 'U_max', ans: 10, unit: 'V', err: 'Prüfe zuerst die Einheit (mW in W umrechnen: durch 1000) und vergiss nach dem Umstellen die Quadratwurzel für U nicht!',
         act: '📋 Kundenfehler (12 V > 10 V) stempeln!', payoff: 'Emilio: „Antwort im Kunden-Chat: ‚Okay okay, Schere – war mein 12-V-Netzteil.‘ Fall sauber abgeschlossen!“'
       });
@@ -7866,12 +8730,23 @@
 
     function rE5(el) {
       const done = !!S.done['E.5'];
+      const docVis = isDocVisible('E.5_doc', done), docSeen = isDocVisited('E.5_doc', done);
       const kabelFb = '<svg viewBox="0 0 460 140" width="100%"><rect width="460" height="140" rx="10" fill="#DBEAFE" stroke="#18181B" stroke-width="3"/>'
         + '<text x="230" y="64" font-size="18" font-weight="900" text-anchor="middle">🔌 TURBO-KABELROLLE IM REGAL</text>'
-        + '<text x="230" y="92" font-size="12" font-weight="800" fill="#52525B" text-anchor="middle">Akku ↔ Booster: 1,4 m Hinleiter + 1,4 m Rückleiter!</text></svg>';
-      const harnessHtml = '<div class="svg-box is-din">'
-        + diagHead('din', 'Leitungs-Ersatzschaltbild: Hin- & Rückleiter (2 × 1,4 m)')
-        + dinE5Svg()
+        + '<text x="230" y="92" font-size="12" font-weight="800" fill="#52525B" text-anchor="middle">Akku ↔ Booster: Leitungsdaten auf dem Lieferschein prüfen</text></svg>';
+      const harnessHtml = '<div class="werkstatt-doc-row">'
+        + '<button type="button" class="werkstatt-doc-btn ' + (docSeen ? 'opened' : '') + '" onclick="toggleDoc(\'E.5_doc\')">' + uiIcon('clip', 16) + ' ' + (docSeen ? '✓ Kabel-Lieferschein &amp; Einbauskizze' : '📄 Kabel-Lieferschein &amp; Einbauskizze öffnen') + '</button>'
+        + '</div>'
+        + (docVis ? '<div class="werkstatt-doc">'
+            + '<div class="werkstatt-doc-head"><span>📄 Kabel-Lieferschein • Einbau Akku ↔ Booster</span><span style="color:var(--muted);font-size:0.76rem;">Kupferleitung</span></div>'
+            + '<div class="doc-spec-grid">'
+            + '<div class="doc-spec-cell"><span>Einfache Länge l</span><b>1,4 m (Hin- &amp; Rückleiter!)</b></div>'
+            + '<div class="doc-spec-cell"><span>Kupfer-Leitfähigkeit γ</span><b>56 m/(Ω·mm²)</b></div>'
+            + '<div class="doc-spec-cell"><span>Max. Leitungswiderstand R<sub>max</sub></span><b style="color:#B91C1C;">0,02 Ω</b></div>'
+            + '</div></div>' : '')
+        + '<div class="svg-box is-din">'
+        + diagHead('din', 'Leitungs-Ersatzschaltbild: Hin- & Rückleiter')
+        + dinE5Svg(docSeen)
         + '<div style="display:flex;justify-content:center;gap:0.65rem;flex-wrap:wrap;margin-top:0.55rem;padding-top:0.5rem;border-top:1.5px dashed #CBD5E1;">'
         + [['1,25 mm²',false],['2,5 mm²',true],['4,0 mm²',false]].map(x =>
             '<span class="ds-chip" style="' + (done && x[1] ? 'background:#DCFCE7;border-color:#16A34A;color:#15803D;' : '') + '">🧵 Kupferrolle ' + x[0] + (done && x[1] ? ' ✓ GEWÄHLT' : '') + '</span>'
@@ -7879,10 +8754,10 @@
         + '</div></div>';
       renderSimpleExtra(el, {
         k: 'E.5', tier: 'Gold', coins: 90, title: 'Turbo-Kabelrolle (Hin & Rück)',
-        ds: ['Einfache Länge l = 1,4 m (Hin+Rück!)', 'γ = 56 m/(Ω·mm²)', 'R_max = 0,02 Ω', 'R = ' + frac('2 · l','γ · A')],
+        ds: [],
         heroHtml: '<div class="svg-box" style="margin-bottom:0.6rem;">' + smartImg('krimi_kabelrolle', 'Kupfer-Kabelrollen im Werkstatt-Regal', kabelFb, 'ratio-16-9') + '</div>',
         artifactHtml: harnessHtml,
-        q: '<b>Kabelbrand-Alarm in Halle 4:</b> Beim ersten Booster-Probelauf ist Kevins dünner Klingeldraht geschmolzen! Berechne für Onkel Ronnie den nötigen Mindest-Leitungsquerschnitt <b>A</b> in <b>mm²</b> für das neue Turbo-Kupferkabel (Hin- und Rückleiter beachten!):',
+        q: '<b>Kabelbrand-Alarm in Halle 4:</b> Beim ersten Booster-Probelauf ist Kevins dünner Klingeldraht geschmolzen! Lies die Vorgaben im Kabel-Lieferschein ab und berechne für Onkel Ronnie den nötigen Mindest-Leitungsquerschnitt <b>A</b> in <b>mm²</b> für das neue Turbo-Kupferkabel (Hin- und Rückleiter beachten!):',
         lbl: 'A', ans: 2.5, unit: 'mm²', err: 'Denk an Faktor 2 im Zähler (Hin- & Rückleiter) und hole A aus dem Nenner!',
         act: '🔌 2,5-mm²-Kupferrolle aus dem Regal ziehen!', payoff: 'Ronnie: „Strom hin UND zurück mitgedacht – stabiler Respekt!“'
       });
@@ -7903,6 +8778,7 @@
 
     function openDrawer(type) {
       stopInteractiveTimers();
+      clearImpulseTimer();
       fridgeInspect = null;
       fridgeMsg = '';
       puddingAnim = false;
@@ -7918,6 +8794,7 @@
       stopInteractiveTimers();
       activeDrawer = null;
       document.getElementById('drawer-wrap').classList.add('hidden');
+      if (S.view === 'task' && !isAnyModalOpen()) scheduleTaskImpulse(S.taskKey);
     }
 
     function renderDrawer() {
@@ -8294,7 +9171,7 @@
       return {
         studentId: S.studentCode || '',
         exportedAt: new Date().toISOString(),
-        version: '7.5',
+        version: '7.6',
         coins: S.coins,
         earnedCoins: S.earnedCoins || 0,
         rr67Bonus: !!S.rr67Bonus,
@@ -9818,11 +10695,15 @@
       mgRadarHolding = false;
       sortMap = {}; puzzleSeq = []; e2Picks = []; mcPick = null; safetySeq = []; gagIdx = {}; buzzerClicks = [];
       activeLoupe = null; showChapterScene = false; f1LastSeg = 0; demoVolt33 = 36; transferWrong = {};
+      impulseShown = {}; briefStep = {}; briefForceOpen = null; docOpenState = {}; log12Draft = { uGes: '', uLed: '', iSoll: '' };
+      checklistOpenState = {}; backjumpOpen = {}; kevinWrong = {};
+      document.querySelectorAll('.chapter-splash-backdrop').forEach(el => el.remove());
       Object.keys(transferDraft).forEach(k => delete transferDraft[k]);
       Object.keys(kevinDraft).forEach(k => delete kevinDraft[k]);
       Object.keys(coolCounts).forEach(k => delete coolCounts[k]);
       Object.keys(numSpamTimes).forEach(k => delete numSpamTimes[k]);
       closeDrawer();
+      clearTimers();
       render();
       showToast('Werkstatt zurückgesetzt!');
     }
@@ -9896,6 +10777,7 @@
       closeDrawer();
       ensureSprintBg();
       sprintOpen = true;
+      clearImpulseTimer();
       sp = createSprintState();
       sprintKeys.left = sprintKeys.right = sprintKeys.down = sprintKeys.up = false;
       document.getElementById('sprint-overlay').classList.remove('hidden');
@@ -9911,6 +10793,7 @@
       sprintKeys.left = sprintKeys.right = sprintKeys.down = sprintKeys.up = false;
       const ov = document.getElementById('sprint-overlay');
       if (ov) ov.classList.add('hidden');
+      if (S.view === 'task' && !isAnyModalOpen()) scheduleTaskImpulse(S.taskKey);
     }
 
     function startSprintRun() {
@@ -11033,6 +11916,7 @@
       ensureWsurfBg();
       wireWsurfTouchControls();
       wsurfOpen = true;
+      clearImpulseTimer();
       wsurfShopOpen = false;
       const shOv = document.getElementById('wsurf-shop-overlay');
       if (shOv) shOv.classList.add('hidden');
@@ -11050,6 +11934,7 @@
       wsurfShopOpen = false;
       const ov = document.getElementById('wsurf-overlay');
       if (ov) ov.classList.add('hidden');
+      if (S.view === 'task' && !isAnyModalOpen()) scheduleTaskImpulse(S.taskKey);
     }
 
     function toggleWsurfShop() {
@@ -13607,7 +14492,7 @@
       }
     };
   </script>
-  <script src="ecu_content.js?v=7.5"></script>
-  <script src="ecu_highlight.js?v=7.5"></script>
+  <script src="ecu_content.js?v=7.6"></script>
+  <script src="ecu_highlight.js?v=7.6"></script>
 </body>
 </html>

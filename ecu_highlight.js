@@ -37,7 +37,13 @@
   let m1PlugAnim = false;
   let m4VaultJustUnlocked = false;
   let localAudioCtx = null;
-  let briefingCollapsed = false;
+  let ecuBriefStep = 0;
+  let ecuBriefOpen = false;
+  let ecuImpulseShown = {};
+  let ecuImpulseTimer = null;
+  let ecuImpulseActiveMid = null;
+  let ecuImpulseElapsedMs = 0;
+  let ecuImpulseLastTick = 0;
   let obdState = null;       // { code, title, bodyHtml, isSymptomOnly }
   let collisionState = null; // { name, icon, hitHtml }
   let radioMsg = '';
@@ -282,6 +288,7 @@
     const st = getS();
     if (!st) return null;
     if (!st.done || typeof st.done !== 'object') st.done = {};
+    if (!st.sub || typeof st.sub !== 'object') st.sub = {};
     if (!st.owned || typeof st.owned !== 'object') st.owned = {};
     if (typeof st.plainLang !== 'boolean') st.plainLang = false;
     if (st.probeMode !== 'arcade' && st.probeMode !== 'autopilot') st.probeMode = 'arcade';
@@ -331,6 +338,14 @@
       ));
       st.ecu.faultTriggered[mid] = !!(st.ecu.faultTriggered[mid] || st.done[mid] || att > 0 || hasClue || hasDraft);
     });
+    const hasEcuProgress = ECU_KEYS.some(mid =>
+      !!st.done[mid]
+      || !!st.ecu.faultTriggered[mid]
+      || ((st.diag && st.diag[mid] && Number(st.diag[mid].attempts || 0)) > 0)
+    ) || Object.keys(st.ecu.clues || {}).length > 0;
+    if (hasEcuProgress && !st.sub['brief_ecu']) {
+      st.sub['brief_ecu'] = true;
+    }
     return st;
   }
 
@@ -423,6 +438,8 @@
     const totalAura = baseAura + profiAura;
 
     st.done[mid] = true;
+    delete ecuImpulseShown[mid];
+    if (ecuImpulseActiveMid === mid) clearEcuImpulseTimer();
     st.coins += coins;
     addEarnedCoins(coins);
     st.aura += totalAura;
@@ -600,8 +617,8 @@
           ok: false,
           errorKey: 'm3_lenPending',
           obdHtml: st.plainLang
-            ? '<b>Dein Term aus Schritt 2 stimmt!</b> Rechne jetzt bei Schritt 3 noch die Kabellänge für <b>a = 5 cm</b> aus.'
-            : '<b>OBD E03:</b> Dein korrigierter Term sitzt! Berechne jetzt bei Schritt 3 noch die echte Kabellänge für <b>a = 5 cm</b>.'
+            ? '<b>Dein Term aus Schritt 2 stimmt!</b> Rechne jetzt bei Schritt 3 noch die Kabellänge für Emilios gemessenes Rahmenmaß <b>a</b> (siehe Handbuch-Skizze) aus.'
+            : '<b>OBD E03:</b> Dein korrigierter Term sitzt! Berechne jetzt bei Schritt 3 noch die echte Kabellänge für Emilios gemessenes Rahmenmaß <b>a</b> (siehe Handbuch-Skizze).'
         };
       }
       const lUnitErr = safeUnitMismatch(lenRaw, 'cm');
@@ -701,6 +718,10 @@
     ecuDriveKeys.left = false;
     ecuDriveKeys.right = false;
     ecuDriveKeys.down = false;
+    const st = getS();
+    if (!st || st.view !== 'ecu') {
+      clearEcuImpulseTimer();
+    }
   }
 
   function buildTrackObstacles(maxMeter, startMeter) {
@@ -773,7 +794,9 @@
     if (modal) modal.remove();
     const hadFault = !!(obdState && !obdState.isSymptomOnly) || !!obdState || !!justUnlockedModuleId;
     if (justUnlockedModuleId) {
-      briefingCollapsed = true;
+      const st = ensureEcuState();
+      if (st && st.sub) st.sub['brief_ecu'] = true;
+      ecuBriefOpen = false;
       justUnlockedModuleId = null;
     }
     renderEcuIntoActiveHost();
@@ -1888,6 +1911,182 @@
     }
   }
 
+  function getEcuImpulseDelayMs() {
+    return (typeof window.__RONNIE_IMPULSE_MS === 'number' && window.__RONNIE_IMPULSE_MS >= 0)
+      ? window.__RONNIE_IMPULSE_MS
+      : 30000;
+  }
+
+  function clearEcuImpulseTimer() {
+    if (ecuImpulseTimer) {
+      clearInterval(ecuImpulseTimer);
+      ecuImpulseTimer = null;
+    }
+    ecuImpulseActiveMid = null;
+    ecuImpulseElapsedMs = 0;
+    ecuImpulseLastTick = 0;
+  }
+
+  function renderEcuImpulseHtml(mid, st) {
+    const plain = !!(st && st.plainLang);
+    const nudges = {
+      'M.1': {
+        normal: 'Orientiere dich zuerst oben an den beiden Bild-Indizien (Typenschild & Notiz): Welche Größe dreht sich häufiger als die andere? Prüfe deine Idee anschließend in einem der beiden Lernwege direkt darunter.',
+        plain: 'Schau zuerst oben beide Bilder an. Überlege: Welche Zahl muss größer sein – Motor oder Rad? Teste deine Idee danach direkt in den Lernwegen darunter.'
+      },
+      'M.2': {
+        normal: 'Schau zuerst in die Platinenansicht oben: Wie hängen die gleichen Zell-Symbole und das feste Stützmodul zusammen, und welche Einheit erwartet die ECU beim Balancer-Strom? Die gekoppelte Balken-Waage hilft dir beim Prüfen.',
+        plain: 'Schau zuerst oben in die Bilder zur Batterie-Platine und zum Aufkleber. Achte auf gleiche Buchstaben und auf die richtige Einheit für den Strom.'
+      },
+      'M.3': {
+        normal: 'Vergleiche oben zuerst das Werkstatthandbuch mit Kevins ECU-Ausdruck: Schau dir beide Klammern getrennt an (Faktor vor der Klammer und Vorzeichen vor der zweiten Klammer) und prüfe deinen Term mit einer eigenen Testzahl.',
+        plain: 'Vergleiche oben das Handbuch mit Kevins Zettel. Prüfe beide Klammern einzeln und teste deinen Term mit einer eigenen Zahl.'
+      },
+      'M.4': {
+        normal: 'Für das erste Schloss brauchst du deine drei gesammelten Kennwerte vom Notiz-Klemmbrett oben. Danach hilft dir beim Prüfen der Formelkarten eine gemeinsame Testprobe statt Raten.',
+        plain: 'Für das Schloss brauchst du deine 3 Werte vom Klemmbrett oben. Danach kannst du die Formelkarten mit einem gemeinsamen Zahlen-Beispiel prüfen.'
+      }
+    };
+    const msgObj = nudges[mid] || nudges['M.1'];
+    const msg = plain ? msgObj.plain : msgObj.normal;
+    return '<div class="ecu-delayed-impulse" role="status">'
+      + '<div class="ecu-delayed-impulse-head">'
+      + '<span>💡 Kleiner Werkstatt-Impuls</span>'
+      + '<button type="button" class="btn ecu-impulse-btn" onclick="ECUHighlight.openHintsForActive()">💡 Schrittweise Tipps öffnen</button>'
+      + '</div>'
+      + '<div class="ecu-delayed-impulse-body">' + escHtml(msg) + '</div>'
+      + '</div>';
+  }
+
+  function bindEcuImpulseInteractions(card) {
+    if (!card || card.__ecuImpulseBound) return;
+    card.__ecuImpulseBound = true;
+    const onInteract = function (ev) {
+      if (ev && ev.target && ev.target.closest && ev.target.closest('#ecu-delayed-impulse-slot')) return;
+      if (!ecuImpulseActiveMid || ecuImpulseShown[ecuImpulseActiveMid]) return;
+      ecuImpulseElapsedMs = 0;
+      ecuImpulseLastTick = Date.now();
+    };
+    card.addEventListener('input', onInteract);
+    card.addEventListener('change', onInteract);
+    card.addEventListener('click', onInteract);
+  }
+
+  function syncEcuImpulseTimer(mid, st) {
+    if (!st || st.view !== 'ecu' || !(st.sub && st.sub['brief_ecu']) || ecuBriefOpen || !ECU_KEYS.includes(mid) || st.done[mid] || !isModuleFaultUnlocked(st, mid)) {
+      clearEcuImpulseTimer();
+      return;
+    }
+    const att = (st.diag && st.diag[mid] && Number(st.diag[mid].attempts || 0)) || 0;
+    if (att >= 2) {
+      ecuImpulseShown[mid] = true;
+    }
+    if (ecuImpulseShown[mid]) {
+      clearEcuImpulseTimer();
+      const slot = document.getElementById('ecu-delayed-impulse-slot');
+      if (slot && !slot.innerHTML) slot.innerHTML = renderEcuImpulseHtml(mid, st);
+      return;
+    }
+    if (ecuImpulseTimer && ecuImpulseActiveMid === mid) {
+      return;
+    }
+    clearEcuImpulseTimer();
+    ecuImpulseActiveMid = mid;
+    ecuImpulseElapsedMs = 0;
+    ecuImpulseLastTick = Date.now();
+    const delayMs = getEcuImpulseDelayMs();
+    const tickMs = Math.max(25, Math.min(250, Math.floor(delayMs / 6) || 25));
+    ecuImpulseTimer = setInterval(function () {
+      const curSt = getS();
+      const now = Date.now();
+      if (!curSt || curSt.view !== 'ecu' || !(curSt.sub && curSt.sub['brief_ecu']) || ecuBriefOpen || !ECU_KEYS.includes(mid) || curSt.done[mid] || !isModuleFaultUnlocked(curSt, mid)) {
+        clearEcuImpulseTimer();
+        return;
+      }
+      const isDrawerOpen = (typeof activeDrawer !== 'undefined' && activeDrawer !== null);
+      if (driveModalOpen || isDrawerOpen || document.hidden) {
+        ecuImpulseLastTick = now;
+        return;
+      }
+      ecuImpulseElapsedMs += Math.max(0, now - ecuImpulseLastTick);
+      ecuImpulseLastTick = now;
+      if (ecuImpulseElapsedMs >= getEcuImpulseDelayMs()) {
+        ecuImpulseShown[mid] = true;
+        clearEcuImpulseTimer();
+        const slot = document.getElementById('ecu-delayed-impulse-slot');
+        if (slot && !slot.innerHTML) {
+          slot.innerHTML = renderEcuImpulseHtml(mid, curSt);
+        }
+      }
+    }, tickMs);
+  }
+
+  function renderEcuBriefingDeckHtml(content, st) {
+    const step = Math.max(0, Math.min(2, Number(ecuBriefStep) || 0));
+    const alreadyUnlocked = isModuleFaultUnlocked(st, activeModuleId) || ecuAllDone();
+    const bannerFb = '<svg viewBox="0 0 460 150" width="100%"><rect width="460" height="150" rx="8" fill="#FEF9C3" stroke="#18181B" stroke-width="2.5"/><text x="230" y="66" font-size="18" font-weight="900" text-anchor="middle">🛠️ PROBEFAHRT HINTER HALLE 4</text><text x="230" y="96" font-size="12" font-weight="700" fill="#52525B" text-anchor="middle">Testen, ob Kevins Bordcomputer wirklich hält!</text></svg>';
+
+    let cardHtml = '';
+    if (step === 0) {
+      const d0 = content.briefing.introDialog[0];
+      cardHtml = '<h2>' + escHtml(txt(content.briefing.title)) + '</h2>'
+        + '<div class="chapter-banner"><div class="chapter-banner-media">'
+        + (typeof smartImg === 'function' ? smartImg('ecu_generalprobe_banner', txt(content.briefing.title), bannerFb, 'ratio-16-9') : bannerFb)
+        + '</div><div class="chapter-caption">' + escHtml(txt(content.briefing.bannerCaption)) + '</div></div>'
+        + (d0
+            ? '<div class="ecu-dialog-row is-' + d0.speaker + '" style="margin-top:0.65rem;">'
+              + (typeof avatarHtml === 'function' ? avatarHtml(d0.speaker, true) : '')
+              + '<div><b>' + (d0.speaker === 'ronnie' ? 'Raketen-Ronnie' : 'Emilio') + ':</b> ' + txt(d0) + '</div></div>'
+            : '');
+    } else if (step === 1) {
+      const dRest = content.briefing.introDialog.slice(1);
+      cardHtml = '<h2 style="margin-bottom:0.55rem;">So läuft die Probefahrt hinter Halle 4</h2>'
+        + '<div class="ecu-dialog-stack">'
+        + dRest.map(d =>
+            '<div class="ecu-dialog-row is-' + d.speaker + '">'
+            + (typeof avatarHtml === 'function' ? avatarHtml(d.speaker, true) : '')
+            + '<div><b>' + (d.speaker === 'ronnie' ? 'Raketen-Ronnie' : 'Emilio') + ':</b> ' + txt(d) + '</div></div>'
+          ).join('')
+        + '</div>';
+    } else {
+      cardHtml = '<h2 style="margin-bottom:0.55rem;">' + escHtml(txt(content.briefing.rulesBox.title)) + '</h2>'
+        + '<div class="ecu-briefing-grid">'
+        + '<div class="ecu-rules-box"><ul>'
+        + content.briefing.rulesBox.items.map((it, i) => '<li><span class="ecu-rule-dot">' + (i + 1) + '</span><span>' + txt(it) + '</span></li>').join('')
+        + '</ul></div>'
+        + '<div class="ecu-partner-box"><b>🤝 ' + escHtml(txt(content.briefing.partnerHint.title)) + '</b><span>' + txt(content.briefing.partnerHint.text) + '</span></div>'
+        + '</div>';
+    }
+
+    const dotsHtml = [0, 1, 2].map(i =>
+      '<span class="ecu-brief-dot' + (i === step ? ' is-active' : (i < step ? ' is-done' : '')) + '"></span>'
+    ).join('');
+
+    const navRight = step < 2
+      ? '<button type="button" class="btn btn-y ecu-brief-nav-btn" onclick="ECUHighlight.nextBriefStep()">Weiter →</button>'
+      : (alreadyUnlocked
+          ? '<button type="button" class="btn btn-g ecu-brief-nav-btn" onclick="ECUHighlight.finishBriefing(false)">✓ Weiter zur Aufgabe</button>'
+          : '<button type="button" class="btn btn-g ecu-brief-nav-btn" onclick="ECUHighlight.finishBriefing(true)">🚀 Testfahrt starten</button>');
+
+    return '<div class="panel ecu-brief-deck">'
+      + '<div class="ecu-brief-top">'
+      + '<div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">'
+      + '<span class="comic-tag" style="margin-bottom:0;">Probefahrt hinter Halle 4</span>'
+      + '<span class="ecu-brief-step-pill">Schritt ' + (step + 1) + ' / 3</span>'
+      + '</div>'
+      + '<button type="button" class="btn ecu-brief-skip" onclick="ECUHighlight.skipBriefing()">Überspringen ✕</button>'
+      + '</div>'
+      + '<div class="ecu-brief-card-body">' + cardHtml + '</div>'
+      + '<div class="ecu-brief-footer">'
+      + '<div class="ecu-brief-dots" aria-hidden="true">' + dotsHtml + '</div>'
+      + '<div class="ecu-brief-nav">'
+      + (step > 0 ? '<button type="button" class="btn ecu-brief-nav-btn" onclick="ECUHighlight.prevBriefStep()">← Zurück</button>' : '')
+      + navRight
+      + '</div>'
+      + '</div>'
+      + '</div>';
+  }
+
   function renderEcuView(app) {
     const st = ensureEcuState();
     syncEcuHints();
@@ -1929,33 +2128,19 @@
         + '</div>'
       + '</div></div>';
 
-    // Briefing (einklappbar)
-    html += '<div class="panel">'
-      + '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">'
-      + '<span class="comic-tag">' + (allDone ? 'Probefahrt bestanden (4/4 Störungen behoben)' : 'Probefahrt hinter Halle 4') + '</span>'
-      + '<button type="button" class="btn" style="padding:0.25rem 0.6rem;font-size:0.76rem;" onclick="ECUHighlight.toggleBriefing()">' + (briefingCollapsed ? 'Briefing einblenden ▼' : 'Briefing ausblenden ▲') + '</button>'
-      + '</div>';
-    if (!briefingCollapsed) {
-      const bannerFb = '<svg viewBox="0 0 460 150" width="100%"><rect width="460" height="150" rx="8" fill="#FEF9C3" stroke="#18181B" stroke-width="2.5"/><text x="230" y="66" font-size="18" font-weight="900" text-anchor="middle">🛠️ PROBEFAHRT HINTER HALLE 4</text><text x="230" y="96" font-size="12" font-weight="700" fill="#52525B" text-anchor="middle">Testen, ob Kevins Bordcomputer wirklich hält!</text></svg>';
-      html += '<h2>' + escHtml(txt(content.briefing.title)) + '</h2>'
-        + '<div class="chapter-banner"><div class="chapter-banner-media">'
-        + (typeof smartImg === 'function' ? smartImg('ecu_generalprobe_banner', txt(content.briefing.title), bannerFb, 'ratio-16-9') : bannerFb)
-        + '</div><div class="chapter-caption">' + escHtml(txt(content.briefing.bannerCaption)) + '</div></div>'
-        + '<div class="ecu-dialog-stack">'
-        + content.briefing.introDialog.map(d =>
-            '<div class="ecu-dialog-row is-' + d.speaker + '">'
-            + (typeof avatarHtml === 'function' ? avatarHtml(d.speaker, true) : '')
-            + '<div><b>' + (d.speaker === 'ronnie' ? 'Raketen-Ronnie' : 'Emilio') + ':</b> ' + txt(d) + '</div></div>'
-          ).join('')
-        + '</div>'
-        + '<div class="ecu-briefing-grid">'
-        + '<div class="ecu-rules-box"><b>' + escHtml(txt(content.briefing.rulesBox.title)) + '</b><ul>'
-        + content.briefing.rulesBox.items.map((it, i) => '<li><span class="ecu-rule-dot">' + (i + 1) + '</span><span>' + txt(it) + '</span></li>').join('')
-        + '</ul></div>'
-        + '<div class="ecu-partner-box"><b>🤝 ' + escHtml(txt(content.briefing.partnerHint.title)) + '</b><span>' + txt(content.briefing.partnerHint.text) + '</span></div>'
-        + '</div>';
+    const showBriefDeck = !(st.sub && st.sub['brief_ecu']) || ecuBriefOpen;
+    if (showBriefDeck) {
+      clearEcuImpulseTimer();
+      html += renderEcuBriefingDeckHtml(content, st);
+      app.innerHTML = html;
+      return;
     }
-    html += '</div>';
+
+    // Kompakte 1-Zeilen-Kopfzeile nach abgeschlossenem Briefing
+    html += '<div class="ecu-brief-slim-bar">'
+      + '<span class="comic-tag" style="margin-bottom:0;">' + (allDone ? 'Probefahrt bestanden (4/4 Störungen behoben)' : 'Probefahrt hinter Halle 4') + '</span>'
+      + '<button type="button" class="btn ecu-brief-replay-btn" onclick="ECUHighlight.openBriefing()">📖 Story nochmal ansehen</button>'
+      + '</div>';
 
     // 2.000-m-Teststrecke (kompakter Fortschritts-Streifen; Probefahrt öffnet sich beim Testen)
     html += renderCompactTrackStripHtml(content, st);
@@ -2188,6 +2373,7 @@
     if (!st || !mod) return;
 
     if (!isModuleFaultUnlocked(st, mid)) {
+      clearEcuImpulseTimer();
       const secIdx = Math.max(0, ECU_KEYS.indexOf(mid));
       const startM = secIdx * 500;
       const targetM = (secIdx + 1) * 500;
@@ -2211,6 +2397,10 @@
     }
 
     const done = !!st.done[mid];
+    const attCnt = (st.diag && st.diag[mid] && Number(st.diag[mid].attempts || 0)) || 0;
+    if (!done && attCnt >= 2) {
+      ecuImpulseShown[mid] = true;
+    }
     const profiActive = !!st.ecu.selfCheck[mid];
     const curPath = st.ecu.paths[mid] || 'probier';
 
@@ -2283,7 +2473,11 @@
         : '<div style="margin-top:0.95rem;display:flex;flex-wrap:wrap;gap:0.55rem;align-items:center;">'
           + '<button type="button" class="btn btn-g btn-lg" onclick="ECUHighlight.startDrive(true)">🚀 Übernehmen &amp; testen (ab ' + (ECU_KEYS.indexOf(mid) * 500) + ' m)</button>'
           + '<span style="font-size:0.78rem;font-weight:700;color:var(--muted);">Erst selbst prüfen (+35 Aura Selbsttest-Bonus), dann auf der Teststrecke prüfen!</span>'
-          + '</div>');
+          + '</div>'
+          + '<div id="ecu-delayed-impulse-slot">' + (ecuImpulseShown[mid] ? renderEcuImpulseHtml(mid, st) : '') + '</div>');
+
+    bindEcuImpulseInteractions(card);
+    syncEcuImpulseTimer(mid, st);
   }
 
   function renderStrukCheckHtml(mid, pStr, dr) {
@@ -2522,7 +2716,7 @@
     if (partAOk) {
       inputsHtml += '<div class="fb fb-ok" style="padding:0.45rem 0.7rem;font-size:0.84rem;margin:0;">✓ <b>(a)</b> Einheitliche Zellspannung gelöst: <b>x = 10 V</b> (10 + 10 + 10 + 6 = 36 V)</div>';
     } else {
-      inputsHtml += '<div style="font-weight:900;font-size:0.88rem;">(a) Einheitliche Zellspannung in <code>x + x + x + 6 = 36</code>:</div>'
+      inputsHtml += '<div style="font-weight:900;font-size:0.88rem;">(a) Einheitliche Zellspannung <b>x</b> laut Zellenblock (in V):</div>'
         + '<div class="input-row"><label><b>x =</b></label>'
         + '<input type="text" inputmode="decimal" aria-label="Zellspannung x in Volt" id="ecu-m2-x" value="' + escHtml(dr.xRaw) + '" placeholder="Zahl in V" oninput="ECUHighlight.m2Input(\'xRaw\', this.value)" onkeydown="if(event.key===\'Enter\') ECUHighlight.m2CheckPartA()" />'
         + '<span class="unit">V</span>'
@@ -2548,7 +2742,7 @@
 
     if (partBOk) {
       inputsHtml += '<div style="margin-top:0.8rem;padding-top:0.75rem;border-top:2px solid var(--ink);">'
-        + '<div style="font-weight:900;font-size:0.88rem;">(c) Balancer-Strom <code>I_bal = 250 mA</code> in Ampere (A):</div>'
+        + '<div style="font-weight:900;font-size:0.88rem;">(c) Balancer-Strom laut Platinen-Aufkleber in Ampere (A):</div>'
         + '<div class="input-row"><label><b>I<sub>bal</sub> =</b></label>'
         + '<input type="text" inputmode="decimal" aria-label="Balancer-Strom I_bal in Ampere" id="ecu-m2-i" value="' + escHtml(done ? '0,25' : dr.iRaw) + '" placeholder="Zahl in A" ' + (done ? 'disabled' : '') + ' oninput="ECUHighlight.m2Input(\'iRaw\', this.value)" onkeydown="if(event.key===\'Enter\') ECUHighlight.startDrive(true)" />'
         + '<span class="unit">A</span></div></div></div>';
@@ -2682,12 +2876,12 @@
 
     if (termDone) {
       stepsHtml += '<div style="margin-top:0.8rem;padding-top:0.75rem;border-top:2px solid var(--ink);">'
-        + '<div style="font-weight:900;font-size:0.88rem;">(3) Echte Sensorkabel-Länge für Emilios Maß <code>a = 5 cm</code>:</div>'
-        + '<div class="input-row"><label><b>L(5) =</b></label>'
-        + '<input type="text" inputmode="decimal" aria-label="Sensorkabel-Länge L(5) in cm" id="ecu-m3-len" value="' + escHtml(done ? '20' : dr.lenRaw) + '" placeholder="Zahl in cm" ' + (done ? 'disabled' : '') + ' oninput="ECUHighlight.m3Input(\'lenRaw\', this.value)" onkeydown="if(event.key===\'Enter\') ECUHighlight.startDrive(true)" />'
+        + '<div style="font-weight:900;font-size:0.88rem;">(3) Echte Sensorkabel-Länge für Emilios gemessenes Rahmenmaß <b>a</b> (siehe Handbuch-Skizze):</div>'
+        + '<div class="input-row"><label><b>L(a) =</b></label>'
+        + '<input type="text" inputmode="decimal" aria-label="Sensorkabel-Länge L(a) in cm" id="ecu-m3-len" value="' + escHtml(done ? '20' : dr.lenRaw) + '" placeholder="Zahl in cm" ' + (done ? 'disabled' : '') + ' oninput="ECUHighlight.m3Input(\'lenRaw\', this.value)" onkeydown="if(event.key===\'Enter\') ECUHighlight.startDrive(true)" />'
         + '<span class="unit">cm</span></div></div>';
     } else {
-      stepsHtml += '<div class="ecu-locked-substep">🔒 Schritt (3) zur Kabellänge <b>L(5)</b> schaltet sich direkt frei, sobald dein vereinfachter Term in Schritt (2) stimmt.</div>';
+      stepsHtml += '<div class="ecu-locked-substep">🔒 Schritt (3) zur Kabellänge <b>L(a)</b> schaltet sich direkt frei, sobald dein vereinfachter Term in Schritt (2) stimmt.</div>';
     }
 
     stepsHtml += '</div>';
@@ -3243,9 +3437,10 @@
       m2ScaleFb = null;
       st.view = 'ecu';
       st.taskKey = activeModuleId;
-      briefingCollapsed = Object.keys(st.ecu.clues || {}).length > 0
-        || ECU_KEYS.some(k => st.done[k])
-        || isModuleFaultUnlocked(st, activeModuleId);
+      if (!st.sub['brief_ecu']) {
+        ecuBriefStep = 0;
+        ecuBriefOpen = false;
+      }
       safeSave();
       if (typeof render === 'function') render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3258,6 +3453,7 @@
     openDebriefing: function () {
       const st = ensureEcuState();
       if (!st) return;
+      clearEcuImpulseTimer();
       stopTestDrive();
       st.view = 'debrief';
       safeSave();
@@ -3266,6 +3462,7 @@
     },
 
     exitToHub: function () {
+      clearEcuImpulseTimer();
       stopTestDrive();
       if (typeof go === 'function') go('hub');
     },
@@ -3338,7 +3535,10 @@
       activeGlossId = null;
       m1PlugAnim = false;
       m4VaultJustUnlocked = false;
-      briefingCollapsed = false;
+      ecuBriefStep = 0;
+      ecuBriefOpen = false;
+      ecuImpulseShown = {};
+      clearEcuImpulseTimer();
       obdState = null;
       collisionState = null;
       radioMsg = '';
@@ -3423,9 +3623,62 @@
     resumeDrive: resumeDrive,
 
     toggleBriefing: function () {
-      briefingCollapsed = !briefingCollapsed;
+      const st = ensureEcuState();
+      if (!st) return;
+      if (!(st.sub && st.sub['brief_ecu']) || ecuBriefOpen) {
+        st.sub['brief_ecu'] = true;
+        ecuBriefOpen = false;
+        ecuBriefStep = 0;
+      } else {
+        ecuBriefOpen = true;
+        ecuBriefStep = 0;
+      }
+      safeSave();
       safePlay('click');
       renderEcuIntoActiveHost();
+    },
+
+    openBriefing: function () {
+      ecuBriefOpen = true;
+      ecuBriefStep = 0;
+      clearEcuImpulseTimer();
+      safePlay('click');
+      renderEcuIntoActiveHost();
+    },
+
+    nextBriefStep: function () {
+      ecuBriefStep = Math.min(2, (Number(ecuBriefStep) || 0) + 1);
+      safePlay('click');
+      renderEcuIntoActiveHost();
+    },
+
+    prevBriefStep: function () {
+      ecuBriefStep = Math.max(0, (Number(ecuBriefStep) || 0) - 1);
+      safePlay('click');
+      renderEcuIntoActiveHost();
+    },
+
+    skipBriefing: function () {
+      const st = ensureEcuState();
+      if (st && st.sub) st.sub['brief_ecu'] = true;
+      ecuBriefOpen = false;
+      ecuBriefStep = 0;
+      safeSave();
+      safePlay('click');
+      renderEcuIntoActiveHost();
+    },
+
+    finishBriefing: function (startDriveToo) {
+      const st = ensureEcuState();
+      if (st && st.sub) st.sub['brief_ecu'] = true;
+      ecuBriefOpen = false;
+      ecuBriefStep = 0;
+      safeSave();
+      safePlay('click');
+      renderEcuIntoActiveHost();
+      if (startDriveToo && st && !isModuleFaultUnlocked(st, activeModuleId)) {
+        startTestDrive(false);
+      }
     },
 
     selectModule: function (mid) {
@@ -3437,6 +3690,7 @@
         renderEcuIntoActiveHost();
         return;
       }
+      clearEcuImpulseTimer();
       stopTestDrive();
       if (typeof clearHintTimerOnly === 'function') clearHintTimerOnly();
       pendingSubmit = false;
@@ -3461,7 +3715,8 @@
         activeClueZoomId = null;
       } else {
         activeClueId = cid;
-        briefingCollapsed = true;
+        if (st.sub) st.sub['brief_ecu'] = true;
+        ecuBriefOpen = false;
         const content = C();
         const mod = content && content.modules && content.modules[activeModuleId];
         const cl = mod && mod.clues && mod.clues.find(x => x.id === cid);
@@ -3849,7 +4104,7 @@
       if (dr.termSolved) {
         obdState = null;
         safePlay('ok');
-        safeToast('✓ Term sitzt! Schritt (3) zur Kabellänge L(5) ist jetzt frei.');
+        safeToast('✓ Term sitzt! Schritt (3) zur Kabellänge ist jetzt frei.');
       } else {
         safePlay('err');
         obdState = { code: 'E03', title: 'OBD E03 · Klammerterm prüfen', bodyHtml: res.obdHtml };
