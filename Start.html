@@ -735,6 +735,151 @@
     }
     .bin:hover { background: #EFF6FF; }
 
+    /* Heft-Schreibweise für die Gleichungs-Waage (3.2a) */
+    .eq-board {
+      background: #FFFDF7;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 0.85rem 0.9rem;
+      margin: 0.7rem 0;
+      box-shadow: var(--shadow-sm);
+    }
+    .eq-board.solved {
+      background: #F0FDF4;
+      border-color: var(--green);
+    }
+    .eq-board-title {
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: var(--muted);
+      margin-bottom: 0.55rem;
+    }
+    .eq-board.solved .eq-board-title {
+      color: #14532D;
+    }
+    .eq-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .eq-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(98px, 0.75fr);
+      align-items: stretch;
+      gap: 0.45rem;
+    }
+    .eq-lhs {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-height: 52px;
+      padding: 0.42rem 0.7rem;
+      border-radius: 10px;
+      font-family: var(--mono);
+      font-size: 1.02rem;
+      font-weight: 900;
+      background: #FFFFFF;
+      border: 2.5px solid var(--ink);
+      min-width: 0;
+    }
+    .eq-lhs.is-start {
+      background: #EFF6FF;
+      border-color: #1D4ED8;
+      color: #1E3A8A;
+    }
+    .eq-lhs.is-final-ok {
+      background: #DCFCE7;
+      border-color: #15803D;
+      color: #14532D;
+    }
+    .eq-tag {
+      font-family: var(--sans, system-ui, sans-serif);
+      font-size: 0.66rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 0.12rem 0.42rem;
+      border-radius: 999px;
+      border: 1.5px solid currentColor;
+      background: rgba(255, 255, 255, 0.85);
+      flex-shrink: 0;
+    }
+    .eq-op-wrap {
+      display: flex;
+      align-items: center;
+      padding-left: 0.55rem;
+      border-left: 3px solid var(--ink);
+      min-height: 52px;
+    }
+    .eq-op-wrap.is-empty-col {
+      border-left-color: transparent;
+    }
+    .eq-slot {
+      width: 100%;
+      min-height: 48px;
+      border: 2.5px dashed #94A3B8;
+      border-radius: 9px;
+      background: #F8FAFC;
+      color: #64748B;
+      font-family: var(--mono);
+      font-size: 0.94rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.35rem 0.5rem;
+      cursor: default;
+      text-align: center;
+    }
+    .eq-slot.is-next {
+      border-color: #2563EB;
+      background: #EFF6FF;
+      color: #1D4ED8;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
+    }
+    .eq-slot.is-filled {
+      border-style: solid;
+      border-color: var(--ink);
+      background: #FEF9C3;
+      color: var(--ink);
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .eq-slot.is-filled:hover {
+      background: #FEF08A;
+    }
+    .eq-op-text {
+      font-family: var(--mono);
+      font-size: 1.02rem;
+      font-weight: 900;
+      color: #1D4ED8;
+      white-space: nowrap;
+    }
+    .eq-pool {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+      margin: 0.65rem 0 0.75rem;
+    }
+    .eq-pool .chip-btn {
+      width: 100%;
+      min-height: 50px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    @media (max-width: 640px) {
+      .eq-pool { grid-template-columns: 1fr; }
+      .eq-board { padding: 0.72rem 0.65rem; }
+      .eq-row {
+        grid-template-columns: minmax(0, 1.4fr) minmax(88px, 0.8fr);
+        gap: 0.35rem;
+      }
+      .eq-lhs { font-size: 0.94rem; padding: 0.38rem 0.5rem; gap: 0.32rem; }
+      .eq-op-wrap { padding-left: 0.4rem; }
+      .eq-tag { font-size: 0.6rem; padding: 0.1rem 0.32rem; }
+    }
+
     /* Werkbank-Indizien & Lupen-Inspektion */
     .clue-status-bar {
       display: grid;
@@ -6488,7 +6633,7 @@
       const chs = [
         { n: 1, ico: 'bulb',   title: '1. Kabelsalat & Beleuchtung', keys: ['1.1','1.2','1.3','1.4'], sub: 'Klemmen • Spurensuche • DIN-Plan • Hitzetest' },
         { n: 2, ico: 'wrench', title: '2. Schraube locker', keys: ['2.1','2.2'], sub: 'Handbuch • Maßband • Schlüssel-Regal' },
-        { n: 3, ico: 'rocket', title: '3. Raketen-Zündung', keys: ['3.1','3.2','3.3'], sub: 'Sicherung • 5-Schnipsel-Waage • 72-V-Kabel' },
+        { n: 3, ico: 'rocket', title: '3. Raketen-Zündung', keys: ['3.1','3.2','3.3'], sub: 'Sicherung • Gleichungs-Waage • 72-V-Kabel' },
         { n: 4, ico: 'phone',  title: '4. Gehackte CNC-Fräse', keys: ['4.1','4.2','4.3'], sub: 'CAD-Konsole • Dichtung • Fundbüro' }
       ];
       const all4 = chs.every(c => c.keys.every(k => S.done[k]));
@@ -8093,7 +8238,7 @@
           + '<div style="font-size:0.84rem;font-weight:900;color:#14532D;">✓ Genau erkannt! Deshalb geht es hier über die Waage:</div>'
           + '<div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-top:0.35rem;font-size:0.82rem;line-height:1.45;">'
           + '<span style="font-family:var(--mono);font-weight:900;background:#FFFFFF;border:2px solid #18181B;border-radius:8px;padding:0.28rem 0.6rem;">P = <span style="color:#1D4ED8;">U²</span> / <span style="color:#DC2626;text-decoration:underline;">R</span></span>'
-          + '<span><b>1.</b> <b style="color:#DC2626;">R</b> steht unten im Nenner → zuerst mit <code>· R</code> nach oben holen.<br/><b>2.</b> <b style="color:#1D4ED8;">U²</b> bleibt stehen (36 · 36). Ordne jetzt die 5 Schnipsel unten!</span>'
+          + '<span><b>1.</b> <b style="color:#DC2626;">R</b> steht unten im Nenner → zuerst mit <code>· R</code> nach oben holen.<br/><b>2.</b> <b style="color:#1D4ED8;">U²</b> bleibt stehen (36 · 36). Setze jetzt die 4 fehlenden Bausteine rechts und unten ein!</span>'
           + '</div></div>';
       }
       const opts = [
@@ -8144,20 +8289,51 @@
     }
 
     const SNIPS = [
-      { id: 0, html: 'P = ' + frac('U²', 'R') },
-      { id: 1, html: '| · R' },
-      { id: 2, html: 'P · R = U²' },
-      { id: 3, html: '| : P' },
-      { id: 4, html: 'R = ' + frac('U²', 'P') }
+      { id: 0, html: 'P = ' + frac('U²', 'R'), opHtml: '' },
+      { id: 1, html: '| · R', opHtml: '· R' },
+      { id: 2, html: 'P · R = U²', opHtml: '' },
+      { id: 3, html: '| : P', opHtml: ': P' },
+      { id: 4, html: 'R = ' + frac('U²', 'P'), opHtml: '' }
     ];
+
+    function eqSlotHtml(slotPos, isOp, placeholder) {
+      const id = puzzleSeq[slotPos];
+      if (typeof id === 'number') {
+        const s = SNIPS[id];
+        const label = (isOp && s.opHtml) ? s.opHtml : s.html;
+        return '<button type="button" class="eq-slot is-filled" title="Klick legt ab hier wieder zurück" onclick="puzzleSeq=puzzleSeq.slice(0,' + slotPos + ');playSound(\'click\');render()">' + label + '</button>';
+      }
+      const isNext = puzzleSeq.length === slotPos;
+      return '<span class="eq-slot' + (isNext ? ' is-next' : '') + '">' + placeholder + '</span>';
+    }
 
     function r32(el) {
       const done = !!S.done['3.2'], pOk = !!S.sub['3.2_puz'] || done;
-      if (pOk) puzzleSeq = [0,1,2,3,4];
+      if (pOk) puzzleSeq = [1,2,3,4];
       const docVis = isDocVisible('3.2_doc', done), docSeen = isDocVisited('3.2_doc', done);
+      const boardSolvedHtml = '<div class="eq-board solved">'
+        + '<div class="eq-board-title">✓ (a) Sauber umgestellt – genau so schreibst du es im Heft auf:</div>'
+        + '<div class="eq-rows">'
+        + '<div class="eq-row"><div class="eq-lhs is-start"><span class="eq-tag">Start</span><span>' + SNIPS[0].html + '</span></div><div class="eq-op-wrap"><span class="eq-op-text">· R</span></div></div>'
+        + '<div class="eq-row"><div class="eq-lhs"><span>' + SNIPS[2].html + '</span></div><div class="eq-op-wrap"><span class="eq-op-text">: P</span></div></div>'
+        + '<div class="eq-row"><div class="eq-lhs is-final-ok"><span class="eq-tag">Ziel</span><span>' + SNIPS[4].html + '</span></div><div class="eq-op-wrap is-empty-col"></div></div>'
+        + '</div></div>';
+      const boardEditHtml = '<div class="speech"><b>(a)</b> Die Startformel steht schon oben – setze die <b>4 fehlenden Bausteine</b> in der richtigen Reihenfolge ein (Rechenschritte stehen rechts hinter dem Strich <code>|</code>):</div>'
+        + '<div class="eq-board">'
+        + '<div class="eq-board-title">Deine Umstellung (Tipp auf einen gesetzten Baustein legt ab dort zurück):</div>'
+        + '<div class="eq-rows">'
+        + '<div class="eq-row"><div class="eq-lhs is-start"><span class="eq-tag">Start</span><span>' + SNIPS[0].html + '</span></div><div class="eq-op-wrap">' + eqSlotHtml(0, true, '1. Schritt') + '</div></div>'
+        + '<div class="eq-row">' + eqSlotHtml(1, false, '2. Gleichung') + '<div class="eq-op-wrap">' + eqSlotHtml(2, true, '3. Schritt') + '</div></div>'
+        + '<div class="eq-row">' + eqSlotHtml(3, false, '4. Zielformel') + '<div class="eq-op-wrap is-empty-col"></div></div>'
+        + '</div></div>'
+        + '<div class="eq-pool">'
+        + [2,4,3,1].filter(id => !puzzleSeq.includes(id)).map(id => '<button type="button" class="chip-btn" onclick="if(puzzleSeq.length<4){puzzleSeq.push(' + id + ');playSound(\'click\');render();}">' + SNIPS[id].html + '</button>').join('')
+        + '</div>'
+        + '<button class="btn btn-y" id="btn-32a" onclick="chk32a()">Waage prüfen</button>'
+        + '<div id="fb-32a"></div>';
       el.innerHTML = slimStoryBarHtml('3.2')
-        + '<span class="comic-tag">Schritt 3.2 • 5-Schnipsel-Waage &amp; Nenner-Falle</span>'
-        + '<h2>Zerrissene Anleitung ordnen &amp; R<sub>ent</sub> berechnen</h2>'
+        + '<span class="comic-tag">Schritt 3.2 • Gleichungs-Waage &amp; Nenner-Falle</span>'
+        + '<h2>Umstellung aufbauen &amp; R<sub>ent</sub> berechnen</h2>'
         + '<div class="werkstatt-doc-row">'
         + '<button type="button" class="werkstatt-doc-btn ' + (docSeen ? 'opened' : '') + '" onclick="toggleDoc(\'3.2_doc\')">' + uiIcon('clip', 16) + ' ' + (docSeen ? '✓ Kondensator-Aufkleber' : '🏷️ Kondensator-Aufkleber ablesen') + '</button>'
         + '</div>'
@@ -8169,15 +8345,7 @@
             + '</div></div>' : '')
         + '<div class="svg-box is-din">' + diagHead('din', 'Zwischenkreis-Kondensator C & Entladewiderstand') + din32Svg(docSeen) + '</div>'
         + '<div id="grenz32-wrap">' + grenz32InnerHtml() + '</div>'
-        + (pOk
-            ? '<div class="fb fb-ok" style="padding:0.5rem 0.75rem;font-size:0.86rem;">✓ <b>(a)</b> Waage-Umstellung gelöst: <b>R = U² / P</b> (erst · R, dann : P).</div>'
-            : '<div class="speech"><b>(a)</b> Klicke die 5 zerrissenen Zettel-Schnipsel in der richtigen Umstell-Reihenfolge an:</div>'
-              + '<div class="pool">' + [2,4,0,3,1].filter(id => !puzzleSeq.includes(id)).map(id => '<button class="chip-btn" onclick="puzzleSeq.push(' + id + ');playSound(\'click\');render()">' + SNIPS[id].html + '</button>').join('') + '</div>'
-              + '<div class="bin" style="min-height:60px;"><b>Deine Reihenfolge (Klick entfernt letzten):</b><div class="pool">'
-              + puzzleSeq.map(id => '<button class="chip-btn" onclick="puzzleSeq.pop();render()">' + SNIPS[id].html + '</button>').join('')
-              + '</div></div>'
-              + '<button class="btn btn-y" id="btn-32a" onclick="chk32a()">Waage prüfen</button>'
-              + '<div id="fb-32a"></div>')
+        + (pOk ? boardSolvedHtml : boardEditHtml)
         + '<div class="' + (pOk ? '' : 'hidden') + '" style="margin-top:1rem;padding-top:1rem;border-top:2px solid var(--ink);">'
         + '<div class="speech"><b>(b)</b> Berechne jetzt <b>R<sub>ent</sub></b> in Ω:</div>'
         + '<div class="input-row"><label><b>R<sub>ent</sub> =</b></label>'
@@ -8189,15 +8357,15 @@
 
     function chk32a() {
       const fb = document.getElementById('fb-32a');
-      if (puzzleSeq.length < 5) { fb.innerHTML = '<div class="fb fb-info">Lege erst alle 5 Schnipsel ab.</div>'; return; }
-      if (puzzleSeq.join(',') === '0,1,2,3,4') {
+      if (puzzleSeq.length < 4) { fb.innerHTML = '<div class="fb fb-info">Setze erst alle 4 fehlenden Bausteine ein.</div>'; return; }
+      if (puzzleSeq.join(',') === '1,2,3,4') {
         logAttempt('3.2', true); S.sub['3.2_puz'] = true; save(); playSound('ok'); render();
       } else {
         logAttempt('3.2', false, puzzleSeq.join(',')); playSound('err');
         puzzleSeq = [];
         render();
         const fb2 = document.getElementById('fb-32a');
-        if (fb2) fb2.innerHTML = '<div class="fb fb-err">⚠️ Reihenfolge stimmt noch nicht – starte mit der Ausgangsformel und hole R zuerst mit „· R“ aus dem Nenner!</div>';
+        if (fb2) fb2.innerHTML = '<div class="fb fb-err">⚠️ Die Reihenfolge stimmt noch nicht – hol R zuerst rechts neben dem Strich mit „· R“ aus dem Nenner!</div>';
         startCooldown('btn-32a', 'Waage prüfen');
         checkStockenImpulse('3.2');
       }
