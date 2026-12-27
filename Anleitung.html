@@ -134,6 +134,9 @@
       padding: 0.05rem 0.35rem;
     }
     code, kbd { white-space: nowrap; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+    @media (max-width: 640px) {
+      code { white-space: normal; overflow-wrap: anywhere; }
+    }
     td code, li code, p code { display: inline-block; line-height: 1.35; margin: 0.08rem 0.04rem; }
     td:first-child { min-width: 175px; }
     kbd {
@@ -358,7 +361,7 @@
         <img src="bilder/avatar_ronnie.png" alt="Raketen-Ronnie" onerror="this.style.display='none';this.parentNode.textContent='🚀';" />
       </div>
       <div>
-        <h1>Anleitung &amp; Projekt-Überblick (v7.6)</h1>
+        <h1>Anleitung &amp; Projekt-Überblick (v7.7)</h1>
         <p>Raketen-Ronnies Tuning-Werkstatt • Escape Game (FOS 11 Elektrotechnik / Mechatronik)</p>
       </div>
     </div>
@@ -373,10 +376,10 @@
     <!-- 1. HERO & SCHNELLSTART -->
     <section class="panel hero">
       <div>
-        <span class="tag">Schnellstart &amp; Überblick (v7.6)</span>
+        <span class="tag">Schnellstart &amp; Überblick (v7.7)</span>
         <h2>Willkommen in Raketen-Ronnies Tuning-Werkstatt!</h2>
         <p>
-          Dieses Paket enthält ein <b>100 % offline-fähiges, browserbasiertes Lern- und Escape-Game</b> für den Berufsschulunterricht
+          Dieses Paket (<code>Raketen_Ronnie_Werkstatt_v7_7_FINAL.zip</code>, 79 Distributionsdateien) enthält ein <b>100 % offline-fähiges, browserbasiertes Lern- und Escape-Game</b> für den Berufsschulunterricht
           (Elektrotechnik / Mechatronik, FOS 11) – inklusive Comic-Werkstatt, normgerechten DIN-EN-60617-Schaltplänen, der interaktiven
           <b>ECU-Generalprobe (2.000-m-Testfahrt)</b>, gestuften Hilfen nach Zech, <b>1-Minuten-Debriefing</b> und eigenem <b>Lehrer-Auswertetool</b> für Moodle.
         </p>
@@ -398,7 +401,7 @@
         <ul class="clean" style="margin-bottom:0;">
           <li><code>Start.html</code> – Das komplette Escape Game für Lernende.</li>
           <li><code>ecu_content.js</code>, <code>ecu_highlight.js</code> &amp; <code>ecu_highlight.css</code> – Engine, Inhalte &amp; Design der ECU-Generalprobe, Challenges &amp; Debriefing.</li>
-          <li><code>lehrer_auswertung.html</code> – Klassen-Diagnose für exportierte JSONs (+ 12-Azubi-Demo, Debriefing-Tab, CSV &amp; PDF-Bericht).</li>
+          <li><code>lehrer_auswertung.html</code> – Klassen-Diagnose für exportierte JSONs (+ 12-Azubi-Demo, Impuls-/Ablesefehler-Auswertung, Debriefing-Tab, CSV &amp; PDF-Bericht).</li>
           <li><code>Anleitung.html</code> – Diese Übersicht, Lehrer-Leitfaden &amp; Test-Checkliste (plus <code>README.txt</code>, Ordner <code>bilder/</code> &amp; <code>videos/</code>).</li>
         </ul>
       </div>
@@ -462,7 +465,7 @@
         <div class="subcard teal">
           <h3 style="margin-top:0;">♿ Klare Sprache &amp; Autopilot (ab 3 Versuchen)</h3>
           <p style="font-size:0.83rem;margin:0;">
-            Per 1-Klick-Schalter lässt sich jederzeit <b>Klare Sprache</b> aktivieren. Die Testfahrt läuft zunächst im Modus <b>Selbst fahren</b> (ca. 18 s pro 500-m-Abschnitt bzw. ca. 11 s bei direkter Wiederholung nach einem Rechenfehler). Nach <b>3 fehlgeschlagenen Fahrversuchen</b> (dauerhaft gespeichert) schaltet sich automatisch <b>Autopilot (Ronnie fährt)</b> frei – ein Rempler zählt nie als Rechenfehler. Für Lernende mit motorischer Einschränkung können Lehrkräfte den Autopilot im Dozenten-Modus sofort freigeben.
+            Per 1-Klick-Schalter lässt sich jederzeit <b>Klare Sprache</b> (<code>Klare Sprache: AN</code>) aktivieren – synchron über alle 23 Aufgaben, Hilfen, Briefings und die ECU-Module. Die Testfahrt läuft zunächst im Modus <b>Selbst fahren</b> (ca. 18 s pro 500-m-Abschnitt bzw. ca. 11 s bei direkter Wiederholung nach einem Rechenfehler). Nach <b>3 fehlgeschlagenen Fahrversuchen</b> (dauerhaft gespeichert) schaltet sich automatisch <b>Autopilot (Ronnie fährt)</b> frei – ein Rempler zählt nie als Rechenfehler. Für Lernende mit motorischer Einschränkung können Lehrkräfte den Autopilot im Dozenten-Modus sofort freigeben.
           </p>
         </div>
       </div>
@@ -565,7 +568,7 @@
         </table>
       </div>
       <p style="margin:0.7rem 0 0;font-size:0.84rem;color:var(--muted);">
-        <b>Briefings, offene Problemphase, 30-s-Impuls &amp; gestufte Zech-Hilfen (v7.6):</b> Zu Beginn neuer Kapitel, der ECU-Probe, des Finales sowie der Extra-Krimis führen kompakte <b>2–3-Schritt-Situationsbriefings</b> kurz in den Auftrag ein (jederzeit über <i>„Story nochmal ansehen“</i> abrufbar). Danach startet jede Aufgabe als <b>offene Problemstellung</b> ohne vorab eingeblendete Gegeben- oder Formel-Spoiler: Werte werden über klickbare Indizien, zoombare Bilder, Typenschilder und Werkstatt-Dokumente selbst abgelesen und manuell eingetragen (z. B. über den <b>Mess-Notizblock</b> in <code>1.2</code>). Erst nach rund <b>30 Sekunden Inaktivität</b> (oder bei Stocken ab 2 Fehlversuchen) erscheint dezent unterhalb des Eingabebereichs ein orientierender, spoilerfreier Impuls samt einklappbarem <b>4-Schritte-Werkstattplan</b> – zusätzlich zu den <b>3-stufigen Zech-Hilfen</b> (Tipp 1 sofort • Tipp 2 nach 8-s-Lesetimer • Tipp 3 Analogiebeispiel nach Tipp 2 und mind. 1 eigenem Versuch) und dem <b>1-Klick-Rücksprung</b> zur passenden Grunddarstellung. Vor <code>3.2</code> klärt eine kurze <b>Grenzprobe</b> die Strategie; im Spickzettel unterstützen <b>Einheiten-Pfeilgrafik</b>, <b>Taschenrechner-Tipps</b> und der <b>3-Sekunden-Selbstcheck</b>.
+        <b>Briefings, offene Problemphase, konsistente Suchszenen &amp; 30-s-Impuls (v7.7):</b> Zu Beginn neuer Kapitel, der ECU-Probe (einheitliches 3-Karten-Deck), des Finales sowie aller Extra-Krimis (<code>E.1</code>–<code>E.5</code> mit konsistenten Bildern &amp; widerspruchsfreier Zeitlinie) führen kompakte <b>2–3-Schritt-Situationsbriefings</b> mit nahtlosen Story-Brücken in den Auftrag ein (jederzeit über <i>„Story nochmal ansehen“</i> abrufbar). Danach startet jede Aufgabe als <b>offene Problemstellung</b> ohne vorab eingeblendete Gegeben- oder Formel-Spoiler: In <code>1.2</code> zoomt die Lupe direkt per CSS-Crop auf die Werkbank-Suchszene (<code>szene_werkbank_12.jpeg</code> + 3-Button-Statusleiste) zum verpflichtenden <b>Mess-Notizblock</b>; in <code>1.3</code> öffnet sich ein interaktives <b>4-Fächer-Ersatzteilregal</b>; in <code>2.1</code>, <code>2.2</code> und <code>E.5</code> bleiben unbeschnittene <code>4:3</code>-Dokumente primär (Text-Lesehilfe eingeklappt); in <code>3.1</code> erschließt eine Booster-Suchszene mit 3 Fundorten den manuellen <b>2-Felder-Check</b> (inkl. <code>180-Wh</code>-Ablenkerhinweis), bevor <code>3.3</code> das blaue <code>36-V</code>-Sollkabel prüft und <code>4.1</code>–<code>4.3</code>, <code>F.2</code>, <code>E.2</code> sowie <code>E.3</code> über gestaltete Werkstattbelege führen. Erst nach rund <b>30 Sekunden Inaktivität</b> (oder bei Stocken ab 2 Fehlversuchen) erscheint dezent unterhalb des Eingabebereichs ein orientierender, spoilerfreier Impuls samt einklappbarem <b>4-Schritte-Werkstattplan</b> – zusätzlich zu den <b>3-stufigen Zech-Hilfen</b> (Tipp 1 sofort • Tipp 2 nach 8-s-Lesetimer • Tipp 3 Analogiebeispiel nach Tipp 2 und mind. 1 eigenem Versuch) und dem <b>1-Klick-Rücksprung</b>. Die Nutzung des <b>Impuls</b>-Plans sowie <b>Ablesefehler</b> in <code>1.2</code>/<code>3.1</code> werden ohne Punktabzug für <code>lehrer_auswertung.html</code> erfasst.
         Nach <code>1.4</code>, <code>2.2</code>, <code>3.3</code>, <code>4.3</code> und <code>E.4</code> schalten sich <b>5 optionale Meister-Transfer-Checks (<code>T1</code>–<code>T5</code>)</b> frei (+40 Bonus-Aura, 0 Coins) – darunter der überarbeitete <code>T1</code> („Wackelkontakt-Check“ mit expliziter Reihen-Parallel-Topologie aus <code>1.3</code>/<code>1.4</code>, <code>U_LED = 3 V</code> und vollständiger Leistungsbilanz <code>2,7 W → 1,35 W</code>) sowie <code>T5</code> zur Stromgrenze <code>P = I²·R</code>.
       </p>
     </section>
@@ -625,7 +628,7 @@
         </div>
       </div>
       <p style="margin:0;font-size:0.84rem;color:var(--muted);">
-        <b>Moodle-Tipp:</b> Das entpackte Projekt als ZIP in Moodle als Aktivität <i>Datei</i> hochladen, dort entpacken und <code>Start.html</code> als Hauptdatei festlegen. <code>lehrer_auswertung.html</code> liest sowohl ältere v6-/v7.4-/v7.5- als auch aktuelle v7.6-JSON-Dateien lokal im Browser ein (inkl. abwärtskompatibler Transfer-Anzeige <code>/4</code> bzw. <code>/5</code> und Akten-Anzeige <code>/3</code> bzw. <code>/4</code>) und exportiert Excel-CSV sowie einen 2-seitigen PDF-Klassenbericht.
+        <b>Moodle-Tipp:</b> Das entpackte Paket (<code>Raketen_Ronnie_Werkstatt_v7_7_FINAL.zip</code>, 79 Dateien) als ZIP in Moodle als Aktivität <i>Datei</i> hochladen, dort entpacken und <code>Start.html</code> als Hauptdatei festlegen. <code>lehrer_auswertung.html</code> liest sowohl ältere <code>v6</code>-/<code>v7.4</code>-/<code>v7.5</code>-/<code>v7.6</code>- als auch aktuelle <code>v7.7</code>-JSON-Dateien abwärtskompatibel im Browser ein (inkl. <b>Impuls</b>-Nutzung, <b>Ablesefehler</b> in <code>1.2</code>/<code>3.1</code>, Transfer-Anzeige <code>/4</code> bzw. <code>/5</code> und Akten-Anzeige <code>/3</code> bzw. <code>/4</code>) und exportiert Excel-CSV (<code>klassen_auswertung_ronnie_fos11_v7_7.csv</code>) sowie einen kompakten PDF-Klassenbericht im A4-Hochformat.
       </p>
     </section>
 
@@ -640,17 +643,17 @@
         <li><span class="chk-box"></span><span><b>Einstieg &amp; Ton:</b> Startet das Intro-Video in Panel 2 sauber mit Ton und ist der Ablauf (4 Systeme → ECU-Probe → Finale) sofort klar?</span></li>
         <li><span class="chk-box"></span><span><b>ECU-Generalprobe (M.1–M.4):</b> Sind beide Zugänge (Probier- &amp; Strukturweg), die 2.000-m-Teststrecke und das OBD-Feedback spoilerfrei und verständlich?</span></li>
         <li><span class="chk-box"></span><span><b>Inklusion &amp; Steuerung:</b> Funktionieren <b>Klare Sprache</b>, Fachbegriff-Glossar, <b>Autopilot</b> und die Slider/Eingabefelder (inkl. Zahlen-Tastatur auf iPad/Handy) ohne Ruckeln?</span></li>
-        <li><span class="chk-box"></span><span><b>Briefings, offene Aufgaben &amp; Indizien (v7.6):</b> Laufen die 2–3-Schritt-Briefings flüssig, bleiben Aufgaben anfangs frei von Gegeben-/Formel-Spoilern und verlangen Indizien (z. B. <code>1.2</code> Mess-Notizblock, Werkstatt-Dokumente, ECU-Bilder) echtes Ablesen ohne Auto-Fill?</span></li>
-        <li><span class="chk-box"></span><span><b>30-s-Impuls &amp; Zech-Hilfen:</b> Erscheint nach ~30 s Inaktivität (oder Stocken) der dezente Orientierungs-Impuls inkl. einklappbarem Werkstattplan unterhalb der Eingabe, und helfen die 3-stufigen Zech-Tipps ohne Lösungsspoiler?</span></li>
+        <li><span class="chk-box"></span><span><b>Briefings, konsistente Indizien &amp; Belege (v7.7):</b> Stimmen die Zeitlinie (<code>ch1</code> nachmittags), die <code>1.2</code>-Werkbank-Lupe (identischer Ausschnitt zu <code>szene_werkbank_12.jpeg</code>), das <code>1.3</code>-Ersatzteilregal (4 Fächer), die <code>3.1</code>-Booster-Suche (inkl. <code>180-Wh</code>-Check) und die eingeklappte Lesehilfe in <code>2.1</code>/<code>2.2</code>/<code>E.5</code>?</span></li>
+        <li><span class="chk-box"></span><span><b>30-s-Impuls, Klare Sprache &amp; Zech-Hilfen:</b> Erscheint nach ~30 s Inaktivität (oder Stocken) der dezente Impuls unterhalb der Eingabe, schaltet <b>Klare Sprache</b> konsistent um und helfen die 3-stufigen Zech-Tipps ohne Lösungsspoiler?</span></li>
         <li><span class="chk-box"></span><span><b>DIN-Pläne &amp; Fachkorrekturen:</b> Sind alle DIN-EN-60617-Schaltpläne normgerecht von Symbolbildern getrennt und die Erklärungen in <code>1.1(b)</code> sowie Transfer <code>T1</code> („Wackelkontakt-Check“) physikalisch eindeutig?</span></li>
         <li><span class="chk-box"></span><span><b>Shop, Challenges &amp; Debriefing:</b> Klappt der Tier-2-Unlock nach <code>M.4</code>, das 1-Min.-Debriefing (inkl. Merkblatt auf dem Tuning-Schein) und das <code>RR-67</code>-Finale?</span></li>
-        <li><span class="chk-box"></span><span><b>Lehrer-Auswertung:</b> Lässt sich in <code>lehrer_auswertung.html</code> der 12-Azubi-Demo-Satz (23 Aufgaben, 7 Barrieren, Transfers <code>T1</code>–<code>T5</code>, Kevins Akte <code>4/4</code>, Debriefing-Tab) sauber laden und als PDF drucken?</span></li>
+        <li><span class="chk-box"></span><span><b>Lehrer-Auswertung:</b> Lässt sich in <code>lehrer_auswertung.html</code> der 12-Azubi-Demo-Satz (23 Aufgaben, 7 Barrieren, Transfers <code>T1</code>–<code>T5</code>, Akte <code>4/4</code>, <b>Impuls</b> &amp; <b>Ablesefehler</b>, Altstand-Kompatibilität, CSV &amp; A4-Druck) sauber laden?</span></li>
       </ul>
     </section>
   </main>
 
   <footer>
-    <span>🔧 Raketen-Ronnies Tuning-Werkstatt (v7.6) • Seminarprojekt Lehramt am Berufskolleg (Elektrotechnik / Mechatronik)</span>
+    <span>🔧 Raketen-Ronnies Tuning-Werkstatt (v7.7) • Seminarprojekt Lehramt am Berufskolleg (Elektrotechnik / Mechatronik)</span>
     <span>100 % Offline • Keine externen Server • DSGVO-lokal</span>
   </footer>
 </body>

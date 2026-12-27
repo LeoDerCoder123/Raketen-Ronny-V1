@@ -50,6 +50,8 @@
 
 .ecu-mode-switch {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   background: #E4E4E7;
   border: 2.5px solid var(--ink);
   border-radius: 10px;
@@ -1234,6 +1236,7 @@
 @media (max-width: 480px) {
   .ecu-toolbar { padding: 0.45rem 0.55rem; gap: 0.35rem; }
   .ecu-mode-btn { padding: 0.28rem 0.5rem; font-size: 0.72rem; }
+  .ecu-obd-body code { white-space: normal; overflow-wrap: anywhere; }
   .ecu-pin-input { width: 66px !important; min-width: 66px !important; }
   .ecu-term-builder input { width: 62px !important; min-width: 62px !important; }
   .ecu-socket-slot { min-width: 140px; flex: 1 1 160px; }
@@ -1257,15 +1260,18 @@
 }
 @media (max-width: 768px), (pointer: coarse) {
   .ecu-sign-btn { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
-  .ecu-zoom-chip, .ecu-gloss-chip, .ecu-lang-btn {
-    min-height: 42px;
+  .ecu-zoom-chip, .ecu-gloss-chip, .ecu-lang-btn, .ecu-clue-close-btn {
+    min-height: 44px;
     padding: 0.36rem 0.72rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
   }
-  .ecu-mode-btn { min-height: 42px; padding: 0.36rem 0.62rem; }
-  .ecu-path-tab, .ecu-conf-btn, .ecu-check-tile, .ecu-spot-chip { min-height: 44px; }
+  .ecu-mode-btn { min-height: 44px; padding: 0.36rem 0.62rem; }
+  .ecu-toolbar .btn, .ecu-drive-modal-card .btn, .ecu-formula-card,
+  .ecu-path-tab, .ecu-conf-btn, .ecu-check-tile, .ecu-spot-chip,
+  .ecu-clue-card, .ecu-sector-pill { min-height: 44px; }
+  .ecu-gloss-details summary { min-height: 44px; display: flex; align-items: center; }
   .ecu-jump-btn, #ecu-duck-btn { min-height: 44px; }
 }
 
@@ -1791,7 +1797,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.45rem;
-  margin-bottom: 0.7rem;
+  margin-bottom: 0.55rem;
 }
 .ecu-brief-step-pill {
   font-family: var(--mono);
@@ -1806,7 +1812,8 @@
 .ecu-brief-skip,
 .ecu-brief-nav-btn,
 .ecu-brief-replay-btn,
-.ecu-impulse-btn {
+.ecu-impulse-btn,
+.ecu-impulse-plan summary {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
@@ -1825,34 +1832,37 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.6rem;
-  margin-top: 0.9rem;
-  padding-top: 0.75rem;
+  margin-top: 0.85rem;
+  padding-top: 0.7rem;
   border-top: 2px dashed #D4D4D8;
 }
 .ecu-brief-dots {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 0.4rem;
+  margin-bottom: 0.65rem;
 }
 .ecu-brief-dot {
-  width: 11px;
-  height: 11px;
+  flex: 1;
+  height: 10px;
   border-radius: 999px;
   border: 2px solid var(--ink);
   background: #E4E4E7;
+  transition: background 0.2s ease;
 }
 .ecu-brief-dot.is-done {
-  background: #86EFAC;
+  background: #4ADE80;
 }
 .ecu-brief-dot.is-active {
-  width: 24px;
   background: var(--yellow);
 }
 .ecu-brief-nav {
   display: flex;
+  justify-content: space-between;
+  align-items: center;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-left: auto;
+  width: 100%;
 }
 .ecu-brief-slim-bar {
   display: flex;
@@ -1916,21 +1926,60 @@
   line-height: 1.5;
   color: var(--ink);
 }
+.ecu-impulse-plan {
+  margin: 0.6rem 0 0;
+  background: #FFFDF7;
+  border: 2.5px solid var(--ink);
+  border-radius: 11px;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.ecu-impulse-plan summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.5rem 0.78rem;
+  background: #FEF9C3;
+  font-weight: 900;
+  font-size: 0.83rem;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+.ecu-impulse-plan summary::-webkit-details-marker { display: none; }
+.ecu-impulse-plan[open] summary { border-bottom: 2px solid var(--ink); }
+.ecu-impulse-plan summary .wp-arrow { transition: transform 0.15s ease; font-size: 0.78rem; }
+.ecu-impulse-plan[open] summary .wp-arrow { transform: rotate(180deg); }
 
 .ecu-brief-skip:focus-visible,
 .ecu-brief-nav-btn:focus-visible,
 .ecu-brief-replay-btn:focus-visible,
-.ecu-impulse-btn:focus-visible {
+.ecu-impulse-btn:focus-visible,
+.ecu-impulse-plan summary:focus-visible {
   outline: 3px solid var(--blue);
   outline-offset: 2px;
 }
 
 @media (max-width: 480px) {
-  .ecu-brief-deck { padding: 0.78rem; }
-  .ecu-brief-footer { flex-direction: column; align-items: stretch; }
-  .ecu-brief-dots { justify-content: center; }
-  .ecu-brief-nav { margin-left: 0; width: 100%; }
-  .ecu-brief-nav-btn { flex: 1 1 130px; }
+  .ecu-toolbar.is-brief { margin-bottom: 0.5rem; }
+  .ecu-toolbar.is-brief .ecu-lang-btn { font-size: 0.72rem; padding: 0.28rem 0.56rem; }
+  .ecu-brief-deck { padding: 0.68rem; }
+  .ecu-brief-top { flex-wrap: nowrap; gap: 0.35rem; margin-bottom: 0.4rem; }
+  .ecu-brief-top .comic-tag { display: none; }
+  .ecu-brief-skip { font-size: 0.74rem; padding: 0.28rem 0.58rem; white-space: nowrap; }
+  .ecu-brief-deck h2 { font-size: 1rem; margin-bottom: 0.3rem; line-height: 1.2; }
+  .ecu-brief-deck .chapter-banner { margin: 0.3rem 0; }
+  .ecu-brief-deck .chapter-banner-media { max-width: 220px; margin: 0 auto; }
+  .ecu-brief-deck .chapter-caption { font-size: 0.76rem; padding: 0.34rem 0.55rem; line-height: 1.32; }
+  .ecu-brief-deck .ecu-dialog-row { padding: 0.45rem 0.6rem; font-size: 0.8rem; line-height: 1.36; gap: 0.45rem; }
+  .ecu-brief-deck .ecu-dialog-stack { gap: 0.42rem; margin: 0.45rem 0; }
+  .ecu-brief-deck .ecu-briefing-grid { gap: 0.5rem; margin: 0.45rem 0; }
+  .ecu-brief-deck .ecu-rules-box,
+  .ecu-brief-deck .ecu-partner-box { padding: 0.55rem 0.68rem; font-size: 0.79rem; }
+  .ecu-brief-deck .ecu-rules-box li { font-size: 0.78rem; line-height: 1.34; }
+  .ecu-brief-dots { margin-bottom: 0.42rem; }
+  .ecu-brief-footer { margin-top: 0.5rem; padding-top: 0.48rem; }
+  .ecu-brief-nav-btn { flex: 1 1 125px; }
   .ecu-brief-slim-bar { padding: 0.45rem 0.62rem; }
   .ecu-brief-replay-btn { width: 100%; }
   .ecu-impulse-btn { width: 100%; }

@@ -40,6 +40,7 @@
   let ecuBriefStep = 0;
   let ecuBriefOpen = false;
   let ecuImpulseShown = {};
+  let ecuImpulsePlanOpen = {};
   let ecuImpulseTimer = null;
   let ecuImpulseActiveMid = null;
   let ecuImpulseElapsedMs = 0;
@@ -272,10 +273,25 @@
   }
 
   function safeEnsureDiag(k) {
+    let d = null;
     if (typeof ensureDiag === 'function') {
-      try { return ensureDiag(k); } catch (e) {}
+      try { d = ensureDiag(k); } catch (e) {}
     }
-    return null;
+    if (!d) {
+      const st = getS();
+      if (st) {
+        if (!st.diag || typeof st.diag !== 'object') st.diag = {};
+        if (!st.diag[k] || typeof st.diag[k] !== 'object') {
+          st.diag[k] = { attempts: 0, wrong: [], maxHint: 0, sec: 0, solved: false, impulseUsed: false, logErrors: 0 };
+        }
+        d = st.diag[k];
+      }
+    }
+    if (d && typeof d === 'object') {
+      if (typeof d.impulseUsed !== 'boolean') d.impulseUsed = false;
+      if (typeof d.logErrors !== 'number') d.logErrors = 0;
+    }
+    return d;
   }
 
   function safeParseNum(raw) {
@@ -337,6 +353,10 @@
         (mid === 'M.4' && ((dr.pin && dr.pin.some(Boolean)) || dr.pinSolved || (dr.cards && dr.cards.length) || dr.cardsSolved || dr.dynPick || dr.strukPick))
       ));
       st.ecu.faultTriggered[mid] = !!(st.ecu.faultTriggered[mid] || st.done[mid] || att > 0 || hasClue || hasDraft);
+      if (st.diag && st.diag[mid] && typeof st.diag[mid] === 'object') {
+        if (typeof st.diag[mid].impulseUsed !== 'boolean') st.diag[mid].impulseUsed = false;
+        if (typeof st.diag[mid].logErrors !== 'number') st.diag[mid].logErrors = 0;
+      }
     });
     const hasEcuProgress = ECU_KEYS.some(mid =>
       !!st.done[mid]
@@ -1949,13 +1969,39 @@
     };
     const msgObj = nudges[mid] || nudges['M.1'];
     const msg = plain ? msgObj.plain : msgObj.normal;
+    const isOpen = !!ecuImpulsePlanOpen[mid];
+    const planHtml = '<details id="ecu-impulse-details" class="werkstatt-plan ecu-impulse-plan"' + (isOpen ? ' open' : '') + '>'
+      + '<summary><span>📋 ' + (plain ? 'Optionaler Impuls: 4-Schritte-Plan öffnen' : 'Optionaler Impuls: 4-Schritte-Werkstattplan aufklappen') + '</span><span class="wp-arrow">▼</span></summary>'
+      + '<div class="werkstatt-plan-body"><div class="wp-steps">'
+      + '<div class="wp-step"><b>1. Indizien &amp; Größen</b><span>' + (plain ? 'Beide Hinweise oben im Zoom genau ablesen.' : 'Bild-Indizien oben heranzoomen &amp; Einheiten prüfen.') + '</span></div>'
+      + '<div class="wp-step"><b>2. Lernweg testen</b><span>' + (plain ? 'Einen der beiden Wege darunter kurz ausprobieren.' : 'Probier- oder Struktur-Weg direkt darunter nutzen.') + '</span></div>'
+      + '<div class="wp-step"><b>3. Sauber eintragen</b><span>' + (plain ? 'Passenden Wert oder Stecker auswählen.' : 'Werte bzw. Codier-Stecker Schritt für Schritt festlegen.') + '</span></div>'
+      + '<div class="wp-step"><b>4. Gegenprobe</b><span>' + (plain ? 'Mit einer einfachen Zahl selbst prüfen (+35 Aura).' : 'Vor der Testfahrt selbst prüfen (+35 Aura-Bonus).') + '</span></div>'
+      + '</div></div></details>';
     return '<div class="ecu-delayed-impulse" role="status">'
       + '<div class="ecu-delayed-impulse-head">'
       + '<span>💡 Kleiner Werkstatt-Impuls</span>'
       + '<button type="button" class="btn ecu-impulse-btn" onclick="ECUHighlight.openHintsForActive()">💡 Schrittweise Tipps öffnen</button>'
       + '</div>'
       + '<div class="ecu-delayed-impulse-body">' + escHtml(msg) + '</div>'
+      + planHtml
       + '</div>';
+  }
+
+  function bindEcuImpulseDetails(mid) {
+    const det = document.getElementById('ecu-impulse-details');
+    if (!det || det.__ecuToggleBound) return;
+    det.__ecuToggleBound = true;
+    det.addEventListener('toggle', function () {
+      ecuImpulsePlanOpen[mid] = det.open;
+      if (det.open) {
+        const d = safeEnsureDiag(mid);
+        if (d) {
+          d.impulseUsed = true;
+          safeSave();
+        }
+      }
+    });
   }
 
   function bindEcuImpulseInteractions(card) {
@@ -1984,7 +2030,10 @@
     if (ecuImpulseShown[mid]) {
       clearEcuImpulseTimer();
       const slot = document.getElementById('ecu-delayed-impulse-slot');
-      if (slot && !slot.innerHTML) slot.innerHTML = renderEcuImpulseHtml(mid, st);
+      if (slot) {
+        if (!slot.innerHTML) slot.innerHTML = renderEcuImpulseHtml(mid, st);
+        bindEcuImpulseDetails(mid);
+      }
       return;
     }
     if (ecuImpulseTimer && ecuImpulseActiveMid === mid) {
@@ -2016,6 +2065,7 @@
         const slot = document.getElementById('ecu-delayed-impulse-slot');
         if (slot && !slot.innerHTML) {
           slot.innerHTML = renderEcuImpulseHtml(mid, curSt);
+          bindEcuImpulseDetails(mid);
         }
       }
     }, tickMs);
@@ -2034,13 +2084,14 @@
         + (typeof smartImg === 'function' ? smartImg('ecu_generalprobe_banner', txt(content.briefing.title), bannerFb, 'ratio-16-9') : bannerFb)
         + '</div><div class="chapter-caption">' + escHtml(txt(content.briefing.bannerCaption)) + '</div></div>'
         + (d0
-            ? '<div class="ecu-dialog-row is-' + d0.speaker + '" style="margin-top:0.65rem;">'
+            ? '<div class="ecu-dialog-row is-' + d0.speaker + '" style="margin-top:0.55rem;">'
               + (typeof avatarHtml === 'function' ? avatarHtml(d0.speaker, true) : '')
               + '<div><b>' + (d0.speaker === 'ronnie' ? 'Raketen-Ronnie' : 'Emilio') + ':</b> ' + txt(d0) + '</div></div>'
             : '');
     } else if (step === 1) {
       const dRest = content.briefing.introDialog.slice(1);
-      cardHtml = '<h2 style="margin-bottom:0.55rem;">So läuft die Probefahrt hinter Halle 4</h2>'
+      const step2H = (content.briefing.step2Title ? txt(content.briefing.step2Title) : 'So läuft die Probefahrt hinter Halle 4');
+      cardHtml = '<h2 style="margin-bottom:0.55rem;">' + escHtml(step2H) + '</h2>'
         + '<div class="ecu-dialog-stack">'
         + dRest.map(d =>
             '<div class="ecu-dialog-row is-' + d.speaker + '">'
@@ -2076,11 +2127,11 @@
       + '</div>'
       + '<button type="button" class="btn ecu-brief-skip" onclick="ECUHighlight.skipBriefing()">Überspringen ✕</button>'
       + '</div>'
+      + '<div class="ecu-brief-dots" aria-hidden="true">' + dotsHtml + '</div>'
       + '<div class="ecu-brief-card-body">' + cardHtml + '</div>'
       + '<div class="ecu-brief-footer">'
-      + '<div class="ecu-brief-dots" aria-hidden="true">' + dotsHtml + '</div>'
       + '<div class="ecu-brief-nav">'
-      + (step > 0 ? '<button type="button" class="btn ecu-brief-nav-btn" onclick="ECUHighlight.prevBriefStep()">← Zurück</button>' : '')
+      + (step > 0 ? '<button type="button" class="btn ecu-brief-nav-btn" onclick="ECUHighlight.prevBriefStep()">← Zurück</button>' : '<span></span>')
       + navRight
       + '</div>'
       + '</div>'
@@ -2105,30 +2156,34 @@
     const allDone = ecuAllDone();
     const langBtnLbl = st.plainLang ? content.ui.togglePlainLang.labelOn : content.ui.togglePlainLang.labelOff;
 
-    let html = '<div class="ecu-toolbar">'
+    const showBriefDeck = !(st.sub && st.sub['brief_ecu']) || ecuBriefOpen;
+    let html = '<div class="ecu-toolbar' + (showBriefDeck ? ' is-brief' : '') + '">'
       + '<div class="ecu-toolbar-group">'
-      + '<button type="button" class="btn" onclick="ECUHighlight.exitToHub()">← Zur Garage</button>'
-      + '<button type="button" class="btn btn-y" id="ecu-hints-btn" '
-      + (modUnlocked ? '' : 'disabled title="Tipps öffnen sich erst nach dem ersten Fehler auf der Teststrecke" ')
-      + 'onclick="ECUHighlight.openHintsForActive()">'
-      + (modUnlocked ? ((typeof uiIcon === 'function' ? uiIcon('bulb', 16) : '💡') + ' Tipps (' + activeModuleId + ')') : '🔒 Tipps (erst nach Fehler)')
-      + '</button>'
-      + '</div>'
+      + '<button type="button" class="btn" onclick="ECUHighlight.exitToHub()">← Zur Garage</button>';
+    if (!showBriefDeck) {
+      html += '<button type="button" class="btn btn-y" id="ecu-hints-btn" '
+        + (modUnlocked ? '' : 'disabled title="Tipps öffnen sich erst nach dem ersten Fehler auf der Teststrecke" ')
+        + 'onclick="ECUHighlight.openHintsForActive()">'
+        + (modUnlocked ? ((typeof uiIcon === 'function' ? uiIcon('bulb', 16) : '💡') + ' Tipps (' + activeModuleId + ')') : '🔒 Tipps (erst nach Fehler)')
+        + '</button>';
+    }
+    html += '</div>'
       + '<div class="ecu-toolbar-group">'
       + '<button type="button" class="ecu-lang-btn' + (st.plainLang ? ' is-on' : '') + '" title="' + escHtml(content.ui.togglePlainLang.tooltip) + '" onclick="ECUHighlight.togglePlainLang()">' + escHtml(langBtnLbl) + '</button>';
-    const autoUnl = isAutopilotUnlocked(st);
-    const dFails = Number(st.ecu.driveFails || 0);
-    html += '<div class="ecu-mode-switch" role="group" aria-label="Probefahrt-Modus">'
-        + '<button type="button" class="ecu-mode-btn' + (st.probeMode === 'arcade' ? ' active' : '') + '" onclick="ECUHighlight.setProbeMode(\'arcade\')">🎮 ' + escHtml(content.ui.probeModes.arcade.label) + '</button>'
-        + '<button type="button" class="ecu-mode-btn' + (st.probeMode === 'autopilot' && autoUnl ? ' active' : '') + '" '
-        + (autoUnl ? '' : 'disabled title="Erst nach 3 fehlgeschlagenen Fahrversuchen freigeschaltet"')
-        + ' onclick="ECUHighlight.setProbeMode(\'autopilot\')">'
-        + (autoUnl ? '🛡️ ' + escHtml(content.ui.probeModes.autopilot.label) : '🔒 Autopilot (' + dFails + '/3 Versuche)')
-        + '</button>'
-        + '</div>'
-      + '</div></div>';
+    if (!showBriefDeck) {
+      const autoUnl = isAutopilotUnlocked(st);
+      const dFails = Number(st.ecu.driveFails || 0);
+      html += '<div class="ecu-mode-switch" role="group" aria-label="Probefahrt-Modus">'
+          + '<button type="button" class="ecu-mode-btn' + (st.probeMode === 'arcade' ? ' active' : '') + '" onclick="ECUHighlight.setProbeMode(\'arcade\')">🎮 ' + escHtml(content.ui.probeModes.arcade.label) + '</button>'
+          + '<button type="button" class="ecu-mode-btn' + (st.probeMode === 'autopilot' && autoUnl ? ' active' : '') + '" '
+          + (autoUnl ? '' : 'disabled title="Erst nach 3 fehlgeschlagenen Fahrversuchen freigeschaltet"')
+          + ' onclick="ECUHighlight.setProbeMode(\'autopilot\')">'
+          + (autoUnl ? '🛡️ ' + escHtml(content.ui.probeModes.autopilot.label) : '🔒 Autopilot (' + dFails + '/3 Versuche)')
+          + '</button>'
+          + '</div>';
+    }
+    html += '</div></div>';
 
-    const showBriefDeck = !(st.sub && st.sub['brief_ecu']) || ecuBriefOpen;
     if (showBriefDeck) {
       clearEcuImpulseTimer();
       html += renderEcuBriefingDeckHtml(content, st);
@@ -2159,16 +2214,16 @@
         + '<div class="ecu-pin-chips">' + chips.join('') + '</div></div>';
     }
 
-    // Triumph & Debriefing-Einstieg nach M.4
+    // Triumph & Rückblick-Einstieg nach M.4
     if (allDone) {
       const winFb = '<svg viewBox="0 0 460 140" width="100%"><rect width="460" height="140" rx="10" fill="#DCFCE7" stroke="#18181B" stroke-width="3"/><text x="230" y="64" font-size="19" font-weight="900" fill="#15803D" text-anchor="middle">🏁 2.000 m BESTANDEN! ABNAHME ERTEILT!</text><text x="230" y="94" font-size="12" font-weight="800" text-anchor="middle">Meister-Shop &amp; 07:25-Uhr-Stresstest sind jetzt frei!</text></svg>';
       html += '<div class="panel" style="background:#F0FDF4;border-color:#15803D;">'
-        + '<span class="comic-tag" style="background:#BBF7D0;">✓ ECU-Generalprobe bestanden!</span>'
+        + '<span class="comic-tag" style="background:#BBF7D0;">' + (st.plainLang ? '✓ Testfahrt bestanden!' : '✓ ECU-Generalprobe bestanden!') + '</span>'
         + '<div class="svg-box">' + (typeof smartImg === 'function' ? smartImg('ecu_abnahme_ziel', 'Emilio überquert die 2.000-m-Ziellinie hinter Halle 4', winFb, 'ratio-16-9') : winFb) + '</div>'
         + '<div class="payoff">' + txt(content.modules['M.4'].successDialog) + '</div>'
         + '<div style="display:flex;flex-wrap:wrap;gap:0.6rem;margin-top:0.85rem;">'
-        + '<button type="button" class="btn btn-y btn-lg" onclick="ECUHighlight.openDebriefing()">📋 Werkstatt-Rückblick &amp; Merkblatt →</button>'
-        + '<button type="button" class="btn btn-g btn-lg" onclick="go(\'task\',\'F.1\')">🚀 Direkt zum 07:25-Uhr-Ernstfall (F.1) →</button>'
+        + '<button type="button" class="btn btn-y btn-lg" onclick="ECUHighlight.openDebriefing()">📋 ' + (st.plainLang ? 'Rückblick &amp; Merkblatt →' : 'Werkstatt-Rückblick &amp; Merkblatt →') + '</button>'
+        + '<button type="button" class="btn btn-g btn-lg" onclick="go(\'task\',\'F.1\')">🚀 ' + (st.plainLang ? 'Weiter zur Schulfahrt (F.1) →' : 'Direkt zum 07:25-Uhr-Ernstfall (F.1) →') + '</button>'
         + '<button type="button" class="btn" onclick="openDrawer(\'shop\')">🛒 Meister-Shop öffnen</button>'
         + '</div></div>';
     }
@@ -2227,80 +2282,6 @@
 
     if (obdState) {
       h += '<div class="ecu-obd-box" id="ecu-obd-box" role="status">'
-        + '<div class="ecu-obd-head"><span>🔍 OBD-FEHLERLESEGERÄT · ECU-DIAGNOSE</span><span class="ecu-obd-code">' + escHtml(obdState.code) + '</span></div>'
-        + '<div class="ecu-obd-body"><div style="font-weight:900;margin-bottom:0.35rem;">' + escHtml(obdState.title) + '</div>'
-        + '<div>' + obdState.bodyHtml + '</div></div></div>';
-    }
-
-    h += '</div>';
-    return h;
-  }
-
-  function renderTrackPanelHtml(content, st) {
-    const firstOpen = firstUnsolvedModule();
-    const firstOpenIdx = ECU_KEYS.indexOf(firstOpen);
-    const modeInfo = content.ui.probeModes[st.probeMode];
-
-    const pills = content.sectors.map((sec, idx) => {
-      const done = !!st.done[sec.id];
-      const unlocked = idx <= firstOpenIdx || done;
-      const isCur = activeModuleId === sec.id;
-      const isFault = obdState && obdState.code === sec.obdCode && !done;
-      const statusIcon = done ? '✓ OK' : isFault ? '⚠ ' + sec.obdCode : unlocked ? '▶ AKTIV' : '🔒';
-      return '<button type="button" class="ecu-sector-pill'
-        + (isCur ? ' is-active' : '')
-        + (done ? ' is-done' : '')
-        + (isFault ? ' is-fault' : '') + '"'
-        + (unlocked ? '' : ' disabled')
-        + ' onclick="ECUHighlight.selectModule(\'' + sec.id + '\')">'
-        + '<div class="ecu-sector-top"><span>' + sec.id + ' · ' + sec.endM.toLocaleString('de-DE') + ' m</span><span>' + statusIcon + '</span></div>'
-        + '<div class="ecu-sector-name">' + escHtml(txt(sec.name)) + '</div>'
-        + '</button>';
-    }).join('');
-
-    const curRadio = radioMsg || (st.plainLang
-      ? 'Funkspruch: „Stelle die Werte am Bordcomputer ein und starte die Probefahrt.“'
-      : '📻 Ronnie funkt: „Bereit hinter Halle 4! Starte die Probefahrt und schau, an welchem Sektor der Roller muckt.“');
-
-    let h = '<div class="ecu-track-panel">'
-      + '<div class="ecu-sector-strip">' + pills + '</div>'
-      + '<div class="ecu-track-hud">'
-      + '<span class="ecu-hud-badge" id="ecu-hud-meter">' + Math.round(drive.distM) + ' / 2.000 m</span>'
-      + '<span class="ecu-hud-badge" id="ecu-hud-sector">Sektor ' + (ECU_KEYS.indexOf(activeModuleId) + 1) + ' / 4</span>'
-      + '<span class="ecu-hud-badge' + (st.probeMode === 'autopilot' ? ' is-auto' : '') + '">'
-      + (st.probeMode === 'autopilot' ? '🛡️ Autopilot (Ronnie fährt)' : '🎮 Selbst fahren (Leertaste / ↑)')
-      + '</span></div>'
-      + '<div class="ecu-canvas-wrap"><canvas id="ecu-canvas" width="' + CV_W + '" height="' + CV_H + '"></canvas></div>'
-      + '<div class="ecu-radio-strip"><span class="ecu-radio-led" aria-hidden="true"></span><span id="ecu-radio-text">' + curRadio + '</span></div>'
-      + '<div class="ecu-drive-actions">'
-      + '<div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">'
-      + '<button type="button" class="btn btn-g btn-lg" onclick="ECUHighlight.startDrive(true)">🚀 ' + escHtml(txt(content.ui.buttons.startTestRun)) + (ecuAllDone() ? ' (0–2.000 m)' : ' (ab ' + (ECU_KEYS.indexOf(firstOpen) * 500) + ' m)') + '</button>'
-      + '<span style="font-size:0.78rem;font-weight:700;color:var(--muted);">' + escHtml(txt(modeInfo.desc)) + '</span>'
-      + '</div>'
-      + (st.probeMode === 'arcade'
-        ? '<button type="button" id="ecu-jump-btn" class="ecu-jump-btn" onpointerdown="ECUHighlight.jump()">⬆️ Springen (Space)</button>'
-        : '')
-      + '</div>';
-
-    if (lastCheckpointMsg) {
-      h += '<div class="fb fb-ok" style="margin-top:0.7rem;">🏁 <b>' + escHtml(lastCheckpointMsg) + '</b></div>';
-    }
-
-    if (collisionState) {
-      h += '<div class="ecu-collision-banner" role="alert">'
-        + '<span class="ecu-collision-tag">ℹ️ Hindernis getroffen · KEIN Rechenfehler</span>'
-        + '<div style="display:flex;align-items:center;gap:0.65rem;font-size:0.9rem;font-weight:800;">'
-        + (collisionState.sprite ? '<img src="' + escHtml(collisionState.sprite) + '" alt="' + escHtml(collisionState.name) + '" style="width:44px;height:44px;object-fit:contain;flex-shrink:0;" onerror="this.style.display=\'none\'" />' : '<span>' + collisionState.icon + '</span>')
-        + '<span>' + collisionState.hitHtml + '</span></div>'
-        + '<div class="ecu-collision-foot">' + escHtml(txt(content.testDriveAtmosphere.collisionFooter)) + '</div>'
-        + '<div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.6rem;">'
-        + '<button type="button" class="btn btn-y" onclick="ECUHighlight.retryDrive()">↻ ' + escHtml(txt(content.ui.buttons.retryRun)) + '</button>'
-        + '<button type="button" class="btn btn-b" onclick="ECUHighlight.switchToAutopilotAndRun()">🛡️ ' + escHtml(txt(content.ui.buttons.switchAutopilot)) + '</button>'
-        + '</div></div>';
-    }
-
-    if (obdState) {
-      h += '<div class="ecu-obd-box" role="status">'
         + '<div class="ecu-obd-head"><span>🔍 OBD-FEHLERLESEGERÄT · ECU-DIAGNOSE</span><span class="ecu-obd-code">' + escHtml(obdState.code) + '</span></div>'
         + '<div class="ecu-obd-body"><div style="font-weight:900;margin-bottom:0.35rem;">' + escHtml(obdState.title) + '</div>'
         + '<div>' + obdState.bodyHtml + '</div></div></div>';
@@ -2383,10 +2364,10 @@
         + '<span class="comic-tag" style="margin-bottom:0;">🔒 Testfahrt erforderlich</span>'
         + '<span class="ecu-lock-gate-range">Abschnitt: ' + startM.toLocaleString('de-DE') + ' m → ' + targetM.toLocaleString('de-DE') + ' m</span>'
         + '</div>'
-        + '<h2 style="margin-bottom:0.4rem;">Erst Probefahrt starten, bis ein Fehler auftritt!</h2>'
+        + '<h2 style="margin-bottom:0.4rem;">' + (st.plainLang ? 'Erst Testfahrt starten!' : 'Erst Probefahrt starten, bis ein Fehler auftritt!') + '</h2>'
         + '<div class="speech avatar-bubble" style="margin:0.5rem 0 0.7rem;">'
         + (typeof avatarHtml === 'function' ? avatarHtml('ronnie', true) : '')
-        + '<div><b>Raketen-Ronnie:</b> „Bevor wir auf Verdacht am Bordcomputer schrauben, fahren Emilio und du erstmal die Teststrecke hinter Halle 4 ab. Sobald der Scooter muckt, zeigt das OBD-Gerät den echten Fehler – und genau dann schaltet sich hier die Diagnose frei!“</div>'
+        + '<div><b>Raketen-Ronnie:</b> ' + (st.plainLang ? '„Fahre zuerst auf der Teststrecke. Sobald ein Fehler auftritt, öffnet sich hier die Aufgabe.“' : '„Bevor wir auf Verdacht am Bordcomputer schrauben, fahren Emilio und du erstmal die Teststrecke hinter Halle 4 ab. Sobald der Scooter muckt, zeigt das OBD-Gerät den echten Fehler – und genau dann schaltet sich hier die Diagnose frei!“') + '</div>'
         + '</div>'
         + '<div class="ecu-lock-gate-bar" aria-hidden="true"><div class="ecu-lock-gate-fill" style="width:' + Math.max(8, pctDone) + '%;"></div></div>'
         + '<div style="display:flex;flex-wrap:wrap;gap:0.55rem;align-items:center;">'
@@ -2444,7 +2425,7 @@
       ? '<div class="ecu-clue-detail">'
         + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem;">'
         + '<b>🔍 Indiz-Inspektion: ' + escHtml(txt(openClueObj.label)) + '</b>'
-        + '<button type="button" class="btn" style="padding:0.18rem 0.5rem;font-size:0.74rem;" onclick="ECUHighlight.closeClue()">Schließen</button>'
+        + '<button type="button" class="btn ecu-clue-close-btn" style="padding:0.18rem 0.5rem;font-size:0.74rem;" onclick="ECUHighlight.closeClue()">Schließen</button>'
         + '</div>'
         + renderClueZoomHtml(openClueObj, clueFallback)
         + '<div style="margin-top:0.55rem;font-size:0.9rem;line-height:1.55;">' + txt(openClueObj.text) + '</div></div>'
@@ -2471,11 +2452,12 @@
           + (profiActive ? '<div style="font-size:0.82rem;margin-top:0.25rem;">' + escHtml(txt(content.ui.pruefProfiBanner)) + '</div>' : '')
           + '<div class="payoff">' + txt(mod.successDialog) + '</div></div>'
         : '<div style="margin-top:0.95rem;display:flex;flex-wrap:wrap;gap:0.55rem;align-items:center;">'
-          + '<button type="button" class="btn btn-g btn-lg" onclick="ECUHighlight.startDrive(true)">🚀 Übernehmen &amp; testen (ab ' + (ECU_KEYS.indexOf(mid) * 500) + ' m)</button>'
-          + '<span style="font-size:0.78rem;font-weight:700;color:var(--muted);">Erst selbst prüfen (+35 Aura Selbsttest-Bonus), dann auf der Teststrecke prüfen!</span>'
+          + '<button type="button" class="btn btn-g btn-lg" onclick="ECUHighlight.startDrive(true)">🚀 ' + escHtml(txt(content.ui.buttons.startTestRun)) + ' (ab ' + (ECU_KEYS.indexOf(mid) * 500) + ' m)</button>'
+          + '<span style="font-size:0.78rem;font-weight:700;color:var(--muted);">' + (st.plainLang ? 'Erst selbst prüfen (+35 Aura), dann auf der Teststrecke testen.' : 'Erst selbst prüfen (+35 Aura Selbsttest-Bonus), dann auf der Teststrecke checken!') + '</span>'
           + '</div>'
           + '<div id="ecu-delayed-impulse-slot">' + (ecuImpulseShown[mid] ? renderEcuImpulseHtml(mid, st) : '') + '</div>');
 
+    if (ecuImpulseShown[mid]) bindEcuImpulseDetails(mid);
     bindEcuImpulseInteractions(card);
     syncEcuImpulseTimer(mid, st);
   }
@@ -3538,6 +3520,7 @@
       ecuBriefStep = 0;
       ecuBriefOpen = false;
       ecuImpulseShown = {};
+      ecuImpulsePlanOpen = {};
       clearEcuImpulseTimer();
       obdState = null;
       collisionState = null;

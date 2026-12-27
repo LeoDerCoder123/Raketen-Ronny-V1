@@ -203,7 +203,7 @@
 
     .barrier-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
       gap: 0.75rem;
       margin-top: 0.4rem;
     }
@@ -329,7 +329,7 @@
     .filter-pill.active { background: var(--ink); color: #FEF08A; }
 
     /* TABLES */
-    .table-wrap { overflow-x: auto; }
+    .table-wrap { overflow-x: auto; max-width: 100%; }
     table {
       width: 100%;
       border-collapse: collapse;
@@ -462,6 +462,7 @@
       bottom: 18px;
       left: 50%;
       transform: translateX(-50%);
+      max-width: calc(100vw - 24px);
       z-index: 120;
       background: var(--ink);
       color: #FFFFFF;
@@ -471,6 +472,27 @@
       font-weight: 800;
       font-size: 0.86rem;
       box-shadow: var(--shadow);
+    }
+    @media (max-width: 640px), (pointer: coarse) {
+      .btn, .tab-btn { min-height: 44px; }
+      .filter-pill {
+        min-height: 44px;
+        padding: 0.4rem 0.75rem;
+        display: inline-flex;
+        align-items: center;
+      }
+      .file-pill {
+        padding: 0 0.2rem 0 0.65rem;
+        max-width: 100%;
+      }
+      .file-pill button {
+        min-width: 44px;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 0.35rem;
+      }
     }
     footer {
       border-top: var(--border);
@@ -523,8 +545,16 @@
       .ecu-meta-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 7px; }
       .meta-box { border-width: 1.5px; box-shadow: none !important; padding: 6px 8px; break-inside: avoid; }
       #report-section { page-break-before: always; break-before: page; }
-      table { font-size: 7.2pt; }
-      th, td { border-width: 1.5px; padding: 2.8px 4.5px; }
+      .table-wrap { overflow-x: visible; }
+      table { font-size: 7pt; width: 100%; }
+      th, td { border-width: 1.5px; padding: 2.5px 3.5px; }
+      th { white-space: normal; }
+      .heatmap-table { font-size: 5.5pt; table-layout: fixed; }
+      .heatmap-table th, .heatmap-table td { padding: 1.5px 1px; text-align: center; }
+      .heatmap-table th:first-child, .heatmap-table td:first-child { width: 13%; text-align: left; overflow: hidden; text-overflow: ellipsis; }
+      .heatmap-table th:nth-child(2), .heatmap-table td:nth-child(2) { width: 5.5%; }
+      .heat-cell { min-width: 0; font-size: 5.2pt; padding: 1.5px 1px; }
+      .chip { font-size: 6.3pt; padding: 0.05rem 0.3rem; white-space: normal; }
       tr { break-inside: avoid; }
     }
   </style>
@@ -561,7 +591,7 @@
     <section class="panel no-print">
       <div id="dropzone" class="dropzone" onclick="document.getElementById('file-input').click()">
         <h2>📂 Schüler-Diagnosedateien (.json) hierher ziehen</h2>
-        <p>Beliebig viele aus <code>Start.html</code> exportierte <code>ronnie_diagnose*.json</code>-Dateien gleichzeitig per Drag &amp; Drop ablegen oder auswählen. Kompatibel mit v6- und v7-Exporten (inkl. ECU-Generalprobe, Lösungswege &amp; Debriefing).</p>
+        <p>Beliebig viele aus <code>Start.html</code> exportierte <code>ronnie_diagnose*.json</code>-Dateien gleichzeitig per Drag &amp; Drop ablegen oder auswählen. Kompatibel mit v6- und v7-Exporten (v7.4–v7.7, inkl. ECU-Generalprobe, Lösungswege &amp; Debriefing).</p>
         <div class="drop-btns">
           <button type="button" class="btn btn-y">📁 JSON-Dateien auswählen</button>
           <button type="button" class="btn" onclick="event.stopPropagation();togglePaste()">📋 JSON direkt einfügen</button>
@@ -628,8 +658,8 @@
   </main>
 
   <footer>
-    <span>Raketen-Ronnies Tuning-Werkstatt • Lehrer-Auswertetool (FOS 11 Elektrotechnik / Mechatronik)</span>
-    <span>100 % Offline • Keine Serverübertragung • Kompatibel mit Start.html v6 &amp; v7 JSON-Export</span>
+    <span>Raketen-Ronnies Tuning-Werkstatt • Lehrer-Auswertetool (FOS 11 Elektrotechnik / Mechatronik) • v7.7</span>
+    <span>100 % Offline • Keine Serverübertragung • Kompatibel mit Start.html v6 bis v7.7 JSON-Export</span>
   </footer>
 
   <div id="toast" class="toast hidden"></div>
@@ -724,11 +754,25 @@
     }
 
     function addStudentRecord(raw, fallbackName) {
-      if (!raw || typeof raw !== 'object' || !raw.tasks) {
+      if (!raw || typeof raw !== 'object' || !raw.tasks || typeof raw.tasks !== 'object') {
         throw new Error('Feld "tasks" fehlt.');
       }
       const cleanFile = String(fallbackName || 'Schueler').replace(/\.json$/i, '').replace(/^ronnie_diagnose_?/i, '') || 'Schueler';
       const label = (raw.studentId && String(raw.studentId).trim()) ? String(raw.studentId).trim() : cleanFile;
+      const normTasks = {};
+      Object.keys(raw.tasks).forEach(k => {
+        const src = raw.tasks[k];
+        if (!src || typeof src !== 'object') return;
+        const entry = Object.assign({}, src);
+        entry.attempts = Number(src.attempts || 0);
+        entry.wrong = Array.isArray(src.wrong) ? src.wrong.slice() : [];
+        entry.maxHint = Number(src.maxHint || 0);
+        entry.sec = Number(src.sec || 0);
+        entry.solved = !!src.solved;
+        entry.impulseUsed = typeof src.impulseUsed === 'boolean' ? src.impulseUsed : undefined;
+        entry.logErrors = (typeof src.logErrors === 'number' && Number.isFinite(src.logErrors)) ? src.logErrors : undefined;
+        normTasks[k] = entry;
+      });
       students.push({
         id: Date.now() + '_' + Math.random().toString(36).slice(2, 7),
         name: label,
@@ -747,7 +791,7 @@
         challenges: raw.challenges || {},
         debriefing: raw.debriefing || {},
         kevinFile: Number(raw.kevinFile || 0),
-        tasks: raw.tasks || {}
+        tasks: normTasks
       });
       return label;
     }
@@ -1074,10 +1118,20 @@
           const profiCnt = entries.filter(d => d.selfCheckUsed).length;
           ecuMetaChip = '<span class="chip chip-b7">Selbsttest-Bonus: ' + profiCnt + '/' + entries.length + '</span>';
         }
+        const impCnt = entries.filter(d => d.impulseUsed === true).length;
+        const impChip = impCnt > 0
+          ? '<span class="chip chip-b6" title="30-s-Impuls aufgeklappt">💡 ' + impCnt + '×</span>'
+          : '';
+        const logErrSum = (t.k === '1.2' || t.k === '3.1')
+          ? entries.reduce((a, d) => a + (typeof d.logErrors === 'number' ? d.logErrors : 0), 0)
+          : 0;
+        const logErrChip = logErrSum > 0
+          ? '<span class="chip chip-err" title="Ablese-/Notizblock-Fehlversuche">📝 ' + logErrSum + '×</span>'
+          : '';
 
         return '<tr>'
           + '<td><b>' + t.k + '</b></td>'
-          + '<td><div style="font-weight:800;">' + esc(t.title) + '</div><span class="chip ' + b.cls + '">' + esc(b.short) + '</span><span class="chip">' + t.ch + '</span>' + ecuMetaChip + '</td>'
+          + '<td><div style="font-weight:800;">' + esc(t.title) + '</div><span class="chip ' + b.cls + '">' + esc(b.short) + '</span><span class="chip">' + t.ch + '</span>' + ecuMetaChip + impChip + logErrChip + '</td>'
           + '<td style="white-space:nowrap;"><span class="bar-track"><span class="bar-fill ' + fillCls + '" style="width:' + pct + '%;"></span></span><b>' + solved + '/' + n + '</b> (' + pct + '%)</td>'
           + '<td><b>' + avgAtt + '</b></td>'
           + '<td>' + avgSec + '</td>'
@@ -1102,6 +1156,8 @@
           const tip = t.k + ' • Versuche: ' + d.attempts + ' | Zech-Tipp: ' + (d.maxHint || 0) + ' | Zeit: ' + (d.sec || 0) + 's'
             + (d.pathUsed ? ' | Weg: ' + pathLabel(d.pathUsed) : '')
             + (d.selfCheckUsed ? ' | Selbsttest-Bonus ✓' : '')
+            + (typeof d.impulseUsed === 'boolean' ? ' | Impuls: ' + (d.impulseUsed ? 'Ja' : 'Nein') : '')
+            + ((t.k === '1.2' || t.k === '3.1') && typeof d.logErrors === 'number' ? ' | Ablesefehler: ' + d.logErrors : '')
             + (wrongCnt ? ' | Fehler: ' + d.wrong.join(', ') : '');
           if (d.solved && wrongCnt === 0 && (d.maxHint || 0) < 3) return '<td class="heat-cell heat-clean" title="' + esc(tip) + '">✓</td>';
           if (d.solved) return '<td class="heat-cell heat-ok" title="' + esc(tip) + '">' + d.attempts + 'V/' + (d.maxHint || 0) + 'T</td>';
@@ -1118,8 +1174,13 @@
         const ecuDone = ECU_KEYS.filter(k => s.tasks[k] && s.tasks[k].solved).length;
         const exDone = extraKeys.filter(k => s.tasks[k] && s.tasks[k].solved).length;
         const chDone = CHALLENGE_KEYS.filter(c => s.challenges && s.challenges[c]).length;
-        const totWrongs = Object.values(s.tasks).reduce((a, d) => a + ((d.wrong || []).length), 0);
-        const totSec = Object.values(s.tasks).reduce((a, d) => a + Number(d.sec || 0), 0);
+        const taskEntries = Object.values(s.tasks);
+        const totWrongs = taskEntries.reduce((a, d) => a + ((d.wrong || []).length), 0);
+        const totSec = taskEntries.reduce((a, d) => a + Number(d.sec || 0), 0);
+        const hasImpData = taskEntries.some(d => typeof d.impulseUsed === 'boolean');
+        const impTotal = taskEntries.filter(d => d.impulseUsed === true).length;
+        const hasLogData = taskEntries.some(d => typeof d.logErrors === 'number');
+        const logErrTotal = taskEntries.reduce((a, d) => a + (typeof d.logErrors === 'number' ? d.logErrors : 0), 0);
 
         const detailRows = TASK_META.map(t => {
           const d = s.tasks[t.k];
@@ -1131,6 +1192,19 @@
           const pathTxt = t.isEcu
             ? '<span class="chip chip-b2">' + esc(pathLabel(d.pathUsed)) + '</span>' + (d.selfCheckUsed ? '<span class="chip chip-b3">Selbsttest-Bonus ✓</span>' : '')
             : '—';
+          const hasImp = typeof d.impulseUsed === 'boolean';
+          const hasLog = typeof d.logErrors === 'number';
+          const isLogTask = t.k === '1.2' || t.k === '3.1';
+          let impLogCell = '<span style="color:var(--muted);">—</span>';
+          if (hasImp || hasLog) {
+            const impPart = hasImp ? (d.impulseUsed ? '<span class="chip chip-b6">💡 Ja</span>' : 'Nein') : '—';
+            if (isLogTask) {
+              const logPart = hasLog ? (d.logErrors > 0 ? '<span class="chip chip-err">📝 ' + d.logErrors + '</span>' : '0') : '—';
+              impLogCell = impPart + ' / ' + logPart;
+            } else {
+              impLogCell = impPart;
+            }
+          }
           return '<tr>'
             + '<td><b>' + t.k + '</b></td>'
             + '<td>' + esc(t.title) + ' <span class="chip ' + b.cls + '">' + esc(b.short) + '</span></td>'
@@ -1138,6 +1212,7 @@
             + '<td>' + (d.attempts || 0) + '</td>'
             + '<td>Stufe ' + (d.maxHint || 0) + '</td>'
             + '<td>' + pathTxt + '</td>'
+            + '<td>' + impLogCell + '</td>'
             + '<td>' + fmtSec(d.sec || 0) + '</td>'
             + '<td>' + wHtml + '</td>'
             + '</tr>';
@@ -1174,13 +1249,15 @@
           + (kfCnt > 0 ? '<span class="chip">Akte: ' + kfCnt + '/' + kfMax + '</span>' : '')
           + '<span class="chip">' + (s.aura > 0 ? '+' : '') + s.aura + ' Aura</span>'
           + '<span class="chip ' + (totWrongs > 5 ? 'chip-err' : '') + '">Fehler: ' + totWrongs + '</span>'
+          + (hasImpData ? '<span class="chip chip-b6">Impulse: ' + impTotal + '</span>' : '')
+          + (hasLogData ? '<span class="chip ' + (logErrTotal > 0 ? 'chip-err' : '') + '">Ablesefehler: ' + logErrTotal + '</span>' : '')
           + '<span class="chip">' + fmtSec(totSec) + '</span>'
           + '</span>'
           + '</summary>'
           + '<div class="student-body">'
           + debriefSummary
           + (detailRows
-            ? '<div class="table-wrap"><table><thead><tr><th>Nr.</th><th>Aufgabe &amp; Barriere</th><th>Status</th><th>Vers.</th><th>Zech-Tipp</th><th>Lösungsweg</th><th>Zeit</th><th>Fehleingaben (Wortlaut)</th></tr></thead><tbody>' + detailRows + '</tbody></table></div>'
+            ? '<div class="table-wrap"><table><thead><tr><th>Nr.</th><th>Aufgabe &amp; Barriere</th><th>Status</th><th>Vers.</th><th>Zech-Tipp</th><th>Lösungsweg</th><th>Impuls / Ablesefehler</th><th>Zeit</th><th>Fehleingaben (Wortlaut)</th></tr></thead><tbody>' + detailRows + '</tbody></table></div>'
             : '<div style="color:var(--muted);font-weight:700;">Keine protokollierten Aufgaben für dieses Kürzel.</div>')
           + '</div></details>';
       }).join('');
@@ -1191,7 +1268,7 @@
         + '<span><i class="swatch" style="background:#FECACA;"></i> Begonnen, noch offen</span>'
         + '<span><i class="swatch" style="background:#F4F4F5;"></i> Noch nicht begonnen</span>'
         + '</div>'
-        + '<div class="table-wrap" style="margin-bottom:1.1rem;"><table><thead><tr>' + head + '</tr></thead><tbody>' + heatRows + '</tbody></table></div>'
+        + '<div class="table-wrap" style="margin-bottom:1.1rem;"><table class="heatmap-table"><thead><tr>' + head + '</tr></thead><tbody>' + heatRows + '</tbody></table></div>'
         + '<h3 style="margin:0 0 0.65rem;font-size:0.98rem;">📂 Einzel-Schüler-Detailansichten (zum Aufklappen anklicken)</h3>'
         + cards;
     }
@@ -1264,7 +1341,7 @@
         ? st.customNotes.map(n => '<div class="quote-note"><b>' + esc(n.name) + ':</b> „' + esc(n.text) + '“</div>').join('')
         : '<div style="font-size:0.8rem;color:var(--muted);font-weight:700;">Keine eigenen Freitext-Merksätze eingetragen.</div>';
 
-      box.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:0.85rem;margin-bottom:0.9rem;">'
+      box.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, 280px),1fr));gap:0.85rem;margin-bottom:0.9rem;">'
         + '<div class="meta-box"><h3>➕ PLUS – Geknackte Hürden (Mehrfachauswahl)</h3>' + plusRows + '</div>'
         + '<div class="meta-box"><h3>🎯 DELTA – Wichtigste Regel #1 fürs nächste Mal</h3>' + deltaRows + '</div>'
         + '</div>'
@@ -1279,7 +1356,8 @@
         'Schueler', 'ExportZeit', 'Coins_Rest', 'Coins_Verdient', 'Aura', 'Rang',
         'Klare_Sprache', 'Probefahrt_Modus', 'Challenges_Geloest', 'Debriefing_Sicherheit', 'Debriefing_Delta',
         'Aufgabe', 'Typ', 'Lernbarriere', 'Geloest', 'Versuche', 'Zech_Tipp_Stufe', 'Sekunden',
-        'Loesungsweg', 'Selbstkontrolle_PruefProfi', 'Fehleingaben'
+        'Loesungsweg', 'Selbstkontrolle_PruefProfi', 'Fehleingaben',
+        'Impuls_Genutzt', 'Ablese_Fehler'
       ];
       const lines = [header.join(';')];
       students.forEach(s => {
@@ -1295,7 +1373,9 @@
             t.k, t.isEcu ? 'ECU-Highlight' : (t.type === 'story' ? 'Pflicht' : 'Extra'), b.name,
             d.solved ? 'Ja' : 'Nein', d.attempts || 0, d.maxHint || 0, d.sec || 0,
             d.pathUsed ? pathLabel(d.pathUsed) : '', d.selfCheckUsed ? 'Ja' : '',
-            (d.wrong || []).join(' | ')
+            (d.wrong || []).join(' | '),
+            typeof d.impulseUsed === 'boolean' ? (d.impulseUsed ? 'Ja' : 'Nein') : '',
+            typeof d.logErrors === 'number' ? d.logErrors : ''
           ].map(v => {
             let s = String(v == null ? '' : v);
             if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
@@ -1308,10 +1388,10 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'klassen_auswertung_ronnie_fos11_v7_6.csv';
+      a.download = 'klassen_auswertung_ronnie_fos11_v7_7.csv';
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1500);
-      showToast('Excel-CSV (23 Aufgaben + ECU + Debriefing) heruntergeladen!');
+      showToast('Excel-CSV v7.7 (23 Aufgaben + ECU + Debriefing) heruntergeladen!');
     }
 
     function printClassReport() {
@@ -1343,202 +1423,204 @@
        DEMO-KLASSENSATZ (12 REALISTISCHE FOS-11-AZUBIS INKL. M.1–M.4 & DEBRIEFING)
        ======================================================================== */
     function loadDemoClass() {
-      const t = (att, wrong, hint, sec, solved = true, extra = {}) => Object.assign({ attempts: att, wrong, maxHint: hint, sec, solved }, extra);
-      const em = (att, wrong, hint, sec, pathUsed, selfCheckUsed, solved = true) => t(att, wrong, hint, sec, solved, { pathUsed, selfCheckUsed });
+      const t77 = (att, wrong, hint, sec, solved = true, extra = {}) => Object.assign({ attempts: att, wrong, maxHint: hint, sec, solved, impulseUsed: false, logErrors: 0 }, extra);
+      const em77 = (att, wrong, hint, sec, pathUsed, selfCheckUsed, solved = true, extra = {}) => t77(att, wrong, hint, sec, solved, Object.assign({ pathUsed, selfCheckUsed }, extra));
+      const tLeg = (att, wrong, hint, sec, solved = true, extra = {}) => Object.assign({ attempts: att, wrong, maxHint: hint, sec, solved }, extra);
+      const emLeg = (att, wrong, hint, sec, pathUsed, selfCheckUsed, solved = true) => tLeg(att, wrong, hint, sec, solved, { pathUsed, selfCheckUsed });
 
       students = [
         {
-          id: 'd01', name: 'EM_01 (Emilio)', version: '7.5', exportedAt: '2026-12-21T08:42:00Z', coins: 67, earnedCoins: 800, aura: 3250, rank: 'Peak-Legende',
+          id: 'd01', name: 'EM_01 (Emilio)', version: '7.7', exportedAt: '2026-12-27T08:42:00Z', coins: 67, earnedCoins: 800, aura: 3250, rank: 'Peak-Legende',
           plainLang: false, rr67Bonus: true, safetyDone: true, ecuClues: 8, probeMode: 'arcade', kevinFile: 4,
           transfers: { T1: true, T2: true, T3: true, T4: true, T5: true },
           challenges: { C1: true, C2: true, C3: true, C4: true, C5: true, C6: true },
           debriefing: { plus: ['vao','units','constancy','brackets','denom','percent'], delta: 'd_probe', custom: 'Immer erst Probezahl a = 5 einsetzen!', confidence: 4, saved: true },
           tasks: {
-            '1.1': t(3, ['A'], 1, 64), '1.2': t(3, ['0,03', '40'], 2, 138), '1.3': t(3, ['300'], 1, 96), '1.4': t(2, [], 1, 58),
-            '2.1': t(2, ['1,6'], 1, 92), '2.2': t(2, [], 0, 44), '3.1': t(2, [], 0, 38), '3.2': t(3, ['R=P/U²'], 2, 128),
-            '3.3': t(2, [], 0, 52), '4.1': t(1, [], 1, 74), '4.2': t(2, ['44'], 1, 68), '4.3': t(2, [], 1, 65),
-            'M.1': em(2, ['4 · m = r'], 1, 94, 'probier', true), 'M.2': em(2, ['I=250'], 1, 108, 'probier', true),
-            'M.3': em(2, ['2a+2'], 1, 118, 'beide', true), 'M.4': em(1, [], 0, 92, 'probier', true),
-            'F.1': t(2, [], 0, 62), 'F.2': t(2, [], 0, 48),
-            'E.1': t(2, [], 0, 54), 'E.2': t(3, ['0,04'], 1, 112), 'E.3': t(3, ['86,4'], 2, 108), 'E.4': t(2, [], 1, 86), 'E.5': t(3, ['1,25'], 2, 124)
+            '1.1': t77(3, ['A'], 1, 64), '1.2': t77(3, ['0,03', '40'], 2, 138, true, { impulseUsed: true, logErrors: 1 }), '1.3': t77(3, ['300'], 1, 96), '1.4': t77(2, [], 1, 58),
+            '2.1': t77(2, ['1,6'], 1, 92), '2.2': t77(2, [], 0, 44), '3.1': t77(2, [], 0, 38, true, { logErrors: 1 }), '3.2': t77(3, ['R=P/U²'], 2, 128, true, { impulseUsed: true }),
+            '3.3': t77(2, [], 0, 52), '4.1': t77(1, [], 1, 74), '4.2': t77(2, ['44'], 1, 68), '4.3': t77(2, [], 1, 65),
+            'M.1': em77(2, ['4 · m = r'], 1, 94, 'probier', true), 'M.2': em77(2, ['I=250'], 1, 108, 'probier', true),
+            'M.3': em77(2, ['2a+2'], 1, 118, 'beide', true, true, { impulseUsed: true }), 'M.4': em77(1, [], 0, 92, 'probier', true),
+            'F.1': t77(2, [], 0, 62), 'F.2': t77(2, [], 0, 48),
+            'E.1': t77(2, [], 0, 54), 'E.2': t77(3, ['0,04'], 1, 112), 'E.3': t77(3, ['86,4'], 2, 108, true, { impulseUsed: true }), 'E.4': t77(2, [], 1, 86), 'E.5': t77(3, ['1,25'], 2, 124)
           }
         },
         {
-          id: 'd02', name: 'LK_02 (Lina)', version: '7.5', exportedAt: '2026-12-21T08:39:00Z', coins: 112, earnedCoins: 755, aura: 2690, rank: 'Peak-Legende',
+          id: 'd02', name: 'LK_02 (Lina)', version: '7.7', exportedAt: '2026-12-27T08:39:00Z', coins: 112, earnedCoins: 755, aura: 2690, rank: 'Peak-Legende',
           plainLang: false, probeMode: 'arcade', kevinFile: 4,
           transfers: { T1: true, T2: true, T3: true, T4: true, T5: true },
           challenges: { C1: true, C2: true, C3: true, C4: true, C5: true },
           debriefing: { plus: ['vao','constancy','brackets','denom'], delta: 'd_denom', custom: 'R zuerst aus dem Nenner hochholen.', confidence: 4, saved: true },
           tasks: {
-            '1.1': t(2, [], 0, 38), '1.2': t(1, [], 0, 54), '1.3': t(2, [], 0, 62), '1.4': t(2, [], 0, 46),
-            '2.1': t(1, [], 0, 49), '2.2': t(2, [], 0, 36), '3.1': t(2, [], 0, 31), '3.2': t(2, [], 1, 78),
-            '3.3': t(2, [], 0, 40), '4.1': t(1, [], 0, 52), '4.2': t(1, [], 0, 34), '4.3': t(2, [], 0, 48),
-            'M.1': em(1, [], 0, 58, 'struktur', true), 'M.2': em(1, [], 0, 64, 'struktur', true),
-            'M.3': em(1, [], 0, 72, 'struktur', true), 'M.4': em(1, [], 0, 79, 'struktur', true),
-            'F.1': t(2, [], 0, 44), 'F.2': t(2, [], 0, 39),
-            'E.1': t(2, [], 0, 42), 'E.2': t(2, [], 0, 74), 'E.3': t(2, [], 1, 71), 'E.4': t(3, ['100'], 1, 95), 'E.5': t(2, [], 1, 89)
+            '1.1': t77(2, [], 0, 38), '1.2': t77(1, [], 0, 54), '1.3': t77(2, [], 0, 62), '1.4': t77(2, [], 0, 46),
+            '2.1': t77(1, [], 0, 49), '2.2': t77(2, [], 0, 36), '3.1': t77(2, [], 0, 31), '3.2': t77(2, [], 1, 78),
+            '3.3': t77(2, [], 0, 40), '4.1': t77(1, [], 0, 52), '4.2': t77(1, [], 0, 34), '4.3': t77(2, [], 0, 48),
+            'M.1': em77(1, [], 0, 58, 'struktur', true), 'M.2': em77(1, [], 0, 64, 'struktur', true),
+            'M.3': em77(1, [], 0, 72, 'struktur', true), 'M.4': em77(1, [], 0, 79, 'struktur', true),
+            'F.1': t77(2, [], 0, 44), 'F.2': t77(2, [], 0, 39),
+            'E.1': t77(2, [], 0, 42), 'E.2': t77(2, [], 0, 74), 'E.3': t77(2, [], 1, 71), 'E.4': t77(3, ['100'], 1, 95), 'E.5': t77(2, [], 1, 89)
           }
         },
         {
-          id: 'd03', name: 'TS_03 (Tarek)', version: '7.5', exportedAt: '2026-12-21T08:45:00Z', coins: 65, earnedCoins: 295, aura: 890, rank: 'Schrauber-King',
+          id: 'd03', name: 'TS_03 (Tarek)', version: '7.7', exportedAt: '2026-12-27T08:45:00Z', coins: 65, earnedCoins: 295, aura: 890, rank: 'Schrauber-King',
           plainLang: true, probeMode: 'autopilot', kevinFile: 1,
           transfers: { T1: true },
           challenges: {},
           debriefing: { plus: ['units','constancy'], delta: 'd_units', custom: 'mA immer durch 1000 teilen!', confidence: 2, saved: true },
           tasks: {
-            '1.1': t(4, ['A', '2 falsch'], 2, 118), '1.2': t(4, ['0,03', '0,03', '40'], 3, 205), '1.3': t(4, ['Plan A', '300'], 3, 174), '1.4': t(3, ['2,7'], 2, 132),
-            '2.1': t(3, ['1,6', '1000'], 2, 148), '2.2': t(3, ['0,5'], 2, 110), '3.1': t(3, ['0,05'], 1, 88), '3.2': t(4, ['R=P/U²', '2'], 3, 196),
-            '3.3': t(3, ['36'], 2, 122), '4.1': t(2, ['2b+2h+8'], 2, 134), '4.2': t(2, ['44'], 1, 85), '4.3': t(2, ['14'], 2, 128),
-            'M.1': em(3, ['4 · m = r', 'm = r + 4'], 2, 152, 'probier', true),
-            'M.2': em(3, ['x=12', 'WWA:10,10,10'], 3, 176, 'probier', true),
-            'M.3': em(3, ['2a-2', 'L(5)=35'], 3, 188, 'probier', false, false)
+            '1.1': t77(4, ['A', '2 falsch'], 2, 118, true, { impulseUsed: true }), '1.2': t77(4, ['0,03', '0,03', '40'], 3, 205, true, { impulseUsed: true, logErrors: 3 }), '1.3': t77(4, ['Plan A', '300'], 3, 174, true, { impulseUsed: true }), '1.4': t77(3, ['2,7'], 2, 132),
+            '2.1': t77(3, ['1,6', '1000'], 2, 148, true, { impulseUsed: true }), '2.2': t77(3, ['0,5'], 2, 110), '3.1': t77(3, ['0,05'], 1, 88, true, { logErrors: 2 }), '3.2': t77(4, ['R=P/U²', '2'], 3, 196, true, { impulseUsed: true }),
+            '3.3': t77(3, ['36'], 2, 122), '4.1': t77(2, ['2b+2h+8'], 2, 134, true, { impulseUsed: true }), '4.2': t77(2, ['44'], 1, 85), '4.3': t77(2, ['14'], 2, 128),
+            'M.1': em77(3, ['4 · m = r', 'm = r + 4'], 2, 152, 'probier', true, true, { impulseUsed: true }),
+            'M.2': em77(3, ['x=12', 'WWA:10,10,10'], 3, 176, 'probier', true, true, { impulseUsed: true }),
+            'M.3': em77(3, ['2a-2', 'L(5)=35'], 3, 188, 'probier', false, false, { impulseUsed: true })
           }
         },
         {
-          id: 'd04', name: 'MR_04 (Mert)', version: '7.5', exportedAt: '2026-12-21T08:41:00Z', coins: 88, earnedCoins: 545, aura: 1890, rank: 'Meister-Kandidat',
+          id: 'd04', name: 'MR_04 (Mert)', version: '7.7', exportedAt: '2026-12-27T08:41:00Z', coins: 88, earnedCoins: 545, aura: 1890, rank: 'Meister-Kandidat',
           plainLang: false, probeMode: 'arcade', kevinFile: 2,
           transfers: { T1: true, T2: true },
           challenges: { C2: true, C4: true },
           debriefing: { plus: ['vao','brackets','denom'], delta: 'd_text', custom: 'Kurbel-Probe verhindert 4m=r.', confidence: 3, saved: true },
           tasks: {
-            '1.1': t(2, [], 0, 45), '1.2': t(2, ['0,03'], 1, 94), '1.3': t(3, ['300'], 1, 88), '1.4': t(2, [], 1, 59),
-            '2.1': t(2, ['1,6'], 1, 79), '2.2': t(2, [], 0, 42), '3.1': t(2, [], 0, 35), '3.2': t(3, ['R=P·U²'], 2, 116),
-            '3.3': t(3, ['36'], 1, 84), '4.1': t(1, [], 0, 61), '4.2': t(1, [], 0, 41), '4.3': t(2, [], 1, 69),
-            'M.1': em(2, ['4 · m = r'], 1, 88, 'probier', true), 'M.2': em(2, ['y=nein'], 1, 92, 'beide', true),
-            'M.3': em(2, ['2a+2'], 1, 106, 'probier', true), 'M.4': em(2, ['cards:f1+f2+f4'], 2, 124, 'probier', true),
-            'F.1': t(3, ['2,78'], 1, 88), 'F.2': t(3, ['0,25'], 1, 72),
-            'E.1': t(2, [], 0, 51), 'E.3': t(3, ['86,4'], 2, 119)
+            '1.1': t77(2, [], 0, 45), '1.2': t77(2, ['0,03'], 1, 94, true, { logErrors: 1 }), '1.3': t77(3, ['300'], 1, 88), '1.4': t77(2, [], 1, 59),
+            '2.1': t77(2, ['1,6'], 1, 79), '2.2': t77(2, [], 0, 42), '3.1': t77(2, [], 0, 35, true, { logErrors: 1 }), '3.2': t77(3, ['R=P·U²'], 2, 116, true, { impulseUsed: true }),
+            '3.3': t77(3, ['36'], 1, 84), '4.1': t77(1, [], 0, 61), '4.2': t77(1, [], 0, 41), '4.3': t77(2, [], 1, 69),
+            'M.1': em77(2, ['4 · m = r'], 1, 88, 'probier', true), 'M.2': em77(2, ['y=nein'], 1, 92, 'beide', true),
+            'M.3': em77(2, ['2a+2'], 1, 106, 'probier', true), 'M.4': em77(2, ['cards:f1+f2+f4'], 2, 124, 'probier', true, true, { impulseUsed: true }),
+            'F.1': t77(3, ['2,78'], 1, 88), 'F.2': t77(3, ['0,25'], 1, 72),
+            'E.1': t77(2, [], 0, 51), 'E.3': t77(3, ['86,4'], 2, 119, true, { impulseUsed: true })
           }
         },
         {
-          id: 'd05', name: 'JH_05 (Jana)', version: '7.5', exportedAt: '2026-12-21T08:40:00Z', coins: 94, earnedCoins: 645, aura: 2310, rank: 'Meister-Kandidat',
+          id: 'd05', name: 'JH_05 (Jana)', version: '7.7', exportedAt: '2026-12-27T08:40:00Z', coins: 94, earnedCoins: 645, aura: 2310, rank: 'Meister-Kandidat',
           plainLang: false, probeMode: 'arcade', kevinFile: 3,
           transfers: { T1: true, T2: true, T3: true },
           challenges: { C1: true, C2: true, C3: true },
           debriefing: { plus: ['vao','units','constancy','brackets'], delta: 'd_probe', custom: '', confidence: 4, saved: true },
           tasks: {
-            '1.1': t(2, [], 0, 40), '1.2': t(2, ['40'], 1, 82), '1.3': t(2, [], 0, 66), '1.4': t(2, [], 0, 51),
-            '2.1': t(1, [], 0, 55), '2.2': t(2, [], 0, 38), '3.1': t(2, [], 0, 34), '3.2': t(2, [], 1, 84),
-            '3.3': t(2, [], 0, 47), '4.1': t(1, [], 0, 58), '4.2': t(1, [], 0, 39), '4.3': t(2, [], 0, 54),
-            'M.1': em(1, [], 0, 62, 'struktur', true), 'M.2': em(1, [], 0, 70, 'beide', true),
-            'M.3': em(2, ['2a+6'], 1, 95, 'probier', true), 'M.4': em(1, [], 0, 82, 'struktur', true),
-            'F.1': t(2, [], 0, 51), 'F.2': t(2, [], 0, 44),
-            'E.1': t(2, [], 0, 47), 'E.2': t(2, [], 1, 88), 'E.3': t(3, ['86,4'], 2, 102), 'E.4': t(2, [], 1, 79)
+            '1.1': t77(2, [], 0, 40), '1.2': t77(2, ['40'], 1, 82), '1.3': t77(2, [], 0, 66), '1.4': t77(2, [], 0, 51),
+            '2.1': t77(1, [], 0, 55), '2.2': t77(2, [], 0, 38), '3.1': t77(2, [], 0, 34), '3.2': t77(2, [], 1, 84),
+            '3.3': t77(2, [], 0, 47), '4.1': t77(1, [], 0, 58), '4.2': t77(1, [], 0, 39), '4.3': t77(2, [], 0, 54),
+            'M.1': em77(1, [], 0, 62, 'struktur', true), 'M.2': em77(1, [], 0, 70, 'beide', true),
+            'M.3': em77(2, ['2a+6'], 1, 95, 'probier', true), 'M.4': em77(1, [], 0, 82, 'struktur', true),
+            'F.1': t77(2, [], 0, 51), 'F.2': t77(2, [], 0, 44),
+            'E.1': t77(2, [], 0, 47), 'E.2': t77(2, [], 1, 88), 'E.3': t77(3, ['86,4'], 2, 102, true, { impulseUsed: true }), 'E.4': t77(2, [], 1, 79)
           }
         },
         {
-          id: 'd06', name: 'KW_06 (Kevin)', version: '7.5', exportedAt: '2026-12-21T08:44:00Z', coins: 42, earnedCoins: 225, aura: 540, rank: 'Werkstatt-Azubi',
+          id: 'd06', name: 'KW_06 (Kevin)', version: '7.7', exportedAt: '2026-12-27T08:44:00Z', coins: 42, earnedCoins: 225, aura: 540, rank: 'Werkstatt-Azubi',
           plainLang: true, probeMode: 'autopilot', kevinFile: 0,
           transfers: {},
           challenges: {},
           debriefing: { plus: ['units'], delta: 'd_text', custom: 'Nicht einfach Wörter abschreiben!', confidence: 2, saved: true },
           tasks: {
-            '1.1': t(3, ['3 falsch'], 1, 95), '1.2': t(3, ['0,03', '3'], 2, 152), '1.3': t(3, ['Plan A'], 2, 134), '1.4': t(3, ['2,7'], 2, 118),
-            '2.1': t(2, ['1,6'], 1, 98), '2.2': t(2, [], 1, 64), '3.1': t(2, [], 0, 48), '3.2': t(4, ['R=P/U²', '18'], 3, 185),
-            '3.3': t(3, ['36'], 2, 110), '4.1': t(2, ['2b+2h+8'], 2, 124), '4.2': t(2, ['52'], 1, 90), '4.3': t(2, [], 2, 114),
-            'M.1': em(3, ['4 · m = r'], 2, 144, 'probier', true),
-            'M.2': em(3, ['x=30', 'I=250'], 3, 162, 'probier', false, false)
+            '1.1': t77(3, ['3 falsch'], 1, 95), '1.2': t77(3, ['0,03', '3'], 2, 152, true, { impulseUsed: true, logErrors: 2 }), '1.3': t77(3, ['Plan A'], 2, 134, true, { impulseUsed: true }), '1.4': t77(3, ['2,7'], 2, 118),
+            '2.1': t77(2, ['1,6'], 1, 98), '2.2': t77(2, [], 1, 64), '3.1': t77(2, [], 0, 48, true, { logErrors: 2 }), '3.2': t77(4, ['R=P/U²', '18'], 3, 185, true, { impulseUsed: true }),
+            '3.3': t77(3, ['36'], 2, 110), '4.1': t77(2, ['2b+2h+8'], 2, 124, true, { impulseUsed: true }), '4.2': t77(2, ['52'], 1, 90), '4.3': t77(2, [], 2, 114),
+            'M.1': em77(3, ['4 · m = r'], 2, 144, 'probier', true, true, { impulseUsed: true }),
+            'M.2': em77(3, ['x=30', 'I=250'], 3, 162, 'probier', false, false, { impulseUsed: true })
           }
         },
         {
-          id: 'd07', name: 'AB_07 (Amina)', version: '7.5', exportedAt: '2026-12-21T08:38:00Z', coins: 145, earnedCoins: 760, aura: 2880, rank: 'Peak-Legende',
+          id: 'd07', name: 'AB_07 (Amina)', version: '7.7', exportedAt: '2026-12-27T08:38:00Z', coins: 145, earnedCoins: 760, aura: 2880, rank: 'Peak-Legende',
           plainLang: false, probeMode: 'arcade', kevinFile: 4,
           transfers: { T1: true, T2: true, T3: true, T4: true },
           challenges: { C1: true, C2: true, C3: true, C5: true, C6: true },
           debriefing: { plus: ['vao','units','constancy','brackets','denom','percent'], delta: 'd_denom', custom: '6-3-2-Probe bei jeder Umstellung.', confidence: 4, saved: true },
           tasks: {
-            '1.1': t(2, [], 0, 34), '1.2': t(1, [], 0, 48), '1.3': t(2, [], 0, 59), '1.4': t(2, [], 0, 44),
-            '2.1': t(1, [], 0, 46), '2.2': t(2, [], 0, 32), '3.1': t(2, [], 0, 29), '3.2': t(2, [], 0, 70),
-            '3.3': t(2, [], 0, 41), '4.1': t(1, [], 0, 49), '4.2': t(1, [], 0, 33), '4.3': t(2, [], 0, 46),
-            'M.1': em(1, [], 0, 54, 'struktur', true), 'M.2': em(1, [], 0, 61, 'struktur', true),
-            'M.3': em(1, [], 0, 69, 'beide', true), 'M.4': em(1, [], 0, 74, 'struktur', true),
-            'F.1': t(2, [], 0, 45), 'F.2': t(2, [], 0, 38),
-            'E.1': t(2, [], 0, 39), 'E.2': t(3, ['60+80'], 1, 92), 'E.3': t(2, [], 0, 68), 'E.4': t(2, [], 0, 74), 'E.5': t(3, ['1,25'], 1, 105)
+            '1.1': t77(2, [], 0, 34), '1.2': t77(1, [], 0, 48), '1.3': t77(2, [], 0, 59), '1.4': t77(2, [], 0, 44),
+            '2.1': t77(1, [], 0, 46), '2.2': t77(2, [], 0, 32), '3.1': t77(2, [], 0, 29), '3.2': t77(2, [], 0, 70),
+            '3.3': t77(2, [], 0, 41), '4.1': t77(1, [], 0, 49), '4.2': t77(1, [], 0, 33), '4.3': t77(2, [], 0, 46),
+            'M.1': em77(1, [], 0, 54, 'struktur', true), 'M.2': em77(1, [], 0, 61, 'struktur', true),
+            'M.3': em77(1, [], 0, 69, 'beide', true), 'M.4': em77(1, [], 0, 74, 'struktur', true),
+            'F.1': t77(2, [], 0, 45), 'F.2': t77(2, [], 0, 38),
+            'E.1': t77(2, [], 0, 39), 'E.2': t77(3, ['60+80'], 1, 92), 'E.3': t77(2, [], 0, 68), 'E.4': t77(2, [], 0, 74), 'E.5': t77(3, ['1,25'], 1, 105)
           }
         },
         {
-          id: 'd08', name: 'NL_08 (Nico)', version: '7.5', exportedAt: '2026-12-21T08:43:00Z', coins: 64, earnedCoins: 435, aura: 1620, rank: 'Schrauber-King',
+          id: 'd08', name: 'NL_08 (Nico • v7.5)', version: '7.5', exportedAt: '2026-12-21T08:43:00Z', coins: 64, earnedCoins: 435, aura: 1620, rank: 'Schrauber-King',
           plainLang: false, probeMode: 'autopilot', kevinFile: 2,
           transfers: { T1: true },
           challenges: { C2: true, C5: true },
           debriefing: { plus: ['constancy','brackets'], delta: 'd_probe', custom: '2a ist 2 mal a, nicht 25!', confidence: 3, saved: true },
           tasks: {
-            '1.1': t(3, ['A'], 1, 68), '1.2': t(2, ['40'], 1, 98), '1.3': t(3, ['300'], 2, 112), '1.4': t(2, [], 1, 65),
-            '2.1': t(1, [], 0, 61), '2.2': t(2, [], 0, 45), '3.1': t(2, [], 0, 40), '3.2': t(3, ['36'], 2, 134),
-            '3.3': t(2, [], 1, 64), '4.1': t(1, [], 1, 79), '4.2': t(1, [], 0, 43), '4.3': t(3, ['14'], 2, 108),
-            'M.1': em(2, ['4 · m = r'], 1, 102, 'probier', true), 'M.2': em(2, ['I=2,5'], 1, 114, 'probier', true),
-            'M.3': em(3, ['2a-2', 'L(5)=35'], 2, 148, 'probier', true), 'M.4': em(2, ['dyn:half'], 2, 136, 'beide', true),
-            'F.1': t(2, [], 0, 58), 'F.2': t(2, [], 0, 50),
-            'E.2': t(3, ['0,04'], 2, 126)
+            '1.1': tLeg(3, ['A'], 1, 68), '1.2': tLeg(2, ['40'], 1, 98), '1.3': tLeg(3, ['300'], 2, 112), '1.4': tLeg(2, [], 1, 65),
+            '2.1': tLeg(1, [], 0, 61), '2.2': tLeg(2, [], 0, 45), '3.1': tLeg(2, [], 0, 40), '3.2': tLeg(3, ['36'], 2, 134),
+            '3.3': tLeg(2, [], 1, 64), '4.1': tLeg(1, [], 1, 79), '4.2': tLeg(1, [], 0, 43), '4.3': tLeg(3, ['14'], 2, 108),
+            'M.1': emLeg(2, ['4 · m = r'], 1, 102, 'probier', true), 'M.2': emLeg(2, ['I=2,5'], 1, 114, 'probier', true),
+            'M.3': emLeg(3, ['2a-2', 'L(5)=35'], 2, 148, 'probier', true), 'M.4': emLeg(2, ['dyn:half'], 2, 136, 'beide', true),
+            'F.1': tLeg(2, [], 0, 58), 'F.2': tLeg(2, [], 0, 50),
+            'E.2': tLeg(3, ['0,04'], 2, 126)
           }
         },
         {
-          id: 'd09', name: 'SB_09 (Selin)', version: '7.5', exportedAt: '2026-12-21T08:41:00Z', coins: 78, earnedCoins: 590, aura: 2040, rank: 'Meister-Kandidat',
+          id: 'd09', name: 'SB_09 (Selin)', version: '7.7', exportedAt: '2026-12-27T08:41:00Z', coins: 78, earnedCoins: 590, aura: 2040, rank: 'Meister-Kandidat',
           plainLang: false, probeMode: 'arcade', kevinFile: 3,
           transfers: { T1: true, T3: true },
           challenges: { C3: true, C4: true, C6: true },
           debriefing: { plus: ['units','brackets','denom','percent'], delta: 'd_units', custom: '', confidence: 3, saved: true },
           tasks: {
-            '1.1': t(2, [], 0, 41), '1.2': t(2, ['0,03'], 1, 88), '1.3': t(2, [], 1, 76), '1.4': t(3, ['2,7'], 1, 84),
-            '2.1': t(1, [], 0, 52), '2.2': t(2, [], 0, 39), '3.1': t(2, [], 0, 36), '3.2': t(2, [], 1, 91),
-            '3.3': t(2, [], 0, 48), '4.1': t(1, [], 0, 62), '4.2': t(2, ['44'], 1, 66), '4.3': t(2, [], 0, 58),
-            'M.1': em(1, [], 0, 74, 'beide', true), 'M.2': em(2, ['y=nein'], 1, 86, 'probier', true),
-            'M.3': em(2, ['2a+2'], 1, 98, 'probier', true), 'M.4': em(2, ['cards:f1+f2+f4'], 1, 108, 'probier', true),
-            'F.1': t(2, [], 0, 53), 'F.2': t(3, ['0,25'], 1, 69),
-            'E.1': t(2, [], 0, 49), 'E.3': t(3, ['86,4'], 2, 114), 'E.4': t(3, ['316'], 2, 121)
+            '1.1': t77(2, [], 0, 41), '1.2': t77(2, ['0,03'], 1, 88, true, { logErrors: 1 }), '1.3': t77(2, [], 1, 76), '1.4': t77(3, ['2,7'], 1, 84),
+            '2.1': t77(1, [], 0, 52), '2.2': t77(2, [], 0, 39), '3.1': t77(2, [], 0, 36), '3.2': t77(2, [], 1, 91),
+            '3.3': t77(2, [], 0, 48), '4.1': t77(1, [], 0, 62), '4.2': t77(2, ['44'], 1, 66), '4.3': t77(2, [], 0, 58),
+            'M.1': em77(1, [], 0, 74, 'beide', true), 'M.2': em77(2, ['y=nein'], 1, 86, 'probier', true),
+            'M.3': em77(2, ['2a+2'], 1, 98, 'probier', true), 'M.4': em77(2, ['cards:f1+f2+f4'], 1, 108, 'probier', true),
+            'F.1': t77(2, [], 0, 53), 'F.2': t77(3, ['0,25'], 1, 69),
+            'E.1': t77(2, [], 0, 49), 'E.3': t77(3, ['86,4'], 2, 114, true, { impulseUsed: true }), 'E.4': t77(3, ['316'], 2, 121, true, { impulseUsed: true })
           }
         },
         {
-          id: 'd10', name: 'DP_10 (Dennis)', version: '7.5', exportedAt: '2026-12-21T08:45:00Z', coins: 48, earnedCoins: 370, aura: 1320, rank: 'Schrauber-King',
+          id: 'd10', name: 'DP_10 (Dennis)', version: '7.7', exportedAt: '2026-12-27T08:45:00Z', coins: 48, earnedCoins: 370, aura: 1320, rank: 'Schrauber-King',
           plainLang: true, probeMode: 'arcade', kevinFile: 1,
           transfers: {},
           challenges: { C5: true },
           debriefing: { plus: ['vao','constancy'], delta: 'd_denom', custom: 'Minus vor Klammer dreht alle Zeichen um!', confidence: 3, saved: true },
           tasks: {
-            '1.1': t(2, [], 0, 52), '1.2': t(3, ['0,03', '40'], 2, 144), '1.3': t(3, ['Plan C'], 2, 118), '1.4': t(2, [], 1, 72),
-            '2.1': t(2, ['1,6'], 1, 90), '2.2': t(2, [], 0, 46), '3.1': t(2, [], 0, 42), '3.2': t(3, ['R=P/U²'], 2, 138),
-            '3.3': t(3, ['36'], 1, 89), '4.1': t(2, ['2b+2h+8'], 1, 96), '4.2': t(1, [], 0, 48), '4.3': t(2, [], 1, 76),
-            'M.1': em(2, ['4 · m = r'], 1, 110, 'probier', true), 'M.2': em(2, ['x=12'], 2, 124, 'probier', true),
-            'M.3': em(2, ['2a+2'], 2, 132, 'probier', false), 'M.4': em(3, ['cards:f1+f2+f4', 'dyn:half'], 2, 148, 'probier', true),
-            'F.1': t(3, ['2,78'], 1, 91), 'F.2': t(2, [], 0, 54)
+            '1.1': t77(2, [], 0, 52), '1.2': t77(3, ['0,03', '40'], 2, 144, true, { impulseUsed: true, logErrors: 2 }), '1.3': t77(3, ['Plan C'], 2, 118), '1.4': t77(2, [], 1, 72),
+            '2.1': t77(2, ['1,6'], 1, 90), '2.2': t77(2, [], 0, 46), '3.1': t77(2, [], 0, 42, true, { logErrors: 1 }), '3.2': t77(3, ['R=P/U²'], 2, 138, true, { impulseUsed: true }),
+            '3.3': t77(3, ['36'], 1, 89), '4.1': t77(2, ['2b+2h+8'], 1, 96), '4.2': t77(1, [], 0, 48), '4.3': t77(2, [], 1, 76),
+            'M.1': em77(2, ['4 · m = r'], 1, 110, 'probier', true), 'M.2': em77(2, ['x=12'], 2, 124, 'probier', true),
+            'M.3': em77(2, ['2a+2'], 2, 132, 'probier', false, true, { impulseUsed: true }), 'M.4': em77(3, ['cards:f1+f2+f4', 'dyn:half'], 2, 148, 'probier', true, true, { impulseUsed: true }),
+            'F.1': t77(3, ['2,78'], 1, 91), 'F.2': t77(2, [], 0, 54)
           }
         },
         {
-          id: 'd11', name: 'FM_11 (Felix)', version: '7.5', exportedAt: '2026-12-21T08:44:00Z', coins: 30, earnedCoins: 240, aura: 680, rank: 'Werkstatt-Azubi',
+          id: 'd11', name: 'FM_11 (Felix • v7.6)', version: '7.6', exportedAt: '2026-12-23T08:44:00Z', coins: 30, earnedCoins: 240, aura: 680, rank: 'Werkstatt-Azubi',
           plainLang: true, probeMode: 'autopilot', kevinFile: 1,
           transfers: {},
           challenges: {},
           debriefing: { plus: ['constancy'], delta: 'd_probe', custom: '', confidence: 2, saved: false },
           tasks: {
-            '1.1': t(3, ['A'], 1, 78), '1.2': t(3, ['0,03', '0,3'], 2, 160), '1.3': t(4, ['Plan A', '300'], 3, 165), '1.4': t(2, [], 1, 81),
-            '2.1': t(3, ['1,6', '16'], 2, 129), '2.2': t(2, [], 1, 58), '3.1': t(2, [], 0, 45), '3.2': t(3, ['R=P/U²'], 3, 178),
-            '3.3': t(2, [], 1, 72), '4.1': t(1, [], 1, 86), '4.2': t(2, ['44'], 1, 79), '4.3': t(2, [], 1, 92),
-            'M.1': em(2, ['4 · m = r'], 2, 134, 'probier', true),
-            'M.2': em(3, ['WWA:10,10,10', 'I=0,025'], 2, 156, 'probier', true),
-            'M.3': em(2, ['2a-2'], 2, 142, 'probier', false, false)
+            '1.1': tLeg(3, ['A'], 1, 78), '1.2': tLeg(3, ['0,03', '0,3'], 2, 160), '1.3': tLeg(4, ['Plan A', '300'], 3, 165), '1.4': tLeg(2, [], 1, 81),
+            '2.1': tLeg(3, ['1,6', '16'], 2, 129), '2.2': tLeg(2, [], 1, 58), '3.1': tLeg(2, [], 0, 45), '3.2': tLeg(3, ['R=P/U²'], 3, 178),
+            '3.3': tLeg(2, [], 1, 72), '4.1': tLeg(1, [], 1, 86), '4.2': tLeg(2, ['44'], 1, 79), '4.3': tLeg(2, [], 1, 92),
+            'M.1': emLeg(2, ['4 · m = r'], 2, 134, 'probier', true),
+            'M.2': emLeg(3, ['WWA:10,10,10', 'I=0,025'], 2, 156, 'probier', true),
+            'M.3': emLeg(2, ['2a-2'], 2, 142, 'probier', false, false)
           }
         },
         {
-          id: 'd12', name: 'SO_12 (Sofia)', version: '7.5', exportedAt: '2026-12-21T08:40:00Z', coins: 82, earnedCoins: 635, aura: 2290, rank: 'Meister-Kandidat',
+          id: 'd12', name: 'SO_12 (Sofia)', version: '7.7', exportedAt: '2026-12-27T08:40:00Z', coins: 82, earnedCoins: 635, aura: 2290, rank: 'Meister-Kandidat',
           plainLang: false, probeMode: 'arcade', kevinFile: 4,
           transfers: { T1: true, T2: true, T4: true, T5: true },
           challenges: { C1: true, C2: true, C3: true, C4: true },
           debriefing: { plus: ['vao','units','constancy','brackets','denom'], delta: 'd_probe', custom: 'Zahlenprobe geht am schnellsten.', confidence: 4, saved: true },
           tasks: {
-            '1.1': t(2, [], 0, 39), '1.2': t(1, [], 0, 56), '1.3': t(2, [], 0, 64), '1.4': t(2, [], 0, 49),
-            '2.1': t(1, [], 0, 51), '2.2': t(2, [], 0, 37), '3.1': t(2, [], 0, 33), '3.2': t(2, [], 1, 86),
-            '3.3': t(2, [], 0, 45), '4.1': t(1, [], 0, 55), '4.2': t(1, [], 0, 37), '4.3': t(2, [], 0, 52),
-            'M.1': em(1, [], 0, 64, 'struktur', true), 'M.2': em(1, [], 0, 68, 'beide', true),
-            'M.3': em(1, [], 0, 78, 'struktur', true), 'M.4': em(2, ['dyn:quad'], 1, 96, 'probier', true),
-            'F.1': t(2, [], 0, 49), 'F.2': t(2, [], 0, 41),
-            'E.1': t(2, [], 0, 44), 'E.2': t(3, ['0,04'], 1, 98), 'E.3': t(2, [], 1, 78), 'E.4': t(3, ['316'], 2, 116)
+            '1.1': t77(2, [], 0, 39), '1.2': t77(1, [], 0, 56), '1.3': t77(2, [], 0, 64), '1.4': t77(2, [], 0, 49),
+            '2.1': t77(1, [], 0, 51), '2.2': t77(2, [], 0, 37), '3.1': t77(2, [], 0, 33), '3.2': t77(2, [], 1, 86),
+            '3.3': t77(2, [], 0, 45), '4.1': t77(1, [], 0, 55), '4.2': t77(1, [], 0, 37), '4.3': t77(2, [], 0, 52),
+            'M.1': em77(1, [], 0, 64, 'struktur', true), 'M.2': em77(1, [], 0, 68, 'beide', true),
+            'M.3': em77(1, [], 0, 78, 'struktur', true), 'M.4': em77(2, ['dyn:quad'], 1, 96, 'probier', true),
+            'F.1': t77(2, [], 0, 49), 'F.2': t77(2, [], 0, 41),
+            'E.1': t77(2, [], 0, 44), 'E.2': t77(3, ['0,04'], 1, 98), 'E.3': t77(2, [], 1, 78), 'E.4': t77(3, ['316'], 2, 116)
           }
         }
       ];
       barrierFilter = 'all';
       typeFilter = 'all';
       renderAll();
-      showToast('Demo-Klassensatz (12 Azubis · 23 Aufgaben + ECU + Debriefing) geladen!');
+      showToast('Demo-Klassensatz (12 Azubis · v7.7 + Alt-Exporte · 23 Aufgaben) geladen!');
     }
   </script>
 </body>

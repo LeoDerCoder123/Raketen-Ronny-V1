@@ -1,6 +1,10 @@
 ====================================================================
-  Raketen-Ronnies Tuning-Werkstatt – Version 7.6 (Offline / Moodle)
+  Raketen-Ronnies Tuning-Werkstatt – Version 7.7 (Offline / Moodle)
 ====================================================================
+
+ARCHIV-PAKET
+- Dateiname: Raketen_Ronnie_Werkstatt_v7_7_FINAL.zip
+- Top-Ordner im Archiv: Raketen_Ronnie_Werkstatt_v7_7/ (79 Dateien)
 
 SCHNELLSTART
 1. Diese ZIP-Datei vollständig entpacken (nicht direkt aus der Vorschau starten).
@@ -8,42 +12,64 @@ SCHNELLSTART
    (Chrome, Edge, Firefox oder Safari).
 3. Keine Internetverbindung, kein Server und keine Installation nötig.
 
-INHALT DIESES PAKETS
+INHALT DIESES PAKETS (79 Distributionsdateien)
 - Start.html              Das komplette Escape Game für Lernende
 - Anleitung.html          Übersicht, Lehrer-Leitfaden & Checkliste
 - lehrer_auswertung.html  Klassen-Auswertung für exportierte JSON-Dateien
+- README.txt              Dieser Schnellstart & Versionsüberblick
 - ecu_content.js          Aufgaben, Texte & Indizien der ECU-Generalprobe
 - ecu_highlight.js        Steuerung der ECU-Generalprobe & Probefahrt
 - ecu_highlight.css       Design & Layout der ECU-Generalprobe
-- bilder/                 Comic-Bilder, Items & Hintergründe
-- videos/                 Optionale Kurzvideos
+- bilder/                 Comic-Bilder, Items & Hintergründe (69 Dateien)
+- videos/                 Optionale Kurzvideos & Hinweise (3 Dateien)
 
-NEUERUNGEN IN VERSION 7.6
+NEUERUNGEN IN VERSION 7.7
+- Story- & Bildkonsistenz ohne Widersprüche:
+  * Widerspruchsfreie Zeitlinie vor dem Finale (ch1 nachmittags in
+    Halle 4) sowie konsistentes 4:3-Briefing-Bild in E.1 (krimi_akku).
+  * 1.2 Werkbank-Suchszene ohne doppelte Altkarten: schlanke 3-Button-
+    Statusleiste und präzise CSS-Crop-Lupe direkt auf
+    szene_werkbank_12.jpeg (100 % identisch zum Suchbild) vor dem
+    verpflichtenden Mess-Notizblock.
+  * 2.1, 2.2 & E.5 zeigen unbeschnittene 4:3-Dokumente primär; die
+    Text-Lesehilfe liegt kompakt eingeklappt im <details>-Block.
+  * Einheitliches 3-Karten-Briefing-Deck in der ECU-Generalprobe
+    ohne Vorab-Spoiler zu „4 Fehlern“ oder „2.000 m“.
+- Escape-Room-Rätsel auf einheitlichem Niveau (1.3, 3.1–3.3, 4.1–4.3,
+  F.2, E.2, E.3):
+  * 1.3: Interaktives 4-Fächer-Ersatzteilregal (10 Ω, 30 Ω LEER,
+    60 Ω / 2 W, 100 Ω) mit spoilerfreiem Ablenker-Feedback.
+  * 3.1: Booster-Suchszene am Scooter-Heck mit 3 Fundorten und
+    manuellem 2-Felder-Check (U = 36 V, P = 720 W inkl. 180-Wh-
+    Ablenkerhinweis); 3.3 mit blauer 36-V-Soll-Leitung & Seitenschneider.
+  * 4.1–4.3, F.2, E.2 & E.3: Gestaltete Werkstattbelege (Fräsauftrag,
+    abgerissenes Fundbüro-Etikett, Fahrtenbuch, Auftragszettel,
+    Bestellschein #4092) ohne vorweggenommene Formeln/Ergebnisse.
+- Lebendige Azubi-/Werkstattsprache & synchronisierte „Klare Sprache“:
+  * Authentischer, humorvoller Azubi-Ton im Normal-Modus bei streng
+    sachlicher Umschaltung über „Klare Sprache“ (auch in der ECU).
+  * Nahtlose Story-Brücken bis zum F.2-Klassenchat-Epilog.
+- Didaktik-Plus in Diagnose & Lehrer-Auswertung (v7.7):
+  * Protokollierung von 30-s-Impuls-Nutzung (impulseUsed) und
+    Ablesefehlern in 1.2 / 3.1 (logErrors) ohne Coins-/Punktabzug.
+  * lehrer_auswertung.html mit Impuls-/Ablesefehler-Anzeige, v7.7-Demo-
+    Klassensatz, 23-Spalten-CSV (klassen_auswertung_ronnie_fos11_v7_7.csv),
+    A4-Hochformat-Druck und voller Abwärtskompatibilität (v7.4–v7.7).
+
+BEWÄHRTE BASIS AUS VERSION 7.6 & 7.5
 - Kompakte 2–3-Schritt-Situationsbriefings vor Kapitel 1–4, Finale,
   Extra-Krimis (E.1–E.5) und in der ECU-Generalprobe (3-Schritt-Deck),
   jederzeit über „Story nochmal ansehen“ wieder aufrufbar.
 - Offener Problemlösecharakter in allen 23 Aufgaben: Keine vorab
   eingeblendeten Gegeben-Listen oder Lösungsformeln zu Aufgabenbeginn;
   Werte in Schaltplänen/Skizzen erscheinen erst nach Sichtung der Belege.
-- Aktive Indizien- und Dokumentensuche ohne Auto-Fill:
-  * Klickbare Indizien (1.2 mit verpflichtendem Mess-Notizblock),
-    zoombare Bilder (z. B. ECU M.1–M.4, Fundbüro 4.3) sowie gestaltete
-    Werkstatt-Dokumente, Typenschilder, Handbuch-, Bestell- und
-    Lieferscheine verlangen eigenes Ablesen und manuelles Eintragen.
 - Zeitverzögerte Hilfestellung (~30 Sekunden Inaktivität / bei Stocken):
   Dezenter, spoilerfreier Orientierungs-Impuls mit einklappbarem
   4-Schritte-Werkstattplan unterhalb des Eingabefelds – zusätzlich zu
   den 3-stufigen Hilfen ohne Lösungsspoiler und dem 1-Klick-Rücksprung.
-- Fachliche Korrekturen:
-  * 1.1(b) markiert und erklärt alle drei Protokollfehler (neben
-    vertauschten Formelzeichen/Einheiten bei A = 0,3 und Ω = ? jetzt
-    auch eindeutig die fehlende Einheit V bei U = 12).
-  * Meister-Transfer T1 („Wackelkontakt-Check“) präzisiert die
-    Reihen-Parallel-Topologie aus 1.3/1.4 (U_ges = 12 V, U_LED = 3 V)
-    samt vollständiger Leistungsbilanz (R1 = 1,35 W; R_V,ges: 2,7 W
-    → 1,35 W; inkl. Praxishinweis zur realen LED).
-- Abwärtskompatibles Lehrer-Auswertetool (v7.6, v7.5, v7.4 & Alt-JSONs,
-  Transfer X/5 bzw. X/4, Akte X/4 bzw. X/3, CSV-Export v7.6).
+- Fachliche Korrekturen in 1.1(b) (alle drei Protokollfehler inkl.
+  fehlendem V) und Meister-Transfer T1 („Wackelkontakt-Check“ mit
+  Reihen-Parallel-Topologie, U_LED = 3 V und Leistungsbilanz).
 
 BEWÄHRTE BASIS AUS VERSION 7.5 & 7.4.6
 - 800+67-Coin-Bilanz (18 Pflichtaufgaben + 5 Extra-Krimis + 6 Challenges

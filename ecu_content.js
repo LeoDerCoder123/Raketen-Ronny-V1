@@ -124,6 +124,10 @@ window.ECU_CONTENT = {
       "normal": "Nachmittags hinter Halle 4: Die erste Probefahrt!",
       "plain": "Testfahrt hinter Halle 4: Hält der Roller?"
     },
+    "step2Title": {
+      "normal": "So läuft die Probefahrt hinter Halle 4",
+      "plain": "So läuft die Testfahrt ab"
+    },
     "bannerCaption": {
       "normal": "Alle 4 Scooter-Systeme stehen – bevor es morgen früh um 07:25 Uhr ernst wird, schickt Onkel Ronnie Emilio erstmal auf seine private Teststrecke hinter Halle 4.",
       "plain": "Licht, Hinterrad, Booster und Halterung sind fertig. Jetzt testet Emilio den Roller auf der Teststrecke hinter der Werkstatt."
@@ -131,18 +135,18 @@ window.ECU_CONTENT = {
     "introDialog": [
       {
         "speaker": "ronnie",
-        "normal": "So Atze, mechanisch ist die Kiste ne glatte Eins! Aber ich trau dem Braten noch nicht – Praktikant Kevin war letzte Woche mit seinem Laptop an der ECU-Diagnosebox dran. Keine Ahnung, ob da noch was im Bordcomputer schlummert.",
-        "plain": "Mechanisch ist der Roller jetzt fertig. Aber Praktikant Kevin war mit seinem Laptop am Bordcomputer (ECU). Lass uns testen, ob alles wirklich hält."
+        "normal": "Licht, Hinterrad, Booster und CNC-Halterung sitzen! Aber Kevins Handy aus dem Fundbüro sagt mir eins: Der Typ war letzte Woche mit seinem Laptop an der ECU-Diagnosebox dran. Bevor es morgen früh ernst wird, testen wir erstmal, ob im Bordcomputer noch was schlummert.",
+        "plain": "Alle 4 Systeme am Roller sind repariert. Aber Praktikant Kevin war mit seinem Laptop am Bordcomputer (ECU). Lass uns testen, ob alles wirklich hält."
       },
       {
         "speaker": "emilio",
-        "normal": "Na super… dann besser jetzt auf deinem Hinterhof liegen bleiben als morgen um 07:28 Uhr vor der Schule! Wo geht’s lang?",
+        "normal": "Na super… Kevins ‚5-Minuten-Pause‘ kennen wir ja! Dann lieber jetzt hinter Halle 4 liegen bleiben als morgen um 07:28 Uhr vorm Schultor. Wie läuft der Test?",
         "plain": "Gut, dass wir das jetzt testen und nicht morgen früh auf dem Schulweg. Wie funktioniert der Test?"
       },
       {
         "speaker": "ronnie",
-        "normal": "Einfach losfahren und schauen, wie weit du kommst! Sobald ein ECU-Wert murkst, bleibt der Roller mit Warnzeichen stehen und mein OBD-Lesegerät zeigt dir die Spur. Erst Indizien prüfen, Wert sauber einstellen und weiterfahren – hoffentlich hält danach alles!",
-        "plain": "Starte einfach die Testfahrt. Wenn noch ein Wert falsch ist, stoppt der Roller und zeigt eine Fehlermeldung. Lies die 2 Hinweise, stelle den richtigen Wert ein und fahr weiter."
+        "normal": "Einfach losdüsen! Sobald ein ECU-Wert murkst, bleibt der Roller stehen und mein OBD-Gerät zeigt dir die Spur. Indizien checken, Wert einstellen und weiterfahren – hoffentlich hält danach alles!",
+        "plain": "Starte die Testfahrt. Wenn ein Wert falsch ist, stoppt der Roller und zeigt eine Fehlermeldung. Lies die 2 Hinweise, stelle den richtigen Wert ein und fahr weiter."
       }
     ],
     "rulesBox": {
@@ -386,7 +390,7 @@ window.ECU_CONTENT = {
           },
           "foundBadge": "✓ Angesehen",
           "text": {
-            "normal": "Schau dir das Alu-Typenschild oben links am Hinterrad-Riemen im Zoom genau an: Dort stehen das Übersetzungsverhältnis und welche Welle sich pro Radumdrehung wie oft dreht.",
+            "normal": "Schau dir das Alu-Typenschild mitten am Hinterrad-Riemen im Zoom genau an: Dort stehen das Übersetzungsverhältnis und welche Welle sich pro Radumdrehung wie oft dreht.",
             "plain": "Schau im Bild auf das Metall-Schild am Getriebe. Dort liest du ab, wie oft sich der Motor (m) bei einer Rad-Umdrehung (r) dreht."
           },
           "zoom": {
@@ -1420,7 +1424,7 @@ window.ECU_CONTENT = {
       "paths": {
         "probier": {
           "tabLabel": {
-            "normal": "6-3-2-Zahlenprobe",
+            "normal": "Dreifach-Zahlenprobe",
             "plain": "Weg 1: Mit Zahlen prüfen"
           },
           "instruction": {
@@ -1530,8 +1534,8 @@ window.ECU_CONTENT = {
       ],
       "successDialog": {
         "speaker": "ronnie",
-        "normal": "GRÜNE FLAGGE!! 2.000 Meter ohne Mucken, alle vier ECU-Bugs ausgeräuchert! Damit gebe ich dir offiziell den <b>Meister-Shop</b> und den <b>07:25-Uhr-Ernstfall für morgen früh</b> frei – Respekt, Atze!",
-        "plain": "Geschafft! Alle 4 Fehler im Bordcomputer sind behoben und die 2.000-Meter-Testfahrt ist bestanden. Jetzt sind der <b>Meister-Shop</b> und das <b>Finale (07:25 Uhr zur Schule)</b> freigeschaltet."
+        "normal": "GRÜNE FLAGGE!! 2.000 Meter ohne Mucken, alle vier ECU-Macken ausgeräuchert! Damit ist dein Scooter offiziell straßenfit – der <b>Meister-Shop</b> und der <b>07:25-Uhr-Ernstfall für morgen früh (F.1)</b> sind ab sofort frei. Respekt, Atze!",
+        "plain": "Geschafft! Alle 4 Fehler im Bordcomputer sind behoben und die 2.000-Meter-Testfahrt ist bestanden. Jetzt sind der <b>Meister-Shop</b> und die <b>Schulfahrt (F.1)</b> freigeschaltet."
       }
     }
   },
@@ -1629,7 +1633,7 @@ window.ECU_CONTENT = {
       },
       "finishWin": [
         {
-          "normal": "📻 Ronnie brüllt ins Funkgerät: „JAWOLL!! 2.000 METER VOLLE LOTTE! Abnahme bestanden – ich schließ dir sofort den Meister-Shop auf!“",
+          "normal": "📻 Ronnie brüllt ins Funkgerät: „JAWOLL!! 2.000 METER VOLLE LOTTE! Abnahme bestanden – Meister-Shop und der 07:25-Uhr-Ernstfall für morgen früh sind frei!“",
           "plain": "Funkspruch: „Ziel erreicht! Die 2.000-Meter-Testfahrt ist bestanden.“"
         }
       ]
