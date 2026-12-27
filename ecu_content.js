@@ -135,8 +135,8 @@ window.ECU_CONTENT = {
     "introDialog": [
       {
         "speaker": "ronnie",
-        "normal": "Licht, Hinterrad, Booster und CNC-Halterung sitzen! Aber Kevins Handy aus dem Fundbüro sagt mir eins: Der Typ war letzte Woche mit seinem Laptop an der ECU-Diagnosebox dran. Bevor es morgen früh ernst wird, testen wir erstmal, ob im Bordcomputer noch was schlummert.",
-        "plain": "Alle 4 Systeme am Roller sind repariert. Aber Praktikant Kevin war mit seinem Laptop am Bordcomputer (ECU). Lass uns testen, ob alles wirklich hält."
+        "normal": "Licht, Hinterrad, Booster und CNC-Halterung sitzen! Aber die offene ECU-App auf Kevins Handy aus der Fundkiste bestätigt meinen Verdacht: Der Typ war gestern heimlich am Bordcomputer dran. Bevor es morgen früh ernst wird, testen wir sofort hinter Halle 4, ob alles wirklich hält!",
+        "plain": "Alle 4 Systeme am Roller sind repariert. Auf Kevins Handy war aber eine ECU-App offen – er war gestern am Bordcomputer. Lass uns auf der Teststrecke prüfen, ob alles wirklich hält."
       },
       {
         "speaker": "emilio",
@@ -319,8 +319,8 @@ window.ECU_CONTENT = {
         "plain": "Fehler E03: Sensorkabel-Formel falsch"
       },
       "symptomText": {
-        "normal": "Die Rampe ist Geschichte! Doch beim scharfen Einlenken um die Hütchen bei 1.500 m zieht das zu kurze Sensorkabel am Stecker und löst die Sicherheitsbremse aus. Auf der ECU erscheint rot: „Klammerterm fehlerhaft!“",
-        "plain": "Bei 1.500 Metern bremst der Roller in der Kurve ab. Das Sensorkabel ist zu kurz berechnet. Die Anzeige meldet: Fehler E03 – Klammerterm prüfen."
+        "normal": "Die Rampe ist Geschichte! Doch beim scharfen Einlenken um die Hütchen bei 1.500 m zieht das zu kurz zugeschnittene Sensorkabel am Stecker und löst die Sicherheitsbremse aus. In der Werkstatt siehst du den Grund: Kevins ECU-Zuschnittskript rechnet mit einem falschen Klammerterm!",
+        "plain": "Bei 1.500 Metern bremst der Roller in der Kurve ab. Das Sensorkabel wurde zu kurz zugeschnitten, weil Kevins Klammerterm im Programm falsch ist. Fehler E03 prüfen."
       },
       "breakdownFx": {
         "smoke": "brake_dust",
@@ -350,8 +350,8 @@ window.ECU_CONTENT = {
         "plain": "Fehler E04: Meister-Sperre aktiv"
       },
       "symptomText": {
-        "normal": "Nur noch 100 Meter bis zur grün-weißen Ziellinie! Da bremst die ECU auf Schrittgeschwindigkeit herunter. Display: „MEISTER-SPERRE AKTIV – Prüfcode + Äquivalenz-Check + Last-Vorhersage abschließen.“",
-        "plain": "Kurz vor dem Ziel bei 2.000 Metern fährt der Roller nur noch langsam. Die Anzeige meldet: Fehler E04 – bitte Code eingeben und Formeln prüfen."
+        "normal": "Nur noch 100 Meter bis zur grün-weißen Ziellinie! Da greift Ronnies eingebauter Sicherheits-Schutz vor Vollgas: Die ECU regelt ruhig herunter und meldet „MEISTER-SPERRE AKTIV – Prüfcode + Formel-Check + Last-Vorhersage abschließen, um volle Leistung freizugeben.“",
+        "plain": "Kurz vor dem Ziel bei 2.000 Metern regelt Ronnies Sicherheits-Sperre den Roller herunter. Schließe Code, Formel-Check und Last-Frage ab, um volle Leistung freizugeben."
       },
       "breakdownFx": {
         "smoke": "none_lock",
@@ -737,8 +737,8 @@ window.ECU_CONTENT = {
         "plain": "Löse Schritt für Schritt: <b>(a)</b> Berechne die Zellspannung <b>x</b> aus den Daten auf der Platine. Danach öffnen sich <b>(b)</b> der Check zu <b>y</b> und <b>(c)</b> der Balancer-Strom in <b>Ampere (A)</b>."
       },
       "partBPrompt": {
-        "normal": "Am separaten Mess-Abgriff <b>y</b> liegen 10 V an – genau derselbe Wert wie dein berechnetes <b>x</b>. Darf der andere Buchstabe <b>y</b> denselben Zahlenwert haben wie <b>x</b>?",
-        "plain": "Der Ausgang <b>y</b> hat 10 V – also die gleiche Zahl wie dein <b>x</b>. Ist das in der Mathematik erlaubt?"
+        "normal": "Am separaten Mess-Abgriff <b>y</b> misst das BMS ebenfalls <b>10 V</b> – genau derselbe Wert wie dein <b>x</b>. Kevin hat diesen Ausgang gesperrt, weil er meinte, verschiedene Buchstaben dürften niemals dieselbe Zahl haben. Stimmt das – oder darf <b>y</b> denselben Wert wie <b>x</b> haben?",
+        "plain": "Am Ausgang <b>y</b> liegen auch 10 V an – die gleiche Zahl wie bei <b>x</b>. Kevin hat ihn gesperrt, weil er dachte, zwei verschiedene Buchstaben müssen verschiedene Zahlen haben. Darf <b>y</b> denselben Wert wie <b>x</b> haben?"
       },
       "expected": {
         "x": 10,

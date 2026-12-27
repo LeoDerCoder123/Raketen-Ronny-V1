@@ -1377,6 +1377,17 @@
       background: #F0FDF4;
       border-color: #16A34A;
     }
+    .retry-lock-box {
+      margin-top: 0.45rem;
+      padding: 0.5rem 0.65rem;
+      background: #FFFBEB;
+      border: 2px solid #D97706;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      line-height: 1.42;
+      color: #78350F;
+    }
+    .retry-lock-box b { color: #92400E; }
     .kevin-opt {
       display: block;
       width: 100%;
@@ -4606,7 +4617,7 @@
     </div>
 
     <div class="tools-row">
-      <button type="button" class="ico-btn ico-y" onclick="openDrawer('hints')" data-tip="Tipps &amp; gestufte Hilfen" aria-label="Tipps und Hilfen">
+      <button type="button" class="ico-btn ico-y" onclick="openDrawer('hints')" data-tip="Tipps &amp; Hilfen" aria-label="Tipps und Hilfen">
         <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
           <path d="M14 4C9.8 4 7 6.9 7 10.6C7 13.1 8.4 14.9 9.8 16.4C10.5 17.1 10.8 17.9 10.9 19H17.1C17.2 17.9 17.5 17.1 18.2 16.4C19.6 14.9 21 13.1 21 10.6C21 6.9 18.2 4 14 4Z" fill="#FEF08A" stroke="#18181B" stroke-width="2.2" stroke-linejoin="round"/>
           <line x1="11" y1="22" x2="17" y2="22" stroke="#18181B" stroke-width="2.2" stroke-linecap="round"/>
@@ -4974,6 +4985,7 @@
         cleanStreak: 0,
         stickers: {},
         transfers: {},
+        retryLocks: {},
         highscores: { wrench: 0, wrenchTurbo: 0, radar: 0, scope: 0, scopePro: 0, sprint: 0, sprintDist: 0, wuppertal: 0 },
         wsurf: {
           bank: 0,
@@ -5066,6 +5078,7 @@
                 return { solved: solvedK, done: allSolved, auraGranted: auraGranted };
               })(),
               transfers: Object.assign({}, base.transfers, p.transfers || {}),
+              retryLocks: Object.assign({}, base.retryLocks, p.retryLocks || {}),
               challenges: Object.assign({}, base.challenges, p.challenges || {}),
               cumStats: Object.assign({}, base.cumStats, p.cumStats || {}),
               fridgeCheck: Object.assign({}, base.fridgeCheck, p.fridgeCheck || {}),
@@ -5459,6 +5472,12 @@
     function rewardTask(k, coins, baseAura, bonusAura) {
       if (S.done[k]) return;
       S.done[k] = true;
+      if (S.retryLocks) {
+        const curDoneCnt = countDoneWorkshopTasks();
+        Object.keys(S.retryLocks).forEach(lk => {
+          if (curDoneCnt > (S.retryLocks[lk].doneSnap || 0)) delete S.retryLocks[lk];
+        });
+      }
       const d = ensureDiag(k);
       const gotBonus = (d.wrong.length === 0) && (S.hints[k] || 0) < 3;
       const totalAura = baseAura + (gotBonus ? bonusAura : 0);
@@ -5547,6 +5566,102 @@
       }
     }
 
+    const RETRY_LOCK_SEC = 120;
+    let retryLockTimer = null;
+
+    function countDoneWorkshopTasks() {
+      return Object.keys((S && S.done) || {}).filter(k => !!S.done[k]).length;
+    }
+
+    function formatRetryLockTime(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      if (s < 60) return s + ' s';
+      const m = Math.floor(s / 60), r = s % 60;
+      return m + ':' + String(r).padStart(2, '0') + ' Min';
+    }
+
+    function getRetryLockInfo(key) {
+      if (!S.retryLocks || !S.retryLocks[key]) return null;
+      const entry = S.retryLocks[key];
+      if (countDoneWorkshopTasks() > (entry.doneSnap || 0)) {
+        delete S.retryLocks[key];
+        save();
+        return null;
+      }
+      const rem = Math.ceil((entry.until - Date.now()) / 1000);
+      if (rem <= 0) {
+        delete S.retryLocks[key];
+        save();
+        return null;
+      }
+      return { rem: rem, wrongMsg: entry.wrongMsg || '' };
+    }
+
+    function setRetryLock(key, sec, wrongMsg) {
+      if (!S.retryLocks) S.retryLocks = {};
+      S.retryLocks[key] = {
+        until: Date.now() + (sec || RETRY_LOCK_SEC) * 1000,
+        doneSnap: countDoneWorkshopTasks(),
+        wrongMsg: wrongMsg || ''
+      };
+      save();
+      setTimeout(ensureRetryLockTicker, 0);
+    }
+
+    function clearAllRetryLocks() {
+      S.retryLocks = {};
+      if (retryLockTimer) { clearInterval(retryLockTimer); retryLockTimer = null; }
+      save();
+    }
+
+    function retryLockBannerHtml(key) {
+      const info = getRetryLockInfo(key);
+      if (!info) return '';
+      return '<div class="retry-lock-box" data-lock-key="' + key + '">'
+        + '<b>⏳ Kurz pausiert – komm später nochmal wieder!</b>'
+        + '<div>Nächster Versuch frei in <b class="retry-lock-cd">' + formatRetryLockTime(info.rem) + '</b> – oder <b>sofort wieder frei</b>, sobald du <b>1 andere Werkstatt-Aufgabe</b> löst.</div>'
+        + '</div>';
+    }
+
+    function ensureRetryLockTicker() {
+      if (retryLockTimer) return;
+      retryLockTimer = setInterval(() => {
+        const boxes = document.querySelectorAll('.retry-lock-box[data-lock-key]');
+        if (!boxes.length) {
+          clearInterval(retryLockTimer);
+          retryLockTimer = null;
+          return;
+        }
+        let expiredAny = false;
+        boxes.forEach(box => {
+          const key = box.getAttribute('data-lock-key');
+          const info = getRetryLockInfo(key);
+          if (!info) {
+            expiredAny = true;
+          } else {
+            const cd = box.querySelector('.retry-lock-cd');
+            if (cd) cd.textContent = formatRetryLockTime(info.rem);
+          }
+        });
+        if (expiredAny) {
+          clearInterval(retryLockTimer);
+          retryLockTimer = null;
+          if (activeDrawer) renderDrawer();
+          else render();
+        }
+      }, 1000);
+    }
+
+    window.RetryLock = {
+      getInfo: getRetryLockInfo,
+      getRemaining: function (k) { const i = getRetryLockInfo(k); return i ? i.rem : 0; },
+      set: setRetryLock,
+      bannerHtml: retryLockBannerHtml,
+      ensureTicker: ensureRetryLockTicker,
+      formatTime: formatRetryLockTime,
+      clearAll: clearAllRetryLocks
+    };
+
     /* ========================================================================
        3. KAPITEL-COMIC-BANNER (kapitel_1 bis kapitel_4)
        ======================================================================== */
@@ -5568,7 +5683,7 @@
       },
       4: {
         img: 'kapitel_4',
-        caption: 'System 4 – Gehackte CNC-Fräse: Der Booster läuft, aber bei 36 km/h einhändig aufs Handy schauen? Niemals! Emilio will schnell eine Alu-Halterung für den Lenker fräsen – doch Kevin hat 3 von 4 CNC-Programmen zerschossen.',
+        caption: 'System 4 – Gehackte CNC-Fräse: Der Booster läuft, aber bei 36 km/h einhändig aufs Handy schauen? Niemals! Ronnies CNC-Fräse nutzt ein Universal-Programm mit 2 cm Klemmrand rundum – doch Kevin hat 3 von 4 Programmen im Speicher verstellt.',
         fb: '<svg viewBox="0 0 460 150" width="100%"><rect width="460" height="150" rx="8" fill="#DCFCE7" stroke="#18181B" stroke-width="2.5"/><text x="230" y="70" font-size="18" font-weight="900" text-anchor="middle">📱 SYSTEM 4: GEHACKTE CNC-FRÄSE</text><text x="230" y="98" font-size="12" font-weight="700" fill="#52525B" text-anchor="middle">Alu-Handyhalterung am Lenker mit 2 cm Klemmrand rundum!</text></svg>'
       }
     };
@@ -5598,7 +5713,7 @@
           },
           {
             get title() { return pl('Kevins Prüfbrett-Chaos', 'Unordnung am Prüfbrett'); },
-            get text() { return pl('Praktikant Kevin hat gestern am Prüfbrett alles durcheinandergewürfelt: Formelzeichen und Einheiten kleben kreuz und quer, und auf seinem verkohlten Zettel steht eine verdächtige Zahl.', 'Am Prüfbrett sind Formelzeichen und Einheiten vertauscht. Auf einem Zettel steht ein falscher Messwert.'); }
+            get text() { return pl('Bevor das Prüfbrett den Licht-Kurzschluss misst, muss erst Ordnung her: Praktikant Kevin hat gestern Formelzeichen und Einheiten wild gemischt – und genau dieser Einheiten-Salat hat den Vorwiderstand verbrutzelt.', 'Bevor das Prüfbrett messen kann, musst du es aufräumen. Formelzeichen und Einheiten sind vertauscht und ein Messwert ist falsch.'); }
           },
           {
             get title() { return pl('Dein Auftrag in System 1', 'Auftrag in System 1'); },
@@ -5616,7 +5731,7 @@
           },
           {
             get title() { return pl('Abgeriebene Skala am Werkzeug', 'Skala am Schlüssel unleserlich'); },
-            get text() { return pl('Kevin hat die Hinterradmutter nur handfest gelassen – und am Drehmomentschlüssel ist die Skala komplett abgerieben.', 'Die Mutter wurde nur leicht angezogen. Am Drehmomentschlüssel fehlt die Skala.'); }
+            get text() { return pl('Kevin hat die Hinterradmutter nur handfest gelassen – und am kurzen Drehmomentschlüssel ist die Skala komplett abgerieben. Deshalb prüft Emilio die Zugkraft improvisiert mit Maßband und Federwaage.', 'Die Mutter ist locker und am kurzen Schlüssel fehlt die Skala. Emilio prüft die Kraft deshalb mit Maßband und Federwaage.'); }
           },
           {
             get title() { return pl('Dein Auftrag in System 2', 'Auftrag in System 2'); },
@@ -5634,7 +5749,7 @@
           },
           {
             get title() { return pl('Fehlende Sicherung &amp; Sabotagekabel', 'Sicherung fehlt und zwei Kabel hängen heraus'); },
-            get text() { return pl('Die Schmelzsicherung F1 fehlt, die Anleitung für den Entladewiderstand liegt zerrissen auf der Werkbank und aus der Kabelbox baumeln gleich zwei fette Leitungen.', 'Sicherung F1 fehlt. Die Anleitung ist zerrissen und aus der Box hängen zwei dicke Kabel.'); }
+            get text() { return pl('Die Schmelzsicherung F1 fehlt, die Anleitung für den Sicherheits-Entladewiderstand am Kondensator liegt zerrissen auf der Werkbank und in der Kabelbox klemmt ein verdächtiges rotes Zusatzkabel.', 'Sicherung F1 fehlt. Die Anleitung für den Entladewiderstand ist zerrissen und in der Kabelbox klemmt ein rotes Zusatzkabel.'); }
           },
           {
             get title() { return pl('Dein Auftrag in System 3', 'Auftrag in System 3'); },
@@ -5648,15 +5763,15 @@
           {
             img: 'kapitel_4', fb: CHAPTER_COMICS[4].fb,
             get title() { return pl('Navi-Halterung für den Schulweg', 'Halterung für das Handy'); },
-            get text() { return pl('Der Booster zündet sauber – aber bei vollem Tempo einhändig aufs Handy glotzen? Niemals! Eine stabile Alu-Halterung für den Lenker muss her.', 'Der Booster funktioniert. Für das Handy wird nun eine feste Aluminium-Halterung am Lenker gebaut.'); }
+            get text() { return pl('Der Booster zündet sauber – aber bei vollem Tempo einhändig aufs Handy schauen? Niemals! Ronnies CNC-Fräse kann für jedes beliebige Handy (Breite b, Höhe h) einen stabilen Alu-Rahmen mit festem 2-cm-Klemmrand rundum fräsen.', 'Der Booster funktioniert. Ronnies CNC-Fräse baut für jedes Handy (Breite b, Höhe h) einen Alu-Rahmen mit 2 cm Rand rundum.'); }
           },
           {
-            get title() { return pl('Zerschossene CNC-Programme', 'Fehler in den CNC-Programmen'); },
-            get text() { return pl('Kevin hat 3 von 4 Fräsprogrammen verstellt. Zum Glück klebt der originale Fräsauftrag noch neben der Maschine.', 'Drei von vier Programmen sind fehlerhaft. Der richtige Fräsauftrag hängt neben der Fräse.'); }
+            get title() { return pl('Universal-Programm manipuliert!', 'Fehler im CNC-Programm'); },
+            get text() { return pl('Damit die Fräse für Emilios Handy UND Kunden-Handys passt, nutzt sie ein allgemeines Umfangs-Programm – doch Kevin hat 3 Fake-Programme untergemischt. Vor dem Fräsen testen wir im Simulator, damit die teure Alu-Platte nicht im Müll landet!', 'Die Maschine nutzt eine allgemeine Formel für beliebige Handys. Drei von vier Programmen sind falsch – erst im Simulator testen!'); }
           },
           {
             get title() { return pl('Dein Auftrag in System 4', 'Auftrag in System 4'); },
-            get text() { return pl('Prüfe die Programme an der Live-CAD-Konsole, schneide das Dichtungsband zu und finde im Fundbüro heraus, wem die vergessene Halterung gehört.', 'Prüfe die Programme an der Konsole, miss das Dichtungsband ab und ordne im Fundbüro das passende Handy zu.'); }
+            get text() { return pl('Teste zuerst das Universal-Programm im Simulator (4.1), schneide dann das Dichtungsband für Emilios frisch gefrästen Rahmen zu (4.2) und ordne den zweiten fertigen CNC-Rahmen aus der Maschine zu (4.3).', 'Prüfe erst das Universal-Programm (4.1), miss dann das Dichtungsband für Emilios Rahmen ab (4.2) und ordne den zweiten CNC-Rahmen zu (4.3).'); }
           }
         ]
       },
@@ -5743,7 +5858,7 @@
             img: 'krimi_kabelrolle',
             fb: '<svg viewBox="0 0 460 140" width="100%"><rect width="460" height="140" rx="10" fill="#DBEAFE" stroke="#18181B" stroke-width="3"/><text x="230" y="75" font-size="18" font-weight="900" text-anchor="middle">🔌 TURBO-KABELROLLE</text></svg>',
             get title() { return pl('Kundenfall: Geschmolzener Klingeldraht', 'Fall E.5: Zu dünnes Kabel'); },
-            get text() { return pl('Beim ersten Booster-Probelauf hat Kevins dünner Klingeldraht sofort aufgegeben. Jetzt muss eine fette Kupferleitung zwischen Akku und Booster.', 'Beim ersten Test ist die zu dünne Leitung geschmolzen. Es wird ein dickeres Kupferkabel benötigt.'); }
+            get text() { return pl('Bei einem Kunden-Booster-Umbau ist beim ersten Probelauf Kevins dünner Klingeldraht geschmolzen. Jetzt muss eine dicke Kupferleitung (Hin- und Rückleiter!) zwischen Akku und Booster.', 'Bei einem Kunden-Booster ist beim Test das zu dünne Kabel geschmolzen. Es wird ein dickeres Kupferkabel gebraucht.'); }
           },
           {
             get title() { return pl('Dein Auftrag', 'Auftrag'); },
@@ -6634,7 +6749,7 @@
         { n: 1, ico: 'bulb',   title: '1. Kabelsalat & Beleuchtung', keys: ['1.1','1.2','1.3','1.4'], sub: 'Klemmen • Spurensuche • DIN-Plan • Hitzetest' },
         { n: 2, ico: 'wrench', title: '2. Schraube locker', keys: ['2.1','2.2'], sub: 'Handbuch • Maßband • Schlüssel-Regal' },
         { n: 3, ico: 'rocket', title: '3. Raketen-Zündung', keys: ['3.1','3.2','3.3'], sub: 'Sicherung • Gleichungs-Waage • 72-V-Kabel' },
-        { n: 4, ico: 'phone',  title: '4. Gehackte CNC-Fräse', keys: ['4.1','4.2','4.3'], sub: 'CAD-Konsole • Dichtung • Fundbüro' }
+        { n: 4, ico: 'phone',  title: '4. Gehackte CNC-Fräse', keys: ['4.1','4.2','4.3'], sub: 'Universal-CAD • Dichtung • Rahmen-Rätsel' }
       ];
       const all4 = chs.every(c => c.keys.every(k => S.done[k]));
       const extras = [
@@ -6908,7 +7023,7 @@
 
       app.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;flex-wrap:wrap;gap:0.5rem;">'
         + '<button class="btn" onclick="go(\'hub\')">← Zur Garage</button>'
-        + '<button class="btn btn-y tip-right" data-tip="Gestufte Hilfen für Aufgabe ' + k + '" onclick="openDrawer(\'hints\')">' + uiIcon('bulb', 17) + ' Tipps (' + k + ')</button>'
+        + '<button class="btn btn-y tip-right" data-tip="Tipps für Aufgabe ' + k + '" onclick="openDrawer(\'hints\')">' + uiIcon('bulb', 17) + ' Tipps (' + k + ')</button>'
         + '</div>'
         + stepperHtml
         + '<div class="panel" id="task-card"></div>';
@@ -6962,7 +7077,7 @@
       '3.3': 'Orientierung: Prüfe die Kabelbox-Anhänger, vergleiche Soll- und Sabotage-Spannung und beachte, wie stark sich doppelte Spannung auf die Heizleistung auswirkt.',
       '4.1': 'Orientierung: Öffne die Fräsauftrag-Notiz und zähle mit einfachen Probezahlen an der CAD-Skizze nach, wie viel der Rand an Breite und Höhe ergänzt.',
       '4.2': 'Orientierung: Lies die Handy-Maße vom Messzettel ab und setze sie in deinen geprüften Umfangs-Term aus 4.1 ein.',
-      '4.3': 'Orientierung: Öffne die Fundbüro-Akte mit dem abgerissenen Anhänger und rechne deinen Umfangs-Term rückwärts, um die fehlende Breite zu finden.',
+      '4.3': 'Orientierung: Öffne die Fundbüro-Akte mit dem abgerissenen Anhänger (gleiches CNC-Programm mit 2 cm Rand rundum!) und rechne deinen Umfangs-Term aus 4.1 rückwärts nach b auf.',
       'F.1': 'Orientierung: Lies Start- und Klingelzeit an der Uhr ab, checke alle 3 Streckenabschnitte auf dem Stadtplan ab und bring alle Größen vor dem Teilen auf gleiche Einheiten.',
       'F.2': 'Orientierung: Öffne Akku-Typenschild und Booster-/Strecken-Log und prüfe über Leistung und Energie, wie viele Minuten der Akku durchhält.',
       'E.1': 'Orientierung: Lies Energie und Motorleistung direkt aus Inserat und Chat ab und berechne die echte Laufzeit in Minuten.',
@@ -7044,7 +7159,7 @@
       slot.innerHTML = '<div class="delayed-impulse">'
         + '<div class="delayed-impulse-head">'
         + '<span>💡 Kleiner Werkstatt-Impuls</span>'
-        + '<button type="button" class="btn" style="padding:0.35rem 0.75rem;font-size:0.78rem;min-height:44px;" onclick="openDrawer(\'hints\')">' + uiIcon('bulb', 14) + ' Gestufte Tipps</button>'
+        + '<button type="button" class="btn" style="padding:0.35rem 0.75rem;font-size:0.78rem;min-height:44px;" onclick="openDrawer(\'hints\')">' + uiIcon('bulb', 14) + ' Tipps</button>'
         + '</div>'
         + '<div class="delayed-impulse-nudge">' + nudge + '</div>'
         + planHtml
@@ -7242,27 +7357,34 @@
       const t = TRANSFERS[tid];
       if (!t) return '';
       const solved = !!(S.transfers && S.transfers[tid]);
+      const lockKey = 'tr_' + tid;
+      const lockInfo = !solved ? getRetryLockInfo(lockKey) : null;
+      const locked = !!lockInfo;
       const wrongId = transferWrong[tid] || '';
       const wrongOpt = wrongId ? t.opts.find(x => x.id === wrongId) : null;
       const draftId = transferDraft[tid] || '';
+      const errMsg = (wrongOpt && wrongOpt.err) || (lockInfo && lockInfo.wrongMsg) || '';
+      if (locked) setTimeout(ensureRetryLockTicker, 0);
       return '<div class="transfer-card">'
         + '<div class="transfer-tag">' + uiIcon('bolt', 13) + ' Meister-Transfer (Optional · +40 Aura)</div>'
         + '<div style="font-size:0.87rem;font-weight:800;line-height:1.45;">' + t.q + '</div>'
         + '<div class="transfer-opts">'
         + t.opts.map(o => {
-            const cls = solved && o.ok ? 'ok' : (draftId === o.id ? 'sel' : '');
-            return '<button type="button" class="transfer-opt ' + cls + '" ' + (solved ? 'disabled' : '') + ' onclick="pickTransfer(\'' + tid + '\',\'' + o.id + '\')">'
+            const cls = solved && o.ok ? 'ok' : (!locked && draftId === o.id ? 'sel' : '');
+            return '<button type="button" class="transfer-opt ' + cls + '" ' + (solved || locked ? 'disabled' : '') + ' onclick="pickTransfer(\'' + tid + '\',\'' + o.id + '\')">'
               + (solved && o.ok ? '✓ ' : '') + o.txt + '</button>';
           }).join('')
         + '</div>'
-        + (!solved ? '<div style="margin-top:0.5rem;"><button type="button" class="btn btn-y" id="btn-tr-' + tid + '" onclick="checkTransfer(\'' + tid + '\')">Prüfen</button></div>' : '')
+        + (!solved && !locked ? '<div style="margin-top:0.5rem;"><button type="button" class="btn btn-y" id="btn-tr-' + tid + '" onclick="checkTransfer(\'' + tid + '\')">Prüfen</button></div>' : '')
         + (solved ? '<div style="margin-top:0.5rem;font-size:0.82rem;font-weight:800;color:#14532D;">✓ ' + t.explain + '</div>'
-          : wrongId ? '<div style="margin-top:0.45rem;font-size:0.8rem;font-weight:800;color:#B91C1C;">⚠️ ' + ((wrongOpt && wrongOpt.err) || 'Noch nicht ganz – überlege kurz anhand der Formel und prüfe deine nächste Wahl bewusst!') + '</div>' : '')
+          : (errMsg || wrongId ? '<div style="margin-top:0.45rem;font-size:0.8rem;font-weight:800;color:#B91C1C;">⚠️ ' + (errMsg || 'Noch nicht ganz – überlege kurz anhand der Formel und prüfe deine nächste Wahl bewusst!') + '</div>' : '')
+            + (locked ? retryLockBannerHtml(lockKey) : ''))
         + '</div>';
     }
 
     function pickTransfer(tid, optId) {
       if (S.transfers && S.transfers[tid]) return;
+      if (getRetryLockInfo('tr_' + tid)) return;
       transferDraft[tid] = optId;
       playSound('click');
       render();
@@ -7271,6 +7393,7 @@
     function checkTransfer(tid) {
       const t = TRANSFERS[tid];
       if (!t || (S.transfers && S.transfers[tid])) return;
+      if (getRetryLockInfo('tr_' + tid)) return;
       const optId = transferDraft[tid];
       if (!optId) { showToast('Wähle erst eine Antwort aus!'); return; }
       const opt = t.opts.find(x => x.id === optId);
@@ -7289,9 +7412,10 @@
         render();
       } else {
         transferWrong[tid] = optId;
+        delete transferDraft[tid];
+        setRetryLock('tr_' + tid, RETRY_LOCK_SEC, (opt && opt.err) || '');
         playSound('err');
         render();
-        startCooldown('btn-tr-' + tid, 'Prüfen', 'tr-' + tid);
       }
     }
 
@@ -7355,7 +7479,7 @@
         + '<h2>Formelzeichen vs. Einheiten &amp; Praktikanten-Zettel</h2>'
         + (partA
             ? '<div class="fb fb-ok" style="padding:0.5rem 0.75rem;font-size:0.86rem;">✓ <b>(a)</b> Alle 8 Kärtchen sauber sortiert! (Größen: U, I, R, P · Einheiten: V, A, Ω, W)</div>'
-            : '<div class="speech"><b>(a)</b> Am Prüfbrett kleben 8 gemischte Kärtchen durcheinander. Klicke ein Kärtchen an und danach das passende Fach:</div>'
+            : '<div class="speech"><b>(a)</b> Bevor Ronnies Prüfbrett den Licht-Kurzschluss misst, muss Kevins Kärtchen-Chaos weg: Klicke jedes Kärtchen an und sortiere es sauber ins passende Fach:</div>'
               + '<div class="pool" id="s11-pool"></div>'
               + '<div class="bins">'
               + '<div class="bin" onclick="putSort(\'sym\')"><h3>' + uiIcon('din', 16) + ' Formelzeichen (Größen)</h3><div class="pool" id="bin-sym"></div></div>'
@@ -7364,7 +7488,7 @@
               + '<button class="btn btn-y" id="btn-11a" onclick="chk11a()">Zuordnung prüfen</button>'
               + '<div id="fb-11a"></div>')
         + '<div class="' + (partA ? '' : 'hidden') + '" style="margin-top:1rem;padding-top:1rem;border-top:2px solid var(--ink);">'
-        + '<div class="speech"><b>(b)</b> Schau dir Kevins Messprotokoll auf dem Klemmbrett genau an – was ist an dieser Schreibweise fachlich falsch?</div>'
+        + '<div class="speech"><b>(b)</b> Genau dieser Einheiten-Salat steht auch auf Kevins Messprotokoll vom Scheinwerfer-Test! Was ist an dieser Schreibweise fachlich falsch?</div>'
         + '<div class="werkstatt-doc"><div class="werkstatt-doc-head"><span>📋 Kevins Messprotokoll</span><span style="font-size:0.75rem;color:var(--muted);">Werkbank-Klemmbrett</span></div>'
         + protoHtml + '</div>'
         + '<div class="choice-grid one-col">'
@@ -7536,7 +7660,7 @@
       el.innerHTML = slimStoryBarHtml('1.2')
         + '<span class="comic-tag">Schritt 1.2 • Werkbank-Spurensuche</span>'
         + '<h2>Indizien untersuchen &amp; Vorwiderstand R<sub>V</sub> berechnen</h2>'
-        + '<div class="speech">' + pl('Untersuche alle <b>3 Fundstücke direkt auf der Werkbank</b> (über die Bild-Zonen oder die 3 Buttons darunter), übernimm die abgelesenen Werte in deinen <b>Mess-Notizblock</b> und berechne dann <b>R<sub>V</sub></b> in <b>Ω</b>.', 'Untersuche alle 3 Fundstücke auf der Werkbank. Trage die Werte in den Mess-Notizblock ein und berechne R_V in Ω.') + '</div>'
+        + '<div class="speech">' + pl('Warum ist der Scheinwerfer abgeraucht? Untersuche alle <b>3 Fundstücke auf der Werkbank</b> (über die Bild-Zonen oder die 3 Buttons darunter), übernimm die echten Werte in deinen <b>Mess-Notizblock</b> und berechne den richtigen Vorwiderstand <b>R<sub>V</sub></b> in <b>Ω</b>.', 'Finde den Fehler am Scheinwerfer: Untersuche alle 3 Fundstücke auf der Werkbank, trage die Werte in den Mess-Notizblock ein und berechne R_V in Ω.') + '</div>'
         + '<div class="search-scene-wrap" aria-label="Suchbild Werkbank mit 3 Fundstücken">'
         + '<img class="search-scene-img" src="bilder/szene_werkbank_12.jpeg" alt="Werkbank mit grauem DC-DC-Wandler, oranger Power-LED-Packung und gelbem Zettel" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'flex\';" />'
         + '<div class="search-scene-fb">' + sceneFbSvg + '</div>'
@@ -7585,7 +7709,7 @@
         + '<input type="text" inputmode="decimal" id="in-12" placeholder="Zahl in Ω" ' + (done ? 'value="30" disabled' : (!logDone ? 'disabled' : '')) + ' onkeydown="if(event.key===\'Enter\') chk12()" />'
         + '<span class="unit">Ω</span>'
         + '<button class="btn btn-y" id="btn-12" onclick="chk12()" ' + ((done || !logDone) ? 'disabled' : '') + '>Antwort prüfen</button></div>'
-        + '<div id="fb-12">' + (done ? '<div class="fb fb-ok">✓ 30 Ω stimmt!<div class="payoff">Ronnie: „Endlich leuchtet die Lampe und nicht der Widerstand!“ Emilio greift ins Ersatzteilregal – Mist: das 30-Ω-Fach ist komplett leer, nur noch 60-Ω-Widerstände da!</div>' + nextBtn('1.3', 'Ins leere 30-Ω-Fach schauen (1.3) →') + '</div>' : '') + '</div>';
+        + '<div id="fb-12">' + (done ? '<div class="fb fb-ok">✓ 30 Ω stimmt!<div class="payoff">Ronnie (Sprachnachricht): „30 Ω – endlich eine saubere Rechnung statt Qualm! Hol dir fix einen 30-Ω-Widerstand aus dem Regal.“ Emilio greift ins Ersatzteilregal – Mist: Das 30-Ω-Fach ist komplett leer!</div>' + nextBtn('1.3', 'Ins leere 30-Ω-Fach schauen (1.3) →') + '</div>' : '') + '</div>';
     }
 
     function chk12() {
@@ -7696,7 +7820,7 @@
               + '<button class="btn btn-y" id="btn-13a" onclick="chk13a()">Schaltplan prüfen</button>'
               + '<div id="fb-13a"></div>')
         + '<div class="' + (pOk ? '' : 'hidden') + '" style="margin-top:1rem;padding-top:1rem;border-top:2px solid var(--ink);">'
-        + '<div class="speech"><b>(b)</b> Wie groß ist der Teilstrom <b>I<sub>1</sub></b> in <b>mA</b> durch einen der beiden 60-Ω-Widerstände?</div>'
+        + '<div class="speech"><b>(b)</b> Plan B liefert exakt 30 Ω – aber halten die einzelnen 60-Ω-Widerstände den Strom überhaupt aus? Bestimme zuerst den Teilstrom <b>I<sub>1</sub></b> in <b>mA</b> durch einen der beiden 60-Ω-Zweige:</div>'
         + '<div class="input-row"><label><b>I<sub>1</sub> =</b></label>'
         + '<input type="text" inputmode="decimal" id="in-13b" placeholder="Zahl in mA" ' + (done ? 'value="150" disabled' : '') + ' onkeydown="if(event.key===\'Enter\') chk13b()" />'
         + '<span class="unit">mA</span>'
@@ -7892,7 +8016,7 @@
             + '</details>'
             + '<div style="font-size:0.78rem;font-weight:700;color:var(--muted);margin-top:0.45rem;">Hinweis: Hebelarm l zunächst direkt am Schlüssel einmessen.</div>'
             + '</div>' : '')
-        + '<div class="speech"><b>(a)</b> Ziehe das gelbe Stahl-Maßband exakt bis zum Griffpunkt des Schlüssels (rastet grün ein):</div>'
+        + '<div class="speech"><b>(a)</b> Am kurzen Schlüssel ist die Drehmoment-Skala komplett abgerieben – Emilio misst die Zugkraft deshalb improvisiert per Federwaage. Ziehe zuerst das gelbe Stahl-Maßband bis zum Griffpunkt, um den Hebelarm <b>l</b> abzulesen:</div>'
         + '<div class="svg-box is-tech">' + diagHead('tech', 'Hebelarm-Messung (Drehpunkt → Griffpunkt)')
         + '<svg viewBox="-16 0 476 126" width="100%" style="max-width:476px">'
         + '<rect id="tape-rect" x="55" y="12" width="' + (tapeVal * 10) + '" height="22" rx="3" fill="' + (locked ? '#DCFCE7' : '#FACC15') + '" stroke="#18181B" stroke-width="2.2"/>'
@@ -7909,12 +8033,12 @@
         + (locked ? '✓ Griffpunkt exakt eingemessen: l = 25 cm!' : 'Ziehe das Maßband genau auf die rote Griffpunkt-Linie…')
         + '</div>'
         + '</div>'
-        + '<div class="speech"><b>(b)</b> Lies das nötige Anzugsmoment im Werkstatt-Handbuch nach und berechne die erforderliche Zugkraft <b>F</b> an der Federwaage in <b>Newton (N)</b> am gemessenen Hebelarm:</div>'
+        + '<div class="speech"><b>(b)</b> Schlag im Werkstatt-Handbuch das Soll-Anzugsmoment für die Hinterachse nach und berechne, wie stark (<b>F</b> in <b>Newton</b>) Emilio an der Federwaage ziehen müsste:</div>'
         + '<div class="input-row"><label><b>F =</b></label>'
         + '<input type="text" inputmode="decimal" id="in-21" placeholder="Zahl in N" ' + (done ? 'value="160" disabled' : '') + ' onkeydown="if(event.key===\'Enter\') chk21()" />'
         + '<span class="unit">N</span>'
         + '<button class="btn btn-y" onclick="chk21()" ' + (done ? 'disabled' : '') + '>Antwort prüfen</button></div>'
-        + '<div id="fb-21">' + (done ? '<div class="fb fb-ok">✓ 160 N stimmt – am kurzen 25-cm-Schlüssel reißt sich Emilio fast den Arm aus! Zum Glück hängt an Ronnies Wand ein ganzes Regal voller längerer Schlüssel…' + nextBtn('2.2', 'Längeren Schlüssel suchen (2.2) →') + '</div>' : '') + '</div>';
+        + '<div id="fb-21">' + (done ? '<div class="fb fb-ok">✓ 160 N (≈ 16 kg Zugkraft!) – am kurzen 25-cm-Schlüssel reißt sich Emilio fast den Arm aus! Zum Glück hängt an Ronnies Wand ein ganzes Regal voller längerer Schlüssel…' + nextBtn('2.2', 'Längeren Schlüssel suchen (2.2) →') + '</div>' : '') + '</div>';
     }
 
     function chk21() {
@@ -7957,14 +8081,14 @@
             + '</details>'
             + '<div style="font-size:0.78rem;font-weight:700;color:var(--muted);margin-top:0.45rem;">Mit mehr als F<sub>max</sub> schafft Emilio die Hinterradmutter nicht sauber.</div>'
             + '</div>' : '')
-        + '<div class="speech"><b>(a)</b> Prüfe Emilios maximale Zugkraft auf der Kraft-Notiz und nimm das Anzugsmoment aus Schritt 2.1. Berechne die nötige Gesamthebellänge <b>l<sub>ges</sub></b> in <b>cm</b>:</div>'
+        + '<div class="speech"><b>(a)</b> 160 N waren viel zu schwer! Prüfe auf der Kraft-Notiz, wie viel Zugkraft Emilio sauber schafft, und berechne mit dem Anzugsmoment aus 2.1 die nötige Gesamthebellänge <b>l<sub>ges</sub></b> in <b>cm</b>:</div>'
         + '<div class="input-row"><label><b>l<sub>ges</sub> =</b></label>'
         + '<input type="text" inputmode="decimal" id="in-22a" placeholder="Zahl in cm" ' + (cOk ? 'value="50" disabled' : '') + ' onkeydown="if(event.key===\'Enter\') chk22a()" />'
         + '<span class="unit">cm</span>'
         + '<button class="btn btn-y" onclick="chk22a()" ' + (cOk ? 'disabled' : '') + '>Antwort prüfen</button></div>'
         + '<div id="fb-22a">' + (cOk ? '<div class="fb fb-ok">✓ 50 cm stimmt! Greife jetzt den passenden Schlüssel aus dem Regal.</div>' : '') + '</div>'
         + '<div class="' + (cOk ? '' : 'hidden') + '" style="margin-top:1rem;padding-top:1rem;border-top:2px solid var(--ink);">'
-        + '<div class="speech"><b>(b)</b> Nimm den passenden Drehmomentschlüssel aus Ronnies Werkzeug-Regal:</div>'
+        + '<div class="speech"><b>(b)</b> Greif jetzt den passenden Schlüssel aus Ronnies Werkzeug-Regal und zieh die Hinterradmutter fest:</div>'
         + '<div class="choice-grid">'
         + [['12.5','12,5 cm',48,'#94A3B8'],['35','35 cm',96,'#60A5FA'],['50','50 cm',132,'#FACC15'],['80','80 cm',176,'#F87171']].map(x =>
             '<button class="choice ' + (done && x[0]==='50' ? 'ok' : '') + '" onclick="pickMC(this,\'' + x[0] + '\')" ' + (done ? 'disabled' : '') + '>'
@@ -8126,7 +8250,7 @@
       el.innerHTML = slimStoryBarHtml('3.1')
         + '<span class="comic-tag">Schritt 3.1 • Booster-Suchszene &amp; Sicherungskasten</span>'
         + '<h2>Booster-Typenschilder finden &amp; Sicherung F1 stecken</h2>'
-        + '<div class="speech">' + pl('Untersuche alle <b>3 Schilder am Scooter-Heck</b>, trage Spannung <b>U</b> und Leistung <b>P</b> in deinen Mess-Notizblock ein und berechne dann den Betriebsstrom <b>I</b> für Sicherung <b>F1</b>.', 'Klicke alle 3 Schilder am Heck an. Trage U und P in den Notizblock ein und berechne I.') + '</div>'
+        + '<div class="speech">' + pl('Im Booster-Steuerkasten fehlt die Schmelzsicherung <b>F1</b> – ohne passenden Nennstrom brennt sie sofort durch oder schützt gar nicht! Untersuche alle <b>3 Schilder am Scooter-Heck</b>, trag Spannung <b>U</b> und Leistung <b>P</b> in deinen Mess-Notizblock ein und berechne den Betriebsstrom <b>I</b>.', 'Sicherung F1 fehlt im Steuerkasten. Klicke alle 3 Schilder am Heck an, trage U und P in den Notizblock ein und berechne I.') + '</div>'
         + '<div class="search-scene-wrap" aria-label="Suchbild Booster am Scooter-Heck mit 3 Schildern">'
         + smartSlotImg('szene_booster_31', 'Booster-Suchszene am Scooter-Heck mit Akku-Typenschild, Booster-Typenschild und Kondensator-Aufkleber', szeneBooster31Svg, 'ratio-16-9')
         + [['c1','Fundort 1: Antriebsakku-Typenschild links','left:6%;top:22%;width:28%;height:32%;'],
@@ -8343,16 +8467,17 @@
             + '<div class="doc-spec-cell"><span>Ladespannung U</span><b>36 V DC</b></div>'
             + '<div class="doc-spec-cell"><span>Max. Entladeleistung P<sub>max</sub></span><b style="color:#B91C1C;">18 W</b></div>'
             + '</div></div>' : '')
+        + '<div class="speech">' + pl('<b>Sicherheits-Check am Booster:</b> Nach dem Abschalten bleibt der Zwischenkreis-Kondensator auf 36 V geladen – ohne <b>Entladewiderstand R<sub>ent</sub></b> gibt’s beim Schrauben eine gewischt! Damit er dabei nicht verglüht (Limit siehe Kondensator-Aufkleber), musst du <code>P = U² / R</code> sauber nach <b>R</b> umstellen.', 'Nach dem Ausschalten bleibt der Kondensator geladen. Ein Entladewiderstand R_ent macht ihn sicher, darf aber nicht zu heiß werden (Limit auf dem Aufkleber). Stelle P = U² / R nach R um.') + '</div>'
         + '<div class="svg-box is-din">' + diagHead('din', 'Zwischenkreis-Kondensator C & Entladewiderstand') + din32Svg(docSeen) + '</div>'
         + '<div id="grenz32-wrap">' + grenz32InnerHtml() + '</div>'
         + (pOk ? boardSolvedHtml : boardEditHtml)
         + '<div class="' + (pOk ? '' : 'hidden') + '" style="margin-top:1rem;padding-top:1rem;border-top:2px solid var(--ink);">'
-        + '<div class="speech"><b>(b)</b> Berechne jetzt <b>R<sub>ent</sub></b> in Ω:</div>'
+        + '<div class="speech"><b>(b)</b> Lies Ladespannung <b>U</b> und das Entlade-Limit <b>P<sub>max</sub></b> vom Kondensator-Aufkleber oben ab und berechne jetzt <b>R<sub>ent</sub></b> in Ω:</div>'
         + '<div class="input-row"><label><b>R<sub>ent</sub> =</b></label>'
         + '<input type="text" inputmode="decimal" id="in-32b" placeholder="Zahl in Ω" ' + (done ? 'value="72" disabled' : '') + ' onkeydown="if(event.key===\'Enter\') chk32b()" />'
         + '<span class="unit">Ω</span>'
         + '<button class="btn btn-y" onclick="chk32b()" ' + (done ? 'disabled' : '') + '>Antwort prüfen</button></div>'
-        + '<div id="fb-32b">' + (done ? '<div class="fb fb-ok">✓ 72 Ω Entladewiderstand eingelötet! Bleibt ein letztes Problem am Booster: Aus der Box hängt noch Kevins rotes 72-V-Sabotagekabel…' + nextBtn('3.3', '72-V-Kabel entschärfen (3.3) →') + '</div>' : '') + '</div></div>';
+        + '<div id="fb-32b">' + (done ? '<div class="fb fb-ok">✓ 72 Ω Entladewiderstand eingelötet! Bleibt ein letztes Problem am Booster: In der Kabelbox hat Kevin heimlich noch ein rotes Zusatzkabel angeklemmt…' + nextBtn('3.3', 'Kabelbox prüfen (3.3) →') + '</div>' : '') + '</div></div>';
     }
 
     function chk32a() {
@@ -8443,7 +8568,7 @@
             + '</div></div>' : '')
         + '<div class="svg-box is-din">' + diagHead('din', 'Ersatzschaltbild: Fehlanschluss am Widerstand R') + din33Svg(docSeen) + '</div>'
         + '<div class="svg-box">' + diagHead('sym', 'Sabotage-Kabelbox am Scooter (kein Schaltplan)') + wireBoxSvg + '</div>'
-        + '<div class="speech"><b>(a)</b> Inspiziere Kabelbox und Anhänger. Der Praktikant behauptet: „Doppelte Spannung heißt auch nur doppelte Leistung!“ Berechne die echte Heizleistung <b>P<sub>2</sub></b> in Watt am roten Kabel, um den VDE-Seitenschneider freizuschalten!</div>'
+        + '<div class="speech"><b>(a)</b> Inspiziere Kabelbox und Anhänger oben: Kevin hat heimlich ein rotes Zusatzkabel mit doppelter Spannung angeklemmt und grinst auf seinem Zettel: „Doppelte Spannung macht doch höchstens doppelte Wärme – hält schon!“ Beweise an deinem 72-Ω-Entladewiderstand aus 3.2, wie viel Heizleistung <b>P<sub>2</sub></b> in Watt wirklich entsteht, damit Ronnie den VDE-Seitenschneider freigibt!</div>'
         + '<div class="input-row"><label><b>P<sub>2</sub> =</b></label>'
         + '<input type="text" inputmode="decimal" id="in-33a" placeholder="Zahl in W" ' + (pOk ? 'value="72" disabled' : '') + ' onkeydown="if(event.key===\'Enter\') chk33a()" />'
         + '<span class="unit">W</span>'
@@ -8625,7 +8750,7 @@
             + '<div class="doc-spec-cell"><span>Handy innen</span><b>Breite b, Höhe h</b></div>'
             + '<div class="doc-spec-cell"><span>Alu-Klemmrand</span><b style="color:#B91C1C;">2 cm an allen 4 Seiten</b></div>'
             + '</div></div>' : '')
-        + '<div class="speech">Emilio will eine Alu-Rahmenhalterung fräsen: Das Handy (Breite <b>b</b>, Höhe <b>h</b>) liegt genau in der Mitte, außen läuft der im Fräsauftrag notierte Alu-Klemmrand rundherum. Prüfe mit eigenen Zahlen an der CAD-Zeichnung, welches Programm den echten <b>Außenumfang U</b> (alle 4 Außenkanten zusammen) berechnet:</div>'
+        + '<div class="speech"><b>Warum erst simulieren statt direkt fräsen?</b> Ronnies CNC-Fräse nutzt <b>ein Universal-Programm</b> für beliebige Handys (Breite <b>b</b>, Höhe <b>h</b>) mit festem Klemmrand (siehe Fräsauftrag) – aber Kevin hat 3 fehlerhafte Programme untergemischt! Teste die 4 Programme unten mit beliebigen Probezahlen im Simulator, bevor wir Emilios teure Alu-Platte einspannen: Welcher Code berechnet immer den echten <b>Außenumfang U</b> (alle 4 Außenkanten zusammen)?</div>'
         + '<div class="cad-showcase-grid">'
         + '<div class="cad-photo-box">'
         + smartImg('cnc_cad_ansicht', 'Gefräster Alu-Rahmen mit Handy in der Mitte und Messschieber vor CAD-Monitor', '', 'ratio-16-9')
@@ -8642,9 +8767,9 @@
         + 'Handy-Höhe <b>h</b> = <input id="cnc-in-h" type="number" min="1" max="30" style="width:70px;min-width:70px;padding:0.25rem 0.4rem;" value="' + th + '" oninput="updateCncPreview()" /> cm'
         + '<div class="cad-preset-row">'
         + '<span style="font-size:0.73rem;font-weight:800;color:var(--muted);">Schnell-Test:</span>'
-        + '<button type="button" class="cad-preset-btn" onclick="setCncPreset(6,12)">Test-Handy (6 × 12 cm)</button>'
-        + '<button type="button" class="cad-preset-btn" onclick="setCncPreset(2,4)">Einfache Zahlen (2 × 4 cm)</button>'
-        + '<button type="button" class="cad-preset-btn" onclick="setCncPreset(1,1)">Kopfrechen-Quadrat (1 × 1 cm)</button>'
+        + '<button type="button" class="cad-preset-btn" onclick="setCncPreset(6,12)">Beispielmaß (6 × 12 cm)</button>'
+        + '<button type="button" class="cad-preset-btn" onclick="setCncPreset(2,4)">Kleine Probe (2 × 4 cm)</button>'
+        + '<button type="button" class="cad-preset-btn" onclick="setCncPreset(1,1)">Quadrat-Probe (1 × 1 cm)</button>'
         + '</div></div>'
         + '<div class="choice-grid">'
         + [
@@ -8655,7 +8780,7 @@
           ].map(x => '<button class="choice ' + (done && x[0]==='B' ? 'ok' : '') + '" onclick="pickMC(this,\'' + x[0] + '\')" ' + (done ? 'disabled' : '') + '><code>' + x[1] + '</code><span id="cnc-val-' + x[0] + '" style="font-size:0.8rem;color:var(--blue);">Live-Wert: ' + x[2] + ' cm</span></button>').join('')
         + '</div>'
         + '<button class="btn btn-y" id="btn-41" onclick="chk41()" ' + (done ? 'disabled' : '') + '>Programm freigeben</button>'
-        + '<div id="fb-41">' + (done ? '<div class="fb fb-ok">✓ CNC-Code 2b + 2h + 16 stimmt! Die Fräse spuckt endlich einen sauberen Alu-Rahmen aus – jetzt fehlt noch das passende Gummidichtungsband, damit das Handy nicht vibriert.<div class="why-check-box"><b>💬 Warum stimmt das?</b> ' + pl('Weil der 2-cm-Klemmrand sowohl links + rechts (+4 cm Breite) als auch oben + unten (+4 cm Höhe) anliegt: 2·(b + 4) + 2·(h + 4) = 2b + 2h + 16.', 'Der Rand ist an allen 4 Seiten: +4 cm bei der Breite und +4 cm bei der Höhe. Zusammen ergibt der Umfang 2b + 2h + 16.') + '</div>' + nextBtn('4.2', 'Dichtungsband abmessen (4.2) →') + '</div>' : '') + '</div>';
+        + '<div id="fb-41">' + (done ? '<div class="fb fb-ok">✓ Universal-Code 2b + 2h + 16 freigegeben! Die CNC-Fräse rattert los und schneidet endlich den Alu-Rahmen für Emilios Handy aus – jetzt fehlt außen herum nur noch das passende Gummidichtungsband, damit das Handy bei 36 km/h nicht vibriert.<div class="why-check-box"><b>💬 Warum stimmt das?</b> ' + pl('Weil der 2-cm-Klemmrand sowohl links + rechts (+4 cm Breite) als auch oben + unten (+4 cm Höhe) anliegt: 2·(b + 4) + 2·(h + 4) = 2b + 2h + 16.', 'Der Rand ist an allen 4 Seiten: +4 cm bei der Breite und +4 cm bei der Höhe. Zusammen ergibt der Umfang 2b + 2h + 16.') + '</div>' + nextBtn('4.2', 'Dichtungsband abmessen (4.2) →') + '</div>' : '') + '</div>';
     }
 
     function chk41() {
@@ -8718,12 +8843,12 @@
             + '<div style="font-size:0.78rem;font-weight:700;color:var(--muted);margin-top:0.45rem;">Außenumfang des CNC-Rahmens aus Schritt 4.1 nutzen!</div>'
             + '</div>' : '')
         + '<div class="svg-box is-tech">' + diagHead('tech', 'Außenkontur & Dichtungsband-Zuschnitt') + benchSvg + '</div>'
-        + '<div class="speech">Die Alu-Halterung ist fertig gefräst! Lies Emilios Handymaße auf dem Messzettel ab und schneide mit deinem Term aus 4.1 die exakt passende Länge <b>U</b> Gummidichtungsband für den Außenumfang ab:</div>'
+        + '<div class="speech">Dein Universal-Programm aus 4.1 hat Emilios Alu-Rahmen sauber gefräst! Jetzt schneidest du von der Rolle das exakt passende <b>Gummidichtungsband</b> für den Außenumfang ab. Lies Emilios Handymaße auf dem Messzettel ab und berechne mit deiner Formel aus 4.1 die Bandlänge <b>U</b>:</div>'
         + '<div class="input-row"><label><b>U =</b></label>'
         + '<input type="text" inputmode="decimal" id="in-42" placeholder="Zahl in cm" ' + (done ? 'value="60" disabled' : '') + ' onkeydown="if(event.key===\'Enter\') chk42()" />'
         + '<span class="unit">cm</span>'
         + '<button class="btn btn-y" onclick="chk42()" ' + (done ? 'disabled' : '') + '>Band zuschneiden</button></div>'
-        + '<div id="fb-42">' + (done ? '<div class="fb fb-ok">✓ Schnipp! 60 cm Dichtungsband sitzt perfekt auf dem Millimeter! Als Emilio die Fräse abstellt, entdeckt er im Fundbüro-Spind eine vergessene Alu-Halterung samt 4 Handys…' + nextBtn('4.3', 'Fundbüro-Spind prüfen (4.3) →') + '</div>' : '') + '</div>';
+        + '<div id="fb-42">' + (done ? '<div class="fb fb-ok">✓ Schnipp! 60 cm Dichtungsband sitzt perfekt auf dem Millimeter! Gerade als Emilio die Fräse abstellt, liegt im Ausgabefach noch ein <b>zweiter, schon fertig gefräster Alu-Rahmen</b> (exakt dasselbe CNC-Programm mit <b>2 cm Klemmrand rundum</b>!) – daneben stehen 4 vergessene Handys in Ronnies Werkstatt-Fundkiste…' + nextBtn('4.3', 'Zweiten Rahmen zuordnen (4.3) →') + '</div>' : '') + '</div>';
     }
 
     function chk42() {
@@ -8751,12 +8876,13 @@
         + '<rect width="360" height="270" rx="10" fill="#E2E8F0"/>'
         + '<polygon points="48,26 312,26 312,216 274,234 238,214 196,240 156,216 112,238 48,214" fill="#FEF08A" stroke="#18181B" stroke-width="3"/>'
         + '<circle cx="180" cy="46" r="8" fill="#E2E8F0" stroke="#18181B" stroke-width="2.5"/>'
-        + '<text x="180" y="82" font-size="13.5" font-weight="900" text-anchor="middle" fill="#18181B">FUNDBÜRO-ANHÄNGER</text>'
-        + '<line x1="72" y1="94" x2="288" y2="94" stroke="#B45309" stroke-width="2" stroke-dasharray="5 4"/>'
-        + '<text x="180" y="126" font-size="15" font-weight="900" text-anchor="middle" fill="#1E3A8A">CNC-Profil U = 56 cm</text>'
-        + '<text x="180" y="156" font-size="15" font-weight="900" text-anchor="middle" fill="#18181B">Höhe h = 14 cm</text>'
-        + '<rect x="86" y="174" width="188" height="32" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>'
-        + '<text x="180" y="195" font-size="13.5" font-weight="900" text-anchor="middle" fill="#B91C1C">Breite b = ??? (abgerissen)</text>'
+        + '<text x="180" y="74" font-size="13.5" font-weight="900" text-anchor="middle" fill="#18181B">FUNDBÜRO-ANHÄNGER</text>'
+        + '<line x1="72" y1="84" x2="288" y2="84" stroke="#B45309" stroke-width="2" stroke-dasharray="5 4"/>'
+        + '<text x="180" y="110" font-size="14.5" font-weight="900" text-anchor="middle" fill="#1E3A8A">CNC-Profil U = 56 cm</text>'
+        + '<text x="180" y="134" font-size="14.5" font-weight="900" text-anchor="middle" fill="#18181B">Höhe h = 14 cm</text>'
+        + '<text x="180" y="156" font-size="11.5" font-weight="900" text-anchor="middle" fill="#1E3A8A">Klemmrand: 2 cm rundum (Prog. 4.1)</text>'
+        + '<rect x="86" y="172" width="188" height="32" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>'
+        + '<text x="180" y="193" font-size="13.5" font-weight="900" text-anchor="middle" fill="#B91C1C">Breite b = ??? (abgerissen)</text>'
         + '</svg>';
       const storyUebergangEcuSvg = '<svg viewBox="0 0 560 220" width="100%" style="max-width:560px;">'
         + '<rect width="560" height="220" rx="12" fill="#EFF6FF" stroke="#18181B" stroke-width="3"/>'
@@ -8774,28 +8900,32 @@
         + '</svg>';
       const fbFund = '<svg viewBox="0 0 460 170" width="100%"><rect width="460" height="170" rx="10" fill="#DBEAFE" stroke="#18181B" stroke-width="3"/>'
         + '<rect x="34" y="24" width="180" height="122" rx="8" fill="#FFFBEB" stroke="#18181B" stroke-width="2.5"/>'
-        + '<text x="124" y="52" font-size="12" font-weight="900" text-anchor="middle">🔒 FUNDBÜRO-AKTE</text>'
-        + '<text x="124" y="78" font-size="11.5" font-weight="800" text-anchor="middle">CNC-Profil: U = 56 cm</text>'
-        + '<text x="124" y="98" font-size="11.5" font-weight="800" text-anchor="middle">Höhe: h = 14 cm</text>'
-        + '<text x="124" y="122" font-size="12" font-weight="900" fill="#DC2626" text-anchor="middle">Breite b = [GELÖSCHT]</text>'
+        + '<text x="124" y="48" font-size="12" font-weight="900" text-anchor="middle">🔒 FUNDBÜRO-AKTE</text>'
+        + '<text x="124" y="72" font-size="11.5" font-weight="800" text-anchor="middle">CNC-Profil: U = 56 cm</text>'
+        + '<text x="124" y="92" font-size="11.5" font-weight="800" text-anchor="middle">Höhe: h = 14 cm</text>'
+        + '<text x="124" y="112" font-size="10.5" font-weight="900" fill="#1E3A8A" text-anchor="middle">Rand: 2 cm rundum</text>'
+        + '<text x="124" y="132" font-size="11.5" font-weight="900" fill="#DC2626" text-anchor="middle">Breite b = [GELÖSCHT]</text>'
         + '<text x="340" y="88" font-size="14" font-weight="900" text-anchor="middle">📱 📱 📱 📱</text>'
         + '<text x="340" y="114" font-size="11" font-weight="800" fill="#52525B" text-anchor="middle">4 Handys auf dem Tisch</text></svg>';
       el.innerHTML = slimStoryBarHtml('4.3')
-        + '<span class="comic-tag">Schritt 4.3 • Fundbüro-Tresor</span>'
-        + '<h2>Wem gehört die vergessene Alu-Halterung?</h2>'
+        + '<span class="comic-tag">Schritt 4.3 • Vergessener CNC-Rahmen</span>'
+        + '<h2>Wem gehört der zweite Alu-Rahmen aus der CNC-Fräse?</h2>'
         + '<div class="werkstatt-doc-row">'
         + '<button type="button" class="werkstatt-doc-btn ' + (docSeen ? 'opened' : '') + '" onclick="toggleDoc(\'4.3_doc\')">' + uiIcon('clip', 16) + ' ' + (docSeen ? '✓ Abgerissener Anhänger &amp; Fundbüro-Akte' : '🏷️ Abgerissenen Anhänger prüfen') + '</button>'
         + '</div>'
         + (docVis ? '<div class="werkstatt-doc torn-tag">'
             + '<div class="werkstatt-doc-head"><span>🏷️ Fundbüro-Akte • Abgerissener gelber Anhänger</span><span style="color:#B91C1C;font-size:0.76rem;">Risskante</span></div>'
-            + '<div class="doc-art-frame">' + smartSlotImg('fundbuero_zettel_43', 'Abgerissener gelber Fundbüro-Anhänger mit CNC-Profil U = 56 cm, Höhe h = 14 cm und abgerissener Breite b', fundbueroZettel43Svg, 'ratio-4-3') + '</div>'
+            + '<div class="doc-art-frame">' + smartSlotImg('fundbuero_zettel_43', 'Abgerissener gelber Fundbüro-Anhänger mit CNC-Profil U = 56 cm, Höhe h = 14 cm, 2 cm Klemmrand rundum und abgerissener Breite b', fundbueroZettel43Svg, 'ratio-4-3') + '</div>'
             + '<div class="doc-spec-grid">'
             + '<div class="doc-spec-cell"><span>CNC-Außenumfang U</span><b>56 cm</b></div>'
             + '<div class="doc-spec-cell"><span>Handy-Höhe h</span><b>14 cm</b></div>'
+            + '<div class="doc-spec-cell"><span>Alu-Klemmrand (wie 4.1)</span><b style="color:#1E3A8A;">2 cm an allen 4 Seiten</b></div>'
             + '<div class="doc-spec-cell"><span>Handy-Breite b</span><b style="color:#B91C1C;">[abgerissen!]</b></div>'
-            + '</div></div>' : '')
+            + '</div>'
+            + '<div style="font-size:0.78rem;font-weight:700;color:var(--muted);margin-top:0.45rem;">Mit demselben CNC-Programm wie in Schritt 4.1 gefräst (2 cm Klemmrand an allen 4 Seiten).</div>'
+            + '</div>' : '')
         + '<div class="svg-box">' + smartImg('szene_fundbuero', 'Fundbüro-Tisch mit 4 Smartphones und leerer Alu-Hülle', fbFund, 'ratio-16-9') + '</div>'
-        + '<div class="speech"><b>(a)</b> Im Fundbüro liegt eine fertige CNC-Halterung samt abgerissenem Anhänger. Lies die noch lesbaren Maße ab und rekonstruiere die fehlende Handybreite <b>b</b>!</div>'
+        + '<div class="speech"><b>(a)</b> Im Ausgabefach der CNC-Fräse liegt noch ein fertiger Alu-Rahmen vom Vortag – gefräst mit <b>demselben CNC-Programm aus 4.1 (2 cm Klemmrand an allen 4 Seiten!)</b>. Ronnie vermutet: „Wem dieser Rahmen gehört, der hat gestern heimlich an meiner Fräse gespielt – und sein Handy liegt in unserer Fundkiste!“ Öffne den abgerissenen Anhänger und rechne rückwärts die fehlende Handy-Breite <b>b</b> aus:</div>'
         + '<div class="input-row"><label><b>b =</b></label>'
         + '<input type="text" inputmode="decimal" id="in-43a" placeholder="Zahl in cm" ' + (cOk ? 'value="6" disabled' : '') + ' onkeydown="if(event.key===\'Enter\') chk43a()" />'
         + '<span class="unit">cm</span>'
@@ -8816,7 +8946,7 @@
         + '<button class="btn btn-y" id="btn-43b" onclick="chk43b()" ' + (done ? 'disabled' : '') + '>Handy zuordnen</button>'
         + '<div id="fb-43b">' + (done ? '<div class="fb fb-ok">✓ System 4 (CNC-Halterung) ist komplett grün – alle 4 Scooter-Systeme laufen!'
           + '<div class="svg-box" style="margin:0.65rem 0;">' + smartSlotImg('story_uebergang_ecu', 'Emilio und Onkel Ronnie schieben den Scooter aus Halle 4 auf die Teststrecke', storyUebergangEcuSvg, 'ratio-16-9') + '</div>'
-          + '<div class="payoff">Emilio: „Volltreffer – das Handy gehört Praktikant Kevin! Auf dem Display blinkt noch sein Timer: ‚5-Minuten-Pause – seit 09:42 Uhr‘. Jetzt ab auf Onkel Ronnies Teststrecke – mal sehen, ob der Roller wirklich hält!“</div>' + transferCardHtml('T4') + '<div style="margin-top:0.75rem;display:flex;flex-wrap:wrap;gap:0.5rem;"><button class="btn btn-g" onclick="ECUHighlight.open()">🛠️ Probefahrt starten →</button><button class="btn" onclick="go(\'hub\')">Zur Garage</button></div>' + '</div>' : '') + '</div></div>';
+          + '<div class="payoff">Emilio: „Volltreffer – Handy A gehört Praktikant Kevin! Auf dem Display blinkt nicht nur sein Timer (‚5-Minuten-Pause – seit 09:42 Uhr‘), sondern auch eine offene App: ‚ECU-Tuning-Tool – zuletzt verbunden gestern‘!“ Ronnie runzelt die Stirn: „Oh oh… wenn Kevin an der Fräse UND am Bordcomputer war, testen wir den Roller lieber sofort auf meiner Teststrecke hinter Halle 4!“</div>' + transferCardHtml('T4') + '<div style="margin-top:0.75rem;display:flex;flex-wrap:wrap;gap:0.5rem;"><button class="btn btn-g" onclick="ECUHighlight.open()">🛠️ Probefahrt starten →</button><button class="btn" onclick="go(\'hub\')">Zur Garage</button></div>' + '</div>' : '') + '</div></div>';
     }
 
     function chk43a() {
@@ -8985,7 +9115,7 @@
         + '<span class="comic-tag">Finale F.1 • Nächster Morgen vor Halle 4</span>'
         + '<h2>Startlinie: Route abchecken &amp; Tacho einstellen</h2>'
         + '<div class="svg-box" style="margin-bottom:0.65rem;">' + smartImg('szene_startlinie', '07:25 Uhr vor Ronnies Garage: Emilio auf dem getunten Scooter', startFb, 'ratio-16-9') + '</div>'
-        + '<div class="speech"><b>Nächster Morgen vor Halle 4:</b> Licht, Hinterrad, Booster und CNC-Halterung sind fertig montiert! <b>Onkel Ronnie</b> steht mit der Stoppuhr am Tor: <i>„Abfahrts- und Klingelzeit stehen auf der Werkstatt-Uhr, die drei Etappen auf dem Stadtplan – check alles ab und stell den Tacho auf das nötige Mindesttempo!“</i></div>'
+        + '<div class="speech"><b>Nächster Morgen vor Halle 4:</b> Alle 4 Systeme und die ECU-Probefahrt sind grün! <b>Onkel Ronnie</b> steht mit der Stoppuhr am Tor: <i>„Abfahrts- und Klingelzeit stehen auf der Werkstatt-Uhr, die drei Etappen auf dem Stadtplan – check alles ab und stell den Tacho auf das nötige Mindesttempo!“</i></div>'
         + '<div class="artifact-card">'
         + diagHead('sym', 'Interaktiver Schulweg-Stadtplan & Tacho')
         + '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.8rem;flex-wrap:wrap;">'
@@ -9003,7 +9133,7 @@
         + '</div>'
         + mapStatusHtml
         + '</div>'
-        + '<div class="speech"><b>(a)</b> Lies Start- und Klingelzeit an der Werkstatt-Uhr ab und summiere alle 3 Etappen vom Stadtplan. Berechne die nötige Mindestgeschwindigkeit <b>v</b> in <b>m/s</b>:</div>'
+        + '<div class="speech"><b>(a)</b> Lies Start- und Klingelzeit an der Werkstatt-Uhr ab und summiere alle 3 Etappen vom Stadtplan. Berechne zuerst die physikalische Mindestgeschwindigkeit <b>v</b> in <b>m/s</b> (danach rechnen wir für den Tacho in km/h um):</div>'
         + '<div class="input-row"><label><b>(a) v =</b></label>'
         + '<input type="text" inputmode="decimal" id="in-f1a" placeholder="Zahl in m/s" ' + (aOk ? 'value="10" disabled' : '') + ' onkeydown="if(event.key===\'Enter\') chkF1a()" />'
         + '<span class="unit">m/s</span>'
@@ -9125,7 +9255,7 @@
             + '<div class="doc-spec-cell"><span>Fahrtenbuch Hin + Rück</span><b>Hin 5 min + Rück 5 min</b></div>'
             + '</div></div>' : '')
         + '<div class="svg-box">' + diagHead('sym', 'Akku-Ladezustand & Reserve-Anzeige') + batSvg + '</div>'
-        + '<div class="speech">' + pl('<b>36 km/h sind am Tacho eingeloggt!</b> Du hast bereits in <b>3.1</b> das Akku- und Booster-Typenschild abgelesen (<b>180 Wh / 720 W</b>). Prüfe im Fahrtenbuch-Blatt, wie viele <b>Minuten</b> der Akku bei Vollgas durchhält – reicht das für Hin- UND Rückweg?', 'Der Tacho steht auf 36 km/h. Lies Akku-Energie und Booster-Leistung im Fahrtenbuch-Blatt ab und berechne die Laufzeit in Minuten.') + '</div>'
+        + '<div class="speech">' + pl('<b>36 km/h sind am Tacho eingeloggt!</b> Letzter Check vor dem Start: Reicht dein Akku aus <b>3.1</b> bei Vollgas überhaupt für <b>Hin- UND Rückweg</b>? Öffne das Akku-Typenschild &amp; Fahrtenbuch oben und berechne die Laufzeit <b>t</b> in <b>Minuten</b>:', 'Der Tacho steht auf 36 km/h. Öffne oben Akku-Typenschild und Fahrtenbuch und berechne die Laufzeit bei Vollgas in Minuten.') + '</div>'
         + '<div class="input-row"><label><b>Laufzeit t =</b></label>'
         + '<input type="text" inputmode="decimal" id="in-f2a" placeholder="Zahl in min" ' + (aOk ? 'value="15" disabled' : '') + ' onkeydown="if(event.key===\'Enter\') chkF2a()" />'
         + '<span class="unit">min</span>'
@@ -9504,7 +9634,7 @@
         ds: [],
         heroHtml: '<div class="svg-box" style="margin-bottom:0.6rem;">' + smartImg('krimi_bestellschein', 'Ronnie vor dem Bestellschein-Chaos', orderFb, 'ratio-16-9') + '</div>',
         artifactHtml: sheetHtml,
-        q: '<b>Eil-Anruf aus dem Lager:</b> Der Lieferwagen rollt gleich vom Hof – und Praktikant Kevin hat einfach +20 % auf die Betriebsleistung aufgeschlagen! Berechne anhand von Bestellschein #4092 zuerst die Betriebsleistung und daraus die echte nötige Nennleistung <b>P<sub>Nenn</sub></b> in Watt, um die Fehlbestellung zu stoppen:',
+        q: '<b>Eil-Anruf aus dem Lager:</b> Der Lieferwagen rollt gleich vom Hof – und Praktikant Kevin hat einfach +20 % auf die Betriebsleistung aufgeschlagen! Laut Hersteller darf ein Hochlast-Widerstand im Dauerbetrieb aber höchstens zu <b>80 %</b> ausgelastet sein, damit er nicht überhitzt. Berechne anhand von Bestellschein #4092 zuerst die Betriebsleistung und daraus die echte nötige Nennleistung <b>P<sub>Nenn</sub></b> in Watt:',
         lbl: 'P_Nenn', ans: 90, unit: 'W', err: 'Achtung 80-%-Falle: Prüfe deine Zahl mit der Rückwärtsprobe (0,8 · deine Zahl muss exakt 72 W ergeben – nicht einfach +20 % aufschlagen!).',
         act: '🛑 86,4-W-Bestellung stornieren & 90 W bestellen!', payoff: 'Ronnie: „Puh, kurz vor dem Crashout aufgeatmet – 90 W sind bestellt, und Kevin kriegt Hausverbot am Bestellblock!“'
       });
@@ -9587,7 +9717,7 @@
         ds: [],
         heroHtml: '<div class="svg-box" style="margin-bottom:0.6rem;">' + smartImg('krimi_kabelrolle', 'Kupfer-Kabelrollen im Werkstatt-Regal', kabelFb, 'ratio-16-9') + '</div>',
         artifactHtml: harnessHtml,
-        q: '<b>Kabelbrand-Alarm in Halle 4:</b> Beim ersten Booster-Probelauf ist Kevins dünner Klingeldraht geschmolzen! Lies die Vorgaben im Kabel-Lieferschein ab und berechne für Onkel Ronnie den nötigen Mindest-Leitungsquerschnitt <b>A</b> in <b>mm²</b> für das neue Turbo-Kupferkabel (Hin- und Rückleiter beachten!):',
+        q: '<b>Kabelbrand-Alarm beim Kunden-Booster:</b> Beim ersten Probelauf ist Kevins dünner Klingeldraht geschmolzen! Lies die Vorgaben im Kabel-Lieferschein ab und berechne für Onkel Ronnie den nötigen Mindest-Leitungsquerschnitt <b>A</b> in <b>mm²</b>, damit die neue Kupferleitung das Widerstands-Limit einhält (Strom fließt über Plus hin UND über Minus wieder zurück!):',
         lbl: 'A', ans: 2.5, unit: 'mm²', err: 'Denk an Faktor 2 im Zähler (Hin- & Rückleiter) und hole A aus dem Nenner!',
         act: '🔌 2,5-mm²-Kupferrolle aus dem Regal ziehen!', payoff: 'Ronnie: „Strom hin UND zurück mitgedacht – stabiler Respekt!“'
       });
@@ -9634,15 +9764,15 @@
         if (window.ECUHighlight) ECUHighlight.syncHints();
         const k = (S.view === 'task' || S.view === 'ecu') ? S.taskKey : '1.1';
         if (S.view === 'ecu' && /^M\.[1-4]$/.test(k) && window.ECUHighlight && !ECUHighlight.isModuleFaultUnlocked(k)) {
-          box.innerHTML = '<div class="drawer-head"><h3>' + uiIcon('bulb', 21) + ' Gestufte Hilfen</h3><button class="btn" aria-label="Schließen" onclick="closeDrawer()">✕</button></div>'
+          box.innerHTML = '<div class="drawer-head"><h3>' + uiIcon('bulb', 21) + ' Tipps</h3><button class="btn" aria-label="Schließen" onclick="closeDrawer()">✕</button></div>'
             + '<div class="hint-coach">' + avatarHtml('ronnie', true) + '<div><b>Raketen-Ronnie:</b> „Erstmal rauf auf die Teststrecke! Sobald ein Fehler auftritt, schalten sich hier die passenden Tipps frei.“</div></div>';
           return;
         }
         const list = HINTS[k] || HINTS['1.1'];
         const maxU = S.hints[k] || 0;
         const att = (S.diag[k] && S.diag[k].attempts) || 0;
-        const names = ['Tipp 1: Denkrichtung', 'Tipp 2: Denkimpuls', 'Tipp 3: Ähnliches Beispiel'];
-        let h = '<div class="drawer-head"><h3>' + uiIcon('bulb', 21) + ' Gestufte Hilfen (' + k + ')</h3><button class="btn" aria-label="Schließen" onclick="closeDrawer()">✕</button></div>'
+        const names = ['Tipp 1 · Start-Idee', 'Tipp 2 · Nächster Schritt', 'Tipp 3 · Ähnliches Beispiel'];
+        let h = '<div class="drawer-head"><h3>' + uiIcon('bulb', 21) + ' Tipps (' + k + ')</h3><button class="btn" aria-label="Schließen" onclick="closeDrawer()">✕</button></div>'
           + '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.65rem;padding:0.45rem 0.65rem;background:#F8FAFC;border:2px solid var(--ink);border-radius:10px;">'
           + '<span style="font-size:0.78rem;font-weight:800;color:var(--muted);">Sprache &amp; Lesehilfe</span>'
           + '<button type="button" class="btn ' + (S.plainLang ? 'btn-b' : '') + '" style="min-height:44px;font-size:0.78rem;" aria-pressed="' + (S.plainLang ? 'true' : 'false') + '" onclick="togglePlainLang()">' + (S.plainLang ? '📖 Klare Sprache: AN' : '📖 Klare Sprache: AUS') + '</button>'
@@ -11234,6 +11364,7 @@
         + '<button class="p-btn accent" onclick="openDrawer(\'challenges\')">🏆 Challenges</button>'
         + '<button class="p-btn accent" onclick="openDrawer(\'kevin\')">📁 Kevins Akte</button>'
         + '<button class="p-btn accent" onclick="presenterFullGarage()">🏠 100 % &amp; 67-Demo</button>'
+        + '<button class="p-btn" onclick="clearAllRetryLocks();if(activeDrawer)renderDrawer();else render();showToast(\'🔓 Alle 2-Min-Sperren für Demo aufgehoben!\');">🔓 Sperren frei</button>'
         + '<button class="p-btn warn" onclick="doReset()">🔄 Reset</button>'
         + '<button class="p-btn" onclick="togglePresenter()">✕</button>'
         + '</div></div>'
@@ -11368,10 +11499,17 @@
       const solved = S.kevinFile.solved || {};
       const cnt = KEVIN_CASES.filter(c => !!solved[c.id]).length;
       const allOk = cnt === KEVIN_CASES.length;
+      let anyLocked = false;
       const cards = KEVIN_CASES.map(c => {
         const isOk = !!solved[c.id];
+        const lockKey = 'kevin_' + c.id;
+        const lockInfo = !isOk ? getRetryLockInfo(lockKey) : null;
+        const locked = !!lockInfo;
+        if (locked) anyLocked = true;
         const wrongIdx = kevinWrong[c.id];
         const draftIdx = kevinDraft[c.id];
+        const errText = (c.fbErrs && wrongIdx !== undefined && c.fbErrs[wrongIdx]) || (lockInfo && lockInfo.wrongMsg) || c.fbErr;
+        const showErr = !isOk && (wrongIdx !== undefined || (lockInfo && !!lockInfo.wrongMsg));
         return '<div class="kevin-case-card' + (isOk ? ' solved' : '') + '">'
           + '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;flex-wrap:wrap;">'
           + '<span style="font-size:0.68rem;font-weight:900;padding:0.1rem 0.45rem;border:1.5px solid #18181B;border-radius:999px;background:' + (isOk ? '#DCFCE7' : '#FEF9C3') + ';">' + c.tag + '</span>'
@@ -11382,12 +11520,13 @@
           + c.opts.map((opt, idx) => {
               let cls = 'kevin-opt';
               if (isOk && idx === c.ok) cls += ' correct';
-              else if (!isOk && draftIdx === idx) cls += ' sel';
-              return '<button type="button" class="' + cls + '" ' + (isOk ? 'disabled' : '') + ' onclick="pickKevinCase(\'' + c.id + '\',' + idx + ')">' + opt + '</button>';
+              else if (!isOk && !locked && draftIdx === idx) cls += ' sel';
+              return '<button type="button" class="' + cls + '" ' + (isOk || locked ? 'disabled' : '') + ' onclick="pickKevinCase(\'' + c.id + '\',' + idx + ')">' + opt + '</button>';
             }).join('')
-          + (!isOk ? '<div style="margin-top:0.4rem;"><button type="button" class="btn btn-y" id="btn-kevin-' + c.id + '" onclick="chkKevinCase(\'' + c.id + '\')">Fall prüfen</button></div>' : '')
+          + (!isOk && !locked ? '<div style="margin-top:0.4rem;"><button type="button" class="btn btn-y" id="btn-kevin-' + c.id + '" onclick="chkKevinCase(\'' + c.id + '\')">Fall prüfen</button></div>' : '')
           + (isOk ? '<div class="fb fb-ok" style="margin:0.45rem 0 0;padding:0.42rem 0.6rem;font-size:0.77rem;">✓ ' + c.fbOk + '</div>' + c.barHtml
-              : (wrongIdx !== undefined ? '<div class="fb fb-err" style="margin:0.45rem 0 0;padding:0.42rem 0.6rem;font-size:0.77rem;">⚠️ ' + ((c.fbErrs && c.fbErrs[wrongIdx]) || c.fbErr) + '</div>' : ''))
+              : (showErr ? '<div class="fb fb-err" style="margin:0.45rem 0 0;padding:0.42rem 0.6rem;font-size:0.77rem;">⚠️ ' + errText + '</div>' : '')
+                + (locked ? retryLockBannerHtml(lockKey) : ''))
           + '</div>';
       }).join('');
 
@@ -11398,10 +11537,12 @@
         + '<div class="hint-coach" style="margin-bottom:0.5rem;">' + avatarHtml('ronnie', true) + '<div><b>Ronnies Schnellcheck (0 Coins, +100 Bonus-Aura):</b> Entlarve Kevins 4 peinlichste Werkstatt-Pannen!</div></div>'
         + cards
         + (allOk ? '<div class="fb fb-ok" style="margin-top:0.75rem;text-align:center;background:#FEF9C3;border-color:#CA8A04;"><b>Akte abgeschlossen (4/4)!</b> +100 Bonus-Aura &amp; Abzeichen <b>„Fehler-Detektiv“</b> gesichert.</div>' : '');
+      if (anyLocked) setTimeout(ensureRetryLockTicker, 0);
     }
 
     function pickKevinCase(caseId, optIdx) {
       if (S.kevinFile && S.kevinFile.solved && S.kevinFile.solved[caseId]) return;
+      if (getRetryLockInfo('kevin_' + caseId)) return;
       kevinDraft[caseId] = optIdx;
       playSound('click');
       renderDrawer();
@@ -11410,6 +11551,7 @@
     function chkKevinCase(caseId) {
       const c = KEVIN_CASES.find(x => x.id === caseId);
       if (!c) return;
+      if (getRetryLockInfo('kevin_' + caseId)) return;
       const optIdx = kevinDraft[caseId];
       if (optIdx === undefined) { showToast('Wähle erst eine Antwort aus!'); return; }
       if (!S.kevinFile) S.kevinFile = { solved: {}, done: false, auraGranted: false };
@@ -11442,10 +11584,11 @@
         save();
       } else {
         kevinWrong[caseId] = optIdx;
+        delete kevinDraft[caseId];
+        const msg = (c.fbErrs && c.fbErrs[optIdx]) || c.fbErr;
+        setRetryLock('kevin_' + caseId, RETRY_LOCK_SEC, msg);
         playSound('err');
-        save();
         renderDrawer();
-        startCooldown('btn-kevin-' + caseId, 'Fall prüfen', 'kevin-' + caseId);
         return;
       }
       renderDrawer();
@@ -15327,7 +15470,7 @@
       }
     };
   </script>
-  <script src="ecu_content.js?v=7.7"></script>
-  <script src="ecu_highlight.js?v=7.7"></script>
+  <script src="ecu_content.js?v=7.7.2"></script>
+  <script src="ecu_highlight.js?v=7.7.2"></script>
 </body>
 </html>

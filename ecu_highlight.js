@@ -1974,14 +1974,14 @@
       + '<summary><span>📋 ' + (plain ? 'Optionaler Impuls: 4-Schritte-Plan öffnen' : 'Optionaler Impuls: 4-Schritte-Werkstattplan aufklappen') + '</span><span class="wp-arrow">▼</span></summary>'
       + '<div class="werkstatt-plan-body"><div class="wp-steps">'
       + '<div class="wp-step"><b>1. Indizien &amp; Größen</b><span>' + (plain ? 'Beide Hinweise oben im Zoom genau ablesen.' : 'Bild-Indizien oben heranzoomen &amp; Einheiten prüfen.') + '</span></div>'
-      + '<div class="wp-step"><b>2. Lernweg testen</b><span>' + (plain ? 'Einen der beiden Wege darunter kurz ausprobieren.' : 'Probier- oder Struktur-Weg direkt darunter nutzen.') + '</span></div>'
+      + '<div class="wp-step"><b>2. Rechenweg testen</b><span>' + (plain ? 'Einen der beiden Wege darunter kurz ausprobieren.' : 'Einen der beiden Rechenwege direkt darunter nutzen.') + '</span></div>'
       + '<div class="wp-step"><b>3. Sauber eintragen</b><span>' + (plain ? 'Passenden Wert oder Stecker auswählen.' : 'Werte bzw. Codier-Stecker Schritt für Schritt festlegen.') + '</span></div>'
       + '<div class="wp-step"><b>4. Gegenprobe</b><span>' + (plain ? 'Mit einer einfachen Zahl selbst prüfen (+35 Aura).' : 'Vor der Testfahrt selbst prüfen (+35 Aura-Bonus).') + '</span></div>'
       + '</div></div></details>';
     return '<div class="ecu-delayed-impulse" role="status">'
       + '<div class="ecu-delayed-impulse-head">'
       + '<span>💡 Kleiner Werkstatt-Impuls</span>'
-      + '<button type="button" class="btn ecu-impulse-btn" onclick="ECUHighlight.openHintsForActive()">💡 Schrittweise Tipps öffnen</button>'
+      + '<button type="button" class="btn ecu-impulse-btn" onclick="ECUHighlight.openHintsForActive()">💡 Tipps öffnen</button>'
       + '</div>'
       + '<div class="ecu-delayed-impulse-body">' + escHtml(msg) + '</div>'
       + planHtml
@@ -3145,6 +3145,7 @@
     const content = C();
     const def = content && content.challenges.list.find(x => x.id === 'C4');
     if (!st || !def || !def.fridgeQuestion) return;
+    if (window.RetryLock && window.RetryLock.getRemaining('c4_fridge') > 0) return;
     const optId = fridgeDraft;
     if (!optId) { safeToast('Wähle erst eine Antwort aus!'); return; }
     const opt = def.fridgeQuestion.options.find(o => o.id === optId);
@@ -3163,10 +3164,11 @@
       if (typeof renderDrawer === 'function') renderDrawer();
     } else {
       st.fridgeCheck.wrongId = optId;
+      fridgeDraft = '';
       safePlay('err');
       safeSave();
+      if (window.RetryLock) window.RetryLock.set('c4_fridge', 120, def.fridgeQuestion.feedbackWrong);
       if (typeof renderDrawer === 'function') renderDrawer();
-      startEcuCooldown('btn-fridge-c4', 'Antwort prüfen', 'c4');
     }
   }
 
@@ -3195,13 +3197,18 @@
         + '</div></div>';
     }
 
+    const lockInfo = (window.RetryLock && !fc.answered) ? window.RetryLock.getInfo('c4_fridge') : null;
+    const locked = !!lockInfo;
+    if (locked && window.RetryLock) setTimeout(window.RetryLock.ensureTicker, 0);
+    const errText = (fc.wrongId || locked) ? ((lockInfo && lockInfo.wrongMsg) || fq.feedbackWrong) : '';
     return '<div class="ecu-debrief-section" style="margin:0;text-align:left;background:#FEF9C3;">'
       + '<div style="font-weight:900;font-size:0.83rem;margin-bottom:0.4rem;">🔍 Challenge C4: ' + escHtml(txt(fq.prompt)) + '</div>'
       + '<div style="display:grid;gap:0.35rem;">'
-      + fq.options.map(o => '<button type="button" class="kevin-opt' + (fridgeDraft === o.id ? ' sel' : '') + '" onclick="ECUHighlight.pickFridgeC4(\'' + o.id + '\')">' + escHtml(o.label) + '</button>').join('')
+      + fq.options.map(o => '<button type="button" class="kevin-opt' + (!locked && fridgeDraft === o.id ? ' sel' : '') + '" ' + (locked ? 'disabled' : '') + ' onclick="ECUHighlight.pickFridgeC4(\'' + o.id + '\')">' + escHtml(o.label) + '</button>').join('')
       + '</div>'
-      + '<div style="margin-top:0.45rem;"><button type="button" class="btn btn-y" id="btn-fridge-c4" onclick="ECUHighlight.answerFridgeC4()">Antwort prüfen</button></div>'
-      + (fc.wrongId ? '<div style="margin-top:0.4rem;font-size:0.78rem;font-weight:800;color:#B91C1C;">' + escHtml(fq.feedbackWrong) + '</div>' : '')
+      + (!locked ? '<div style="margin-top:0.45rem;"><button type="button" class="btn btn-y" id="btn-fridge-c4" onclick="ECUHighlight.answerFridgeC4()">Antwort prüfen</button></div>' : '')
+      + (errText ? '<div style="margin-top:0.4rem;font-size:0.78rem;font-weight:800;color:#B91C1C;">' + escHtml(errText) + '</div>' : '')
+      + (locked && window.RetryLock ? window.RetryLock.bannerHtml('c4_fridge') : '')
       + '</div>';
   }
 
@@ -3487,6 +3494,7 @@
       }
     },
     pickFridgeC4: function (optId) {
+      if (window.RetryLock && window.RetryLock.getRemaining('c4_fridge') > 0) return;
       fridgeDraft = optId;
       safePlay('click');
       if (typeof renderDrawer === 'function') renderDrawer();
