@@ -89,11 +89,15 @@
   let fridgeDraft = '';
 
   function startEcuCooldown(btnId, label, scopeKey) {
+    if (window.RetryLock && typeof window.RetryLock.startCooldown === 'function') {
+      window.RetryLock.startCooldown(btnId, label, scopeKey);
+      return;
+    }
     if (ecuCoolTimer) clearInterval(ecuCoolTimer);
     const key = scopeKey || btnId;
     ecuCoolCounts[key] = (ecuCoolCounts[key] || 0) + 1;
     const n = ecuCoolCounts[key];
-    ecuCoolSec = n === 1 ? 4 : n === 2 ? 7 : 10;
+    ecuCoolSec = n === 1 ? 5 : n === 2 ? 12 : 25;
     const b = document.getElementById(btnId);
     if (!b) return;
     b.disabled = true;
@@ -108,6 +112,13 @@
         btn.textContent = '⏳ Kurz überlegen (' + ecuCoolSec + 's)';
       }
     }, 1000);
+  }
+
+  function isEcuCooldownActive(scopeKey) {
+    if (window.RetryLock && typeof window.RetryLock.getCooldownRemaining === 'function') {
+      return window.RetryLock.getCooldownRemaining(scopeKey) > 0;
+    }
+    return false;
   }
 
   function safeUnitMismatch(raw, unit) {
@@ -1929,6 +1940,9 @@
     } else if (st.view === 'task' && ECU_KEYS.includes(st.taskKey)) {
       API.open(st.taskKey);
     }
+    if (window.RetryLock && typeof window.RetryLock.applyCooldowns === 'function') {
+      window.RetryLock.applyCooldowns();
+    }
   }
 
   function getEcuImpulseDelayMs() {
@@ -2787,7 +2801,7 @@
             let cls = 'ecu-spot-chip' + (picked ? ' is-picked' : '');
             return '<button type="button" class="' + cls + '" onclick="ECUHighlight.m3ToggleSpot(\'' + ch.id + '\')">' + escHtml(ch.text) + '</button>';
           }).join('')
-        + '<button type="button" class="btn btn-y" style="margin-left:auto;" onclick="ECUHighlight.m3CheckSpots()">2 Stellen prüfen</button>'
+        + '<button type="button" class="btn btn-y" id="btn-m3-spots" style="margin-left:auto;" onclick="ECUHighlight.m3CheckSpots()">2 Stellen prüfen</button>'
         + '</div>';
     }
 
@@ -2958,7 +2972,7 @@
               + '</button>';
           }).join('')
         + '</div>'
-        + '<button type="button" class="btn btn-y" onclick="ECUHighlight.m4CheckCards()">3 Karten prüfen</button>'
+        + '<button type="button" class="btn btn-y" id="btn-m4-cards" onclick="ECUHighlight.m4CheckCards()">3 Karten prüfen</button>'
         + '</div>';
     }
 
@@ -4043,6 +4057,7 @@
     m3CheckSpots: function () {
       const st = ensureEcuState();
       if (!st) return;
+      if (isEcuCooldownActive('m3-spots')) return;
       const dr = st.ecu.drafts['M.3'];
       const sp = dr.spots || [];
       if (sp.length === 2 && sp.includes('c2') && sp.includes('c4')) {
@@ -4050,13 +4065,16 @@
         obdState = null;
         safePlay('ok');
         safeSave();
+        renderEcuIntoActiveHost();
       } else {
         safeLogAttempt('M.3', false, 'spots:' + sp.join('+'));
         safePlay('err');
         const content = C();
         obdState = { code: 'E03', title: 'OBD E03 · Fehlersuche', bodyHtml: txt(content.modules['M.3'].obdFeedback.m3_spotWrong) };
+        safeSave();
+        renderEcuIntoActiveHost();
+        startEcuCooldown('btn-m3-spots', '2 Stellen prüfen', 'm3-spots');
       }
-      renderEcuIntoActiveHost();
     },
     m3Input: function (field, val) {
       const st = ensureEcuState();
@@ -4159,6 +4177,7 @@
     m4CheckCards: function () {
       const st = ensureEcuState();
       if (!st) return;
+      if (isEcuCooldownActive('m4-cards')) return;
       const dr = st.ecu.drafts['M.4'];
       if (!dr.pinSolved) {
         safeToast('Entsperre oben zuerst den 3er-PIN in Teil (a)!');
@@ -4169,11 +4188,14 @@
         obdState = null;
         safePlay('ok');
         safeToast('✓ Alle 3 äquivalenten Formeln erkannt!');
+        renderEcuIntoActiveHost();
       } else {
         safePlay('err');
         obdState = { code: 'E04', title: 'OBD E04 · Äquivalenz-Matrix', bodyHtml: res.obdHtml };
+        safeSave();
+        renderEcuIntoActiveHost();
+        startEcuCooldown('btn-m4-cards', '3 Karten prüfen', 'm4-cards');
       }
-      renderEcuIntoActiveHost();
     },
     m4PickDyn: function (optId) {
       const st = ensureEcuState();

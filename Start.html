@@ -4986,6 +4986,7 @@
         stickers: {},
         transfers: {},
         retryLocks: {},
+        cooldowns: {},
         highscores: { wrench: 0, wrenchTurbo: 0, radar: 0, scope: 0, scopePro: 0, sprint: 0, sprintDist: 0, wuppertal: 0 },
         wsurf: {
           bank: 0,
@@ -5079,6 +5080,7 @@
               })(),
               transfers: Object.assign({}, base.transfers, p.transfers || {}),
               retryLocks: Object.assign({}, base.retryLocks, p.retryLocks || {}),
+              cooldowns: Object.assign({}, base.cooldowns, p.cooldowns || {}),
               challenges: Object.assign({}, base.challenges, p.challenges || {}),
               cumStats: Object.assign({}, base.cumStats, p.cumStats || {}),
               fridgeCheck: Object.assign({}, base.fridgeCheck, p.fridgeCheck || {}),
@@ -5534,25 +5536,97 @@
     const kevinDraft = {};
 
     function startCooldown(btnId, label, scopeKey) {
-      if (coolTimer) clearInterval(coolTimer);
       const key = scopeKey || btnId;
-      coolCounts[key] = (coolCounts[key] || 0) + 1;
-      const n = coolCounts[key];
-      coolSec = n === 1 ? 4 : n === 2 ? 7 : 10;
-      const b = document.getElementById(btnId);
-      if (!b) return;
-      b.disabled = true;
-      b.textContent = '⏳ Kurz überlegen (' + coolSec + 's)';
-      coolTimer = setInterval(() => {
-        coolSec--;
-        const btn = document.getElementById(btnId);
-        if (!btn || coolSec <= 0) {
-          clearInterval(coolTimer); coolTimer = null; coolSec = 0;
-          if (btn) { btn.disabled = false; btn.textContent = label; }
-        } else {
-          btn.textContent = '⏳ Kurz überlegen (' + coolSec + 's)';
+      if (!S.cooldowns) S.cooldowns = {};
+      const prev = S.cooldowns[key] || { count: 0 };
+      const n = (prev.count || 0) + 1;
+      const dur = n === 1 ? 5 : n === 2 ? 12 : 25;
+      S.cooldowns[key] = {
+        until: Date.now() + dur * 1000,
+        count: n,
+        btnId: btnId,
+        label: label
+      };
+      coolCounts[key] = n;
+      coolSec = dur;
+      save();
+      applyActiveCooldowns();
+      if (n >= 2) {
+        const fb = document.getElementById('fb-' + btnId.replace(/^btn-/, ''));
+        if (fb && !fb.querySelector('.cooldown-tip-nudge')) {
+          const hint = document.createElement('div');
+          hint.className = 'cooldown-tip-nudge';
+          hint.style.cssText = 'font-size:0.78rem;font-weight:800;color:#475569;margin-top:0.35rem;';
+          hint.textContent = '💡 Tust du dir schwer? Schau kurz oben in die Tipps oder prüfe mit einer einfachen Zahl.';
+          fb.appendChild(hint);
         }
-      }, 1000);
+      }
+    }
+
+    function getCooldownRemaining(key) {
+      if (!S.cooldowns || !S.cooldowns[key]) return 0;
+      const rem = Math.ceil((S.cooldowns[key].until - Date.now()) / 1000);
+      return rem > 0 ? rem : 0;
+    }
+
+    function hasVisibleCooldown() {
+      if (!S.cooldowns) return false;
+      const now = Date.now();
+      return Object.keys(S.cooldowns).some(k => {
+        const c = S.cooldowns[k];
+        return c && c.until > now && c.btnId && !!document.getElementById(c.btnId);
+      });
+    }
+
+    function applyActiveCooldowns() {
+      if (!S.cooldowns) return;
+      const now = Date.now();
+      let anyActive = false;
+      Object.keys(S.cooldowns).forEach(k => {
+        const c = S.cooldowns[k];
+        if (!c || !c.btnId) return;
+        const btn = document.getElementById(c.btnId);
+        if (!btn) return;
+        const rem = Math.ceil((c.until - now) / 1000);
+        if (rem > 0) {
+          anyActive = true;
+          btn.disabled = true;
+          btn.textContent = '⏳ Kurz überlegen (' + rem + 's)';
+        } else if (btn.textContent && btn.textContent.indexOf('Kurz überlegen') !== -1) {
+          btn.disabled = false;
+          btn.textContent = c.label || 'Prüfen';
+        }
+      });
+      if (anyActive && !coolTimer) {
+        coolTimer = setInterval(() => {
+          if (!S.cooldowns) { clearInterval(coolTimer); coolTimer = null; coolSec = 0; return; }
+          const tNow = Date.now();
+          let stillRunning = false;
+          let maxRem = 0;
+          Object.keys(S.cooldowns).forEach(k => {
+            const c = S.cooldowns[k];
+            if (!c || !c.btnId) return;
+            const btn = document.getElementById(c.btnId);
+            if (!btn) return;
+            const rem = Math.ceil((c.until - tNow) / 1000);
+            if (rem > 0) {
+              stillRunning = true;
+              if (rem > maxRem) maxRem = rem;
+              btn.disabled = true;
+              btn.textContent = '⏳ Kurz überlegen (' + rem + 's)';
+            } else if (btn.textContent && btn.textContent.indexOf('Kurz überlegen') !== -1) {
+              btn.disabled = false;
+              btn.textContent = c.label || 'Prüfen';
+            }
+          });
+          coolSec = maxRem;
+          if (!stillRunning) {
+            clearInterval(coolTimer);
+            coolTimer = null;
+            coolSec = 0;
+          }
+        }, 500);
+      }
     }
 
     function trackNumericSpam(taskKey) {
@@ -5610,6 +5684,10 @@
 
     function clearAllRetryLocks() {
       S.retryLocks = {};
+      S.cooldowns = {};
+      if (S.sub) delete S.sub.c1_fails;
+      if (coolTimer) { clearInterval(coolTimer); coolTimer = null; }
+      coolSec = 0;
       if (retryLockTimer) { clearInterval(retryLockTimer); retryLockTimer = null; }
       save();
     }
@@ -5618,8 +5696,7 @@
       const info = getRetryLockInfo(key);
       if (!info) return '';
       return '<div class="retry-lock-box" data-lock-key="' + key + '">'
-        + '<b>⏳ Kurz pausiert – komm später nochmal wieder!</b>'
-        + '<div>Nächster Versuch frei in <b class="retry-lock-cd">' + formatRetryLockTime(info.rem) + '</b> – oder <b>sofort wieder frei</b>, sobald du <b>1 andere Werkstatt-Aufgabe</b> löst.</div>'
+        + '<b>⏳ Noch kurz gesperrt – komm später noch mal wieder!</b>'
         + '</div>';
     }
 
@@ -5638,9 +5715,6 @@
           const info = getRetryLockInfo(key);
           if (!info) {
             expiredAny = true;
-          } else {
-            const cd = box.querySelector('.retry-lock-cd');
-            if (cd) cd.textContent = formatRetryLockTime(info.rem);
           }
         });
         if (expiredAny) {
@@ -5659,7 +5733,10 @@
       bannerHtml: retryLockBannerHtml,
       ensureTicker: ensureRetryLockTicker,
       formatTime: formatRetryLockTime,
-      clearAll: clearAllRetryLocks
+      clearAll: clearAllRetryLocks,
+      startCooldown: startCooldown,
+      getCooldownRemaining: getCooldownRemaining,
+      applyCooldowns: applyActiveCooldowns
     };
 
     /* ========================================================================
@@ -6263,6 +6340,7 @@
       else renderHub(app);
       decoratePayoffs();
       app.querySelectorAll('video.smart-video-el').forEach(v => initSmartVideo(v));
+      applyActiveCooldowns();
     }
 
     /* ========================================================================
@@ -7458,7 +7536,7 @@
     }
 
     function pickMC(el, val) {
-      if (coolSec > 0) return;
+      if (coolSec > 0 || hasVisibleCooldown()) return;
       mcPick = val;
       el.parentElement.querySelectorAll('.choice').forEach(b => b.classList.remove('sel'));
       el.classList.add('sel');
@@ -9938,21 +10016,28 @@
           { id: 3, txt: 'Spannungsfreiheit feststellen' }
         ];
         if (S.safetyDone) safetySeq = [1, 2, 3];
+        const safetyLock = !S.safetyDone ? getRetryLockInfo('safety') : null;
+        const safetyLocked = !!safetyLock;
+        if (safetyLocked) setTimeout(ensureRetryLockTicker, 0);
         box.innerHTML = '<div class="drawer-head"><h3>' + uiIcon('bolt', 21) + ' Hauptschalter-Bonus</h3><button class="btn" aria-label="Schließen" onclick="closeDrawer()">✕</button></div>'
           + '<div class="hint-coach">' + avatarHtml('ronnie', true) + '<div><b>Verstecktes Werkstatt-Rätsel (DIN VDE 0105-100):</b> Bring die ersten <b>3 Sicherheitsregeln der Elektrotechnik</b> in die exakt richtige Reihenfolge! Belohnung: <b>+150 Bonus-Aura &amp; Goldenes Multimeter</b> (zusammen mit dem Oszilloskop = <b>Challenge C2: +20 Coins!</b>).</div></div>'
           + (!S.safetyDone
             ? '<div class="pool" style="margin-bottom:0.75rem;">' + [3, 1, 2].filter(id => !safetySeq.includes(id)).map(id => {
                 const r = rules.find(x => x.id === id);
-                return '<button class="chip-btn" onclick="safetySeq.push(' + id + ');playSound(\'click\');renderDrawer()">' + r.txt + '</button>';
+                return '<button class="chip-btn" ' + (safetyLocked ? 'disabled' : '') + ' onclick="if(!getRetryLockInfo(\'safety\')){safetySeq.push(' + id + ');playSound(\'click\');renderDrawer();}">' + r.txt + '</button>';
               }).join('') + '</div>'
             : '')
           + '<div class="bin" style="min-height:84px;margin-bottom:0.75rem;"><b>Deine Reihenfolge (Klick entfernt letzten Schritt):</b>'
           + '<div class="pool" style="margin-top:0.4rem;">' + safetySeq.map((id, idx) => {
               const r = rules.find(x => x.id === id);
-              return '<button class="chip-btn" ' + (S.safetyDone ? 'disabled' : '') + ' onclick="safetySeq.pop();renderDrawer()">' + (idx + 1) + '. ' + r.txt + '</button>';
+              return '<button class="chip-btn" ' + (S.safetyDone || safetyLocked ? 'disabled' : '') + ' onclick="safetySeq.pop();renderDrawer()">' + (idx + 1) + '. ' + r.txt + '</button>';
             }).join('') + '</div></div>'
           + (!S.safetyDone
-            ? '<button class="btn btn-g" id="btn-safety" onclick="chkSafety()">' + uiIcon('bolt', 16) + ' Hauptschalter prüfen</button><div id="fb-safety" style="margin-top:0.65rem;"></div>'
+            ? (!safetyLocked ? '<button class="btn btn-g" id="btn-safety" onclick="chkSafety()">' + uiIcon('bolt', 16) + ' Hauptschalter prüfen</button>' : '')
+              + '<div id="fb-safety" style="margin-top:0.65rem;">'
+              + (safetyLocked && safetyLock.wrongMsg ? '<div class="fb fb-err">⚠️ ' + safetyLock.wrongMsg + '</div>' : '')
+              + (safetyLocked ? retryLockBannerHtml('safety') : '')
+              + '</div>'
             : '<div class="fb fb-ok">' + uiIcon('trophy', 17) + ' <b>Stark!</b> Alle 3 Regeln sitzen perfekt – dein <b>Goldenes Multimeter</b> glänzt jetzt in der Garage (+150 Bonus-Aura)!<div style="margin-top:0.55rem;"><button class="btn btn-y" onclick="openDrawer(\'mg_scope\')">' + uiIcon('scope', 16) + ' Prüfstand-Oszilloskop öffnen</button></div></div>');
       } else if (activeDrawer === 'fridge') {
         const cans = typeof S.fridgeCans === 'number' ? S.fridgeCans : 6;
@@ -10179,6 +10264,7 @@
 
     function chkSafety() {
       const fb = document.getElementById('fb-safety');
+      if (S.safetyDone || getRetryLockInfo('safety')) return;
       if (safetySeq.length < 3) {
         if (fb) fb.innerHTML = '<div class="fb fb-info">Wähle erst alle 3 Sicherheitsregeln in der richtigen Reihenfolge aus.</div>';
         return;
@@ -10197,12 +10283,11 @@
         renderDrawer();
         if (S.view === 'hub') render();
       } else {
+        const msg = 'Reihenfolge stimmt noch nicht! Überlege: Bevor man prüft, ob Spannung anliegt, muss erst abgeschaltet und gegen Wiedereinschalten gesichert sein.';
         playSound('err');
         safetySeq = [];
+        setRetryLock('safety', RETRY_LOCK_SEC, msg);
         renderDrawer();
-        const fb2 = document.getElementById('fb-safety');
-        if (fb2) fb2.innerHTML = '<div class="fb fb-err">⚠️ Reihenfolge stimmt noch nicht! Überlege: Bevor man prüft, ob Spannung anliegt, muss erst abgeschaltet und gegen Wiedereinschalten gesichert sein.</div>';
-        startCooldown('btn-safety', 'Hauptschalter prüfen', 'safety');
       }
     }
 
@@ -10357,7 +10442,21 @@
 
     function checkWagenC1(ohmVal) {
       if (!window.ECUHighlight) return;
+      if (getRetryLockInfo('c1_wagen')) return;
       const res = ECUHighlight.checkChallengeC1(ohmVal);
+      if (res.ok) {
+        if (S.sub) delete S.sub.c1_fails;
+        save();
+      } else if (ohmVal !== 1000) {
+        if (!S.sub) S.sub = {};
+        S.sub.c1_fails = (S.sub.c1_fails || 0) + 1;
+        if (S.sub.c1_fails >= 2) {
+          setRetryLock('c1_wagen', 45, res.msg);
+          renderDrawer();
+          return;
+        }
+        save();
+      }
       const box = document.getElementById('wagen-fb-c1');
       if (box) {
         box.innerHTML = '<div class="inline-fb-pill" style="background:' + (res.ok ? '#DCFCE7' : '#FEE2E2') + ';">' + res.msg + '</div>';
@@ -10472,10 +10571,18 @@
         + '<label style="font-size:0.72rem;font-weight:800;">Ring 4 (Toleranz)<select onchange="setResBand(3,this.value)">' + RES_TOLS.map((x, i) => '<option value="' + i + '"' + (b[3] === i ? ' selected' : '') + '>' + x.n + '</option>').join('') + '</select></label>'
         + '</div>'
         + '<div style="margin-top:0.55rem;padding-top:0.5rem;border-top:1.5px dashed #CA8A04;">'
-        + '<button type="button" class="btn btn-y" style="width:100%;justify-content:center;font-size:0.78rem;" onclick="checkWagenC1(' + ohmVal + ')">'
-        + (S.challenges && S.challenges.C1 ? '✓ Challenge C1 (Farbcode-Meister) abgeschlossen!' : '🔍 Für Challenge C1 prüfen (60 Ω oder 72 Ω · +20 Coins)')
-        + '</button>'
-        + '<div id="wagen-fb-c1"></div>'
+        + (function () {
+            const c1Done = !!(S.challenges && S.challenges.C1);
+            const c1Lock = !c1Done ? getRetryLockInfo('c1_wagen') : null;
+            if (c1Lock) setTimeout(ensureRetryLockTicker, 0);
+            return '<button type="button" class="btn btn-y" style="width:100%;justify-content:center;font-size:0.78rem;" ' + (c1Lock ? 'disabled ' : '') + 'onclick="checkWagenC1(' + ohmVal + ')">'
+              + (c1Done ? '✓ Challenge C1 (Farbcode-Meister) abgeschlossen!' : c1Lock ? '⏳ Kurz gesperrt' : '🔍 Für Challenge C1 prüfen (60 Ω oder 72 Ω · +20 Coins)')
+              + '</button>'
+              + '<div id="wagen-fb-c1">'
+              + (c1Lock && c1Lock.wrongMsg ? '<div class="inline-fb-pill" style="background:#FEE2E2;">' + c1Lock.wrongMsg + '</div>' : '')
+              + (c1Lock ? retryLockBannerHtml('c1_wagen') : '')
+              + '</div>';
+          })()
         + '</div></div></details>'
         + '<details class="wagen-drawer"><summary><span>Schublade 3: Ronnies Geheimfach (Polaroid 1998)</span><span>▼</span></summary>'
         + '<div class="wagen-drawer-body">'
@@ -11364,7 +11471,7 @@
         + '<button class="p-btn accent" onclick="openDrawer(\'challenges\')">🏆 Challenges</button>'
         + '<button class="p-btn accent" onclick="openDrawer(\'kevin\')">📁 Kevins Akte</button>'
         + '<button class="p-btn accent" onclick="presenterFullGarage()">🏠 100 % &amp; 67-Demo</button>'
-        + '<button class="p-btn" onclick="clearAllRetryLocks();if(activeDrawer)renderDrawer();else render();showToast(\'🔓 Alle 2-Min-Sperren für Demo aufgehoben!\');">🔓 Sperren frei</button>'
+        + '<button class="p-btn" onclick="clearAllRetryLocks();if(activeDrawer)renderDrawer();else render();showToast(\'🔓 Alle Sperren aufgehoben!\');">🔓 Sperren frei</button>'
         + '<button class="p-btn warn" onclick="doReset()">🔄 Reset</button>'
         + '<button class="p-btn" onclick="togglePresenter()">✕</button>'
         + '</div></div>'
@@ -15471,6 +15578,6 @@
     };
   </script>
   <script src="ecu_content.js?v=7.7.2"></script>
-  <script src="ecu_highlight.js?v=7.7.2"></script>
+  <script src="ecu_highlight.js?v=7.7.3"></script>
 </body>
 </html>
