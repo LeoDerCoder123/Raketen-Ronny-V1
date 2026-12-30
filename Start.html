@@ -498,6 +498,8 @@
       align-items: center;
     }
     .smart-img-wrap.ratio-16-9 { aspect-ratio: 16 / 9; max-height: 390px; }
+    .svg-box .smart-img-wrap.ratio-16-9 { max-height: none; max-width: 720px; margin: 0 auto; }
+    .svg-box .smart-img-wrap.ratio-16-9 .smart-img-el { object-fit: contain; }
     .smart-img-wrap.ratio-4-3 { aspect-ratio: 4 / 3; max-height: 220px; }
     .smart-img-wrap.ratio-4-3-lg { aspect-ratio: 4 / 3; max-height: 320px; max-width: 440px; margin: 0 auto; }
 
@@ -4823,15 +4825,15 @@
 
     // Vorbereitete Bild-Slots für ausstehende Paket-C-Motive (false = Ligne-Claire-SVG direkt, 0 Browser-404s)
     const ENABLED_PENDING_IMGS = {
-      regal_13: false,
-      szene_booster_31: false,
-      szene_kabelbox_33: false,
-      messzettel_41: false,
-      fundbuero_zettel_43: false,
-      auftragszettel_e2: false,
+      regal_13: true,
+      szene_booster_31: true,
+      szene_kabelbox_33: true,
+      messzettel_41: true,
+      fundbuero_zettel_43: true,
+      auftragszettel_e2: true,
       bestellschein_e3: false,
-      story_uebergang_ecu: false,
-      story_epilog_klassenchat: false
+      story_uebergang_ecu: true,
+      story_epilog_klassenchat: true
     };
 
     function smartSlotImg(baseName, alt, fallbackSvg, ratioClass) {
@@ -8228,18 +8230,21 @@
     const CLUES_31 = {
       c1: {
         short: '1. Akku-Schild',
+        crop: 'scale(2.4) translate(-13.4%, -29.2%)',
         title: 'Antriebsakku-Typenschild (Li-Ion MOD. RR-36)',
         detail: 'Lies die Nennspannung <b>U</b> (in V) und den Energieinhalt <b>E</b> (in Wh) ab und trage die gesuchte Spannung in den Mess-Notizblock ein.',
         svg: '<svg viewBox="0 0 280 120" width="100%" style="max-width:280px;"><rect x="6" y="6" width="268" height="108" rx="10" fill="#E2E8F0" stroke="#18181B" stroke-width="2.5"/><rect x="18" y="16" width="244" height="22" rx="4" fill="#18181B"/><text x="140" y="31" font-size="11" font-weight="900" fill="#FACC15" text-anchor="middle">ANTRIEBSAKKU • MOD. RR-36</text><text x="26" y="64" font-size="13" font-weight="900" fill="#1E3A8A">Nennspannung U: 36 V DC</text><text x="26" y="90" font-size="12" font-weight="800" fill="#334155">Energieinhalt E: 180 Wh</text></svg>'
       },
       c2: {
         short: '2. Booster-Schild',
+        crop: 'scale(2.2) translate(-37.0%, -26.8%)',
         title: 'Booster-Typenschild (BOOST-720)',
         detail: 'Lies die Nennleistung <b>P</b> (in W) vom Heck-Booster ab und trage sie in den Mess-Notizblock ein (Steckplatz F1 fehlt).',
         svg: '<svg viewBox="0 0 280 120" width="100%" style="max-width:280px;"><rect x="6" y="6" width="268" height="108" rx="10" fill="#FEE2E2" stroke="#18181B" stroke-width="2.5"/><rect x="18" y="16" width="244" height="22" rx="4" fill="#DC2626"/><text x="140" y="31" font-size="11" font-weight="900" fill="#FFFFFF" text-anchor="middle">RAKETEN-BOOSTER • BOOST-720</text><text x="26" y="64" font-size="13" font-weight="900" fill="#991B1B">Nennleistung P: 720 W</text><text x="26" y="90" font-size="12" font-weight="800" fill="#334155">Absicherung: F1 (Flachsicherung)</text></svg>'
       },
       c3: {
         short: '3. Kondensator-Aufkleber',
+        crop: 'scale(2.5) translate(-63.5%, -32.8%)',
         title: 'Kondensator-Aufkleber (Zwischenkreis C)',
         detail: 'Merke dir diesen Aufkleber schon für Schritt 3.2: Der Entladewiderstand darf bis <b>P<sub>max</sub> = 18 W</b> bei <b>U = 36 V</b> arbeiten.',
         svg: '<svg viewBox="0 0 280 120" width="100%" style="max-width:280px;"><rect x="6" y="6" width="268" height="108" rx="10" fill="#FEF9C3" stroke="#18181B" stroke-width="2.5"/><rect x="18" y="16" width="244" height="22" rx="4" fill="#18181B"/><text x="140" y="31" font-size="11" font-weight="900" fill="#FEF08A" text-anchor="middle">ZWISCHENKREIS-KONDENSATOR C</text><text x="26" y="64" font-size="13" font-weight="900" fill="#18181B">Ladespannung: 36 V DC</text><text x="26" y="90" font-size="12" font-weight="900" fill="#B45309">Entlade-Limit: P_max = 18 W</text></svg>'
@@ -8331,9 +8336,9 @@
         + '<div class="speech">' + pl('Im Booster-Steuerkasten fehlt die Schmelzsicherung <b>F1</b> – ohne passenden Nennstrom brennt sie sofort durch oder schützt gar nicht! Untersuche alle <b>3 Schilder am Scooter-Heck</b>, trag Spannung <b>U</b> und Leistung <b>P</b> in deinen Mess-Notizblock ein und berechne den Betriebsstrom <b>I</b>.', 'Sicherung F1 fehlt im Steuerkasten. Klicke alle 3 Schilder am Heck an, trage U und P in den Notizblock ein und berechne I.') + '</div>'
         + '<div class="search-scene-wrap" aria-label="Suchbild Booster am Scooter-Heck mit 3 Schildern">'
         + smartSlotImg('szene_booster_31', 'Booster-Suchszene am Scooter-Heck mit Akku-Typenschild, Booster-Typenschild und Kondensator-Aufkleber', szeneBooster31Svg, 'ratio-16-9')
-        + [['c1','Fundort 1: Antriebsakku-Typenschild links','left:6%;top:22%;width:28%;height:32%;'],
-           ['c2','Fundort 2: Booster-Typenschild Mitte','left:36%;top:25%;width:29%;height:31%;'],
-           ['c3','Fundort 3: Kondensator-Aufkleber rechts','left:68%;top:31%;width:26%;height:30%;']].map(([cid, lbl, style]) => {
+        + [['c1','Fundort 1: Antriebsakku-Typenschild links','left:19.5%;top:37.5%;width:18.5%;height:24.5%;'],
+           ['c2','Fundort 2: Booster-Typenschild Mitte','left:40%;top:35%;width:28%;height:26%;'],
+           ['c3','Fundort 3: Kondensator-Aufkleber rechts','left:71%;top:43.5%;width:15%;height:18%;']].map(([cid, lbl, style]) => {
             const found = !!S.sub['3.1_' + cid] || logDone;
             return '<button type="button" class="search-hotspot ' + (found ? 'found' : '') + (activeClue31 === cid ? ' active-loupe' : '') + '" style="' + style + '" aria-label="' + lbl + '" onclick="inspect31Clue(\'' + cid + '\')">'
               + '<span class="search-hotspot-badge">' + (found ? '✓' : '🔍') + '</span>'
@@ -8354,8 +8359,11 @@
             + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">'
             + '<b>🔍 Schild-Inspektion: ' + clue31.title + '</b>'
             + '<button type="button" class="btn" style="padding:0.25rem 0.6rem;font-size:0.75rem;min-height:44px;" onclick="activeClue31=null;render()">Schließen</button></div>'
-            + '<div style="margin:0.35rem auto;">' + clue31.svg + '</div>'
-            + '<div style="margin-top:0.45rem;font-size:0.88rem;">' + clue31.detail + '</div></div>' : '')
+            + '<div class="loupe-crop-stage">'
+            + '<img class="loupe-crop-img" src="bilder/szene_booster_31.jpeg" alt="Lupen-Zoom: ' + clue31.title + '" style="transform:' + clue31.crop + ';" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'flex\';" />'
+            + '<div class="loupe-crop-fb">' + clue31.svg + '</div>'
+            + '</div>'
+            + '<div style="margin-top:0.55rem;font-size:0.88rem;">' + clue31.detail + '</div></div>' : '')
         + '<div class="mess-notizblock ' + (logDone ? 'done' : '') + '">'
         + '<div class="werkstatt-doc-head"><span>📝 Mess-Notizblock • Booster-Daten (2-Felder-Check)</span><span>' + (logDone ? '<b style="color:var(--green);">✓ Übertragen</b>' : '<span style="color:var(--muted);">Pflicht vor Berechnung</span>') + '</span></div>'
         + '<div class="mess-notiz-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">'
