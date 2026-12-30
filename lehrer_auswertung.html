@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
   <title>Lehrer-Auswertung • Raketen-Ronnies Tuning-Werkstatt</title>
   <style>
     :root {
@@ -475,6 +476,7 @@
     }
     @media (max-width: 640px), (pointer: coarse) {
       .btn, .tab-btn { min-height: 44px; }
+      #paste-name { min-height: 44px; }
       .filter-pill {
         min-height: 44px;
         padding: 0.4rem 0.75rem;
@@ -591,7 +593,7 @@
     <section class="panel no-print">
       <div id="dropzone" class="dropzone" onclick="document.getElementById('file-input').click()">
         <h2>📂 Schüler-Diagnosedateien (.json) hierher ziehen</h2>
-        <p>Beliebig viele aus <code>Start.html</code> exportierte <code>ronnie_diagnose*.json</code>-Dateien gleichzeitig per Drag &amp; Drop ablegen oder auswählen. Kompatibel mit v6- und v7-Exporten (v7.4–v7.7, inkl. ECU-Generalprobe, Lösungswege &amp; Debriefing).</p>
+        <p>Beliebig viele aus <code>Start.html</code> exportierte <code>ronnie_diagnose*.json</code>-Dateien gleichzeitig per Drag &amp; Drop ablegen oder auswählen. Kompatibel mit v6- und v7-Exporten (v7.4–v7.7.6, inkl. ECU-Generalprobe, Lösungswege &amp; Debriefing).</p>
         <div class="drop-btns">
           <button type="button" class="btn btn-y">📁 JSON-Dateien auswählen</button>
           <button type="button" class="btn" onclick="event.stopPropagation();togglePaste()">📋 JSON direkt einfügen</button>
@@ -658,8 +660,8 @@
   </main>
 
   <footer>
-    <span>Raketen-Ronnies Tuning-Werkstatt • Lehrer-Auswertetool (FOS 11 Elektrotechnik / Mechatronik) • v7.7</span>
-    <span>100 % Offline • Keine Serverübertragung • Kompatibel mit Start.html v6 bis v7.7 JSON-Export</span>
+    <span>Raketen-Ronnies Tuning-Werkstatt • Lehrer-Auswertetool (FOS 11 Elektrotechnik / Mechatronik) • v7.7.6</span>
+    <span>100 % Offline • Keine Serverübertragung • Kompatibel mit Start.html v6 bis v7.7.6 JSON-Export</span>
   </footer>
 
   <div id="toast" class="toast hidden"></div>
@@ -683,11 +685,11 @@
       { k: '2.1', ch: 'Kap. 2', title: 'Drehmoment & Maßband (25 cm → 160 N)', type: 'story', b: 'b2' },
       { k: '2.2', ch: 'Kap. 2', title: 'Schlüssel-Regal (l_ges = 50 cm)', type: 'story', b: 'b4' },
       { k: '3.1', ch: 'Kap. 3', title: 'Sicherungskasten (36 V / 720 W → 20 A)', type: 'story', b: 'b4' },
-      { k: '3.2', ch: 'Kap. 3', title: '5-Schnipsel-Waage & Entlade-R (72 Ω)', type: 'story', b: 'b4' },
+      { k: '3.2', ch: 'Kap. 3', title: 'Heft-Waage & Entlade-R (72 Ω)', type: 'story', b: 'b4' },
       { k: '3.3', ch: 'Kap. 3', title: '72-V-Sabotagekabel (4× Leistung = 72 W)', type: 'story', b: 'b4' },
       { k: '4.1', ch: 'Kap. 4', title: 'CNC-Formel & Test-Simulator (2b + 2h + 16)', type: 'story', b: 'b5' },
       { k: '4.2', ch: 'Kap. 4', title: 'Dichtungsband Handy (7×15 cm → 60 cm)', type: 'story', b: 'b5' },
-      { k: '4.3', ch: 'Kap. 4', title: 'Fundbüro-Tresor (U = 56 cm → b = 6 cm)', type: 'story', b: 'b5' },
+      { k: '4.3', ch: 'Kap. 4', title: 'Fundbüro-Akte (U = 56 cm → b = 6 cm)', type: 'story', b: 'b5' },
       { k: 'M.1', ch: 'ECU',    title: 'ECU Übersetzungs-Stecker (m = 4·r · K1=4)', type: 'story', isEcu: true, b: 'b1' },
       { k: 'M.2', ch: 'ECU',    title: 'ECU 3-Zellen-BMS (x=10 V, y ok, 0,25 A · K2=10)', type: 'story', isEcu: true, b: 'b7' },
       { k: 'M.3', ch: 'ECU',    title: 'ECU Sensorkabel-Klammern (2a+10, L(5)=20 · K3=20)', type: 'story', isEcu: true, b: 'b5' },
@@ -790,7 +792,9 @@
         transfers: raw.transfers || {},
         challenges: raw.challenges || {},
         debriefing: raw.debriefing || {},
-        kevinFile: Number(raw.kevinFile || 0),
+        kevinFile: typeof raw.kevinFile === 'object' && raw.kevinFile !== null
+          ? Object.keys(raw.kevinFile.solved || {}).length
+          : Number(raw.kevinFile || 0),
         tasks: normTasks
       });
       return label;
@@ -913,13 +917,14 @@
           if (d.selfCheckUsed) selfCheckCnt++;
         });
         const df = s.debriefing || {};
-        if (df.saved || (df.plus && df.plus.length) || df.delta || df.confidence) {
+        const customTxt = df.custom ? String(df.custom).trim() : '';
+        if (df.saved || (df.plus && df.plus.length) || df.delta || df.confidence || customTxt) {
           debriefCnt++;
           if (df.confidence >= 1 && df.confidence <= 4) { confSum += Number(df.confidence); confN++; }
           (df.plus || []).forEach(id => { plusCounts[id] = (plusCounts[id] || 0) + 1; });
           if (df.delta) deltaCounts[df.delta] = (deltaCounts[df.delta] || 0) + 1;
-          if (df.custom && String(df.custom).trim()) {
-            customNotes.push({ name: s.name, text: String(df.custom).trim() });
+          if (customTxt) {
+            customNotes.push({ name: s.name, text: customTxt });
           }
         }
       });
@@ -974,7 +979,7 @@
         + '<div class="kpi-card"><div class="kpi-lbl">Ausgewertete Azubis</div><div class="kpi-val">' + n + '</div><div class="kpi-sub">' + fullStoryCnt + ' von ' + n + ' haben alle 18 Pflicht-Schritte gelöst</div></div>'
         + '<div class="kpi-card"><div class="kpi-lbl">Pflicht-Story &amp; ECU-Probe</div><div class="kpi-val">' + storyPct + ' %</div><div class="kpi-sub">Ø ' + avgStory.toFixed(1) + ' / 18 Pflicht · ECU (M.1–M.4): <b>' + ecuPct + ' %</b></div></div>'
         + '<div class="kpi-card"><div class="kpi-lbl">Extra-Krimis &amp; Challenges</div><div class="kpi-val">' + avgExtra.toFixed(1) + ' / 5</div><div class="kpi-sub">Ø ' + avgCh.toFixed(1) + ' / 6 Werkstatt-Challenges gelöst</div></div>'
-        + '<div class="kpi-card"><div class="kpi-lbl">Selbstkontrolle &amp; Debriefing</div><div class="kpi-val">' + (stMeta.confN ? stMeta.avgConf.toFixed(1) + ' / 4' : '—') + '</div><div class="kpi-sub">Prüf-Profi-Quote: <b>' + profiPct + ' %</b> · Ø Aura: ' + (avgAura > 0 ? '+' : '') + avgAura + ' ⚡</div></div>';
+        + '<div class="kpi-card"><div class="kpi-lbl">Selbstkontrolle &amp; Debriefing</div><div class="kpi-val">' + (stMeta.confN ? stMeta.avgConf.toFixed(1) + ' / 4' : '—') + '</div><div class="kpi-sub">Selbsttest-Bonus-Quote: <b>' + profiPct + ' %</b> · <span style="white-space:nowrap;">Ø Aura: ' + (avgAura > 0 ? '+' : '') + avgAura + ' ⚡</span></div></div>';
     }
 
     function renderBarriers() {
@@ -1225,11 +1230,14 @@
         const kfCnt = Math.max(0, Number(s.kevinFile || 0));
         const kfMax = ((parseFloat(s.version) >= 7.5) || kfCnt > 3) ? 4 : 3;
         const df = s.debriefing || {};
-        const debriefSummary = (df.saved || df.confidence || df.delta)
+        const dfCustom = df.custom ? String(df.custom).trim() : '';
+        const dfPlus = Array.isArray(df.plus) ? df.plus : [];
+        const debriefSummary = (df.saved || df.confidence || df.delta || dfCustom || dfPlus.length)
           ? '<div class="quote-note" style="margin-bottom:0.65rem;">'
             + '<b>📝 Debriefing:</b> Sicherheit <b>' + (df.confidence || '—') + '/4</b>'
+            + (dfPlus.length ? ' • Plus: ' + dfPlus.map(id => esc(PLUS_LABELS[id] || id)).join(', ') : '')
             + (df.delta ? ' • Delta: <i>' + esc(DELTA_LABELS[df.delta] || df.delta) + '</i>' : '')
-            + (df.custom ? ' • Merksatz: „' + esc(df.custom) + '“' : '')
+            + (dfCustom ? ' • Merksatz: „' + esc(dfCustom) + '“' : '')
             + '</div>'
           : '';
 
@@ -1238,6 +1246,8 @@
           + '<span><b>' + esc(s.name) + '</b> <span class="chip">' + esc(s.rank) + '</span>'
           + (s.plainLang ? '<span class="chip chip-b7">Klare Sprache</span>' : '')
           + (s.probeMode === 'autopilot' ? '<span class="chip chip-b2">Autopilot</span>' : '')
+          + (s.safetyDone ? '<span class="chip chip-b3">Hauptschalter ✓</span>' : '')
+          + (s.ecuClues > 0 ? '<span class="chip chip-b2">Indizien: ' + s.ecuClues + '</span>' : '')
           + (s.rr67Bonus ? '<span class="chip chip-b6">RR-67 ★</span>' : '')
           + '</span>'
           + '<span style="display:flex;gap:0.35rem;flex-wrap:wrap;">'
@@ -1356,7 +1366,7 @@
         'Schueler', 'ExportZeit', 'Coins_Rest', 'Coins_Verdient', 'Aura', 'Rang',
         'Klare_Sprache', 'Probefahrt_Modus', 'Challenges_Geloest', 'Debriefing_Sicherheit', 'Debriefing_Delta',
         'Aufgabe', 'Typ', 'Lernbarriere', 'Geloest', 'Versuche', 'Zech_Tipp_Stufe', 'Sekunden',
-        'Loesungsweg', 'Selbstkontrolle_PruefProfi', 'Fehleingaben',
+        'Loesungsweg', 'Selbstkontrolle_SelbsttestBonus', 'Fehleingaben',
         'Impuls_Genutzt', 'Ablese_Fehler'
       ];
       const lines = [header.join(';')];
@@ -1372,7 +1382,7 @@
             s.plainLang ? 'Ja' : 'Nein', s.probeMode, chDone, df.confidence || '', df.delta ? (DELTA_LABELS[df.delta] || df.delta) : '',
             t.k, t.isEcu ? 'ECU-Highlight' : (t.type === 'story' ? 'Pflicht' : 'Extra'), b.name,
             d.solved ? 'Ja' : 'Nein', d.attempts || 0, d.maxHint || 0, d.sec || 0,
-            d.pathUsed ? pathLabel(d.pathUsed) : '', d.selfCheckUsed ? 'Ja' : '',
+            d.pathUsed ? pathLabel(d.pathUsed) : '', t.isEcu ? (d.selfCheckUsed ? 'Ja' : 'Nein') : (d.selfCheckUsed ? 'Ja' : ''),
             (d.wrong || []).join(' | '),
             typeof d.impulseUsed === 'boolean' ? (d.impulseUsed ? 'Ja' : 'Nein') : '',
             typeof d.logErrors === 'number' ? d.logErrors : ''
@@ -1391,7 +1401,7 @@
       a.download = 'klassen_auswertung_ronnie_fos11_v7_7.csv';
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1500);
-      showToast('Excel-CSV v7.7 (23 Aufgaben + ECU + Debriefing) heruntergeladen!');
+      showToast('Excel-CSV v7.7.6 (23 Aufgaben + ECU + Debriefing) heruntergeladen!');
     }
 
     function printClassReport() {
@@ -1430,7 +1440,7 @@
 
       students = [
         {
-          id: 'd01', name: 'EM_01 (Emilio)', version: '7.7', exportedAt: '2026-12-27T08:42:00Z', coins: 67, earnedCoins: 800, aura: 3250, rank: 'Peak-Legende',
+          id: 'd01', name: 'EM_01 (Emilio)', version: '7.7.6', exportedAt: '2026-12-27T08:42:00Z', coins: 67, earnedCoins: 800, aura: 3250, rank: 'Peak-Legende',
           plainLang: false, rr67Bonus: true, safetyDone: true, ecuClues: 8, probeMode: 'arcade', kevinFile: 4,
           transfers: { T1: true, T2: true, T3: true, T4: true, T5: true },
           challenges: { C1: true, C2: true, C3: true, C4: true, C5: true, C6: true },
@@ -1446,7 +1456,7 @@
           }
         },
         {
-          id: 'd02', name: 'LK_02 (Lina)', version: '7.7', exportedAt: '2026-12-27T08:39:00Z', coins: 112, earnedCoins: 755, aura: 2690, rank: 'Peak-Legende',
+          id: 'd02', name: 'LK_02 (Lina)', version: '7.7.6', exportedAt: '2026-12-27T08:39:00Z', coins: 112, earnedCoins: 755, aura: 2690, rank: 'Peak-Legende',
           plainLang: false, probeMode: 'arcade', kevinFile: 4,
           transfers: { T1: true, T2: true, T3: true, T4: true, T5: true },
           challenges: { C1: true, C2: true, C3: true, C4: true, C5: true },
@@ -1462,7 +1472,7 @@
           }
         },
         {
-          id: 'd03', name: 'TS_03 (Tarek)', version: '7.7', exportedAt: '2026-12-27T08:45:00Z', coins: 65, earnedCoins: 295, aura: 890, rank: 'Schrauber-King',
+          id: 'd03', name: 'TS_03 (Tarek)', version: '7.7.6', exportedAt: '2026-12-27T08:45:00Z', coins: 65, earnedCoins: 295, aura: 890, rank: 'Schrauber-King',
           plainLang: true, probeMode: 'autopilot', kevinFile: 1,
           transfers: { T1: true },
           challenges: {},
@@ -1477,7 +1487,7 @@
           }
         },
         {
-          id: 'd04', name: 'MR_04 (Mert)', version: '7.7', exportedAt: '2026-12-27T08:41:00Z', coins: 88, earnedCoins: 545, aura: 1890, rank: 'Meister-Kandidat',
+          id: 'd04', name: 'MR_04 (Mert)', version: '7.7.6', exportedAt: '2026-12-27T08:41:00Z', coins: 88, earnedCoins: 545, aura: 1890, rank: 'Meister-Kandidat',
           plainLang: false, probeMode: 'arcade', kevinFile: 2,
           transfers: { T1: true, T2: true },
           challenges: { C2: true, C4: true },
@@ -1493,7 +1503,7 @@
           }
         },
         {
-          id: 'd05', name: 'JH_05 (Jana)', version: '7.7', exportedAt: '2026-12-27T08:40:00Z', coins: 94, earnedCoins: 645, aura: 2310, rank: 'Meister-Kandidat',
+          id: 'd05', name: 'JH_05 (Jana)', version: '7.7.6', exportedAt: '2026-12-27T08:40:00Z', coins: 94, earnedCoins: 645, aura: 2310, rank: 'Meister-Kandidat',
           plainLang: false, probeMode: 'arcade', kevinFile: 3,
           transfers: { T1: true, T2: true, T3: true },
           challenges: { C1: true, C2: true, C3: true },
@@ -1509,7 +1519,7 @@
           }
         },
         {
-          id: 'd06', name: 'KW_06 (Kevin)', version: '7.7', exportedAt: '2026-12-27T08:44:00Z', coins: 42, earnedCoins: 225, aura: 540, rank: 'Werkstatt-Azubi',
+          id: 'd06', name: 'KW_06 (Kevin)', version: '7.7.6', exportedAt: '2026-12-27T08:44:00Z', coins: 42, earnedCoins: 225, aura: 540, rank: 'Werkstatt-Azubi',
           plainLang: true, probeMode: 'autopilot', kevinFile: 0,
           transfers: {},
           challenges: {},
@@ -1523,7 +1533,7 @@
           }
         },
         {
-          id: 'd07', name: 'AB_07 (Amina)', version: '7.7', exportedAt: '2026-12-27T08:38:00Z', coins: 145, earnedCoins: 760, aura: 2880, rank: 'Peak-Legende',
+          id: 'd07', name: 'AB_07 (Amina)', version: '7.7.6', exportedAt: '2026-12-27T08:38:00Z', coins: 145, earnedCoins: 760, aura: 2880, rank: 'Peak-Legende',
           plainLang: false, probeMode: 'arcade', kevinFile: 4,
           transfers: { T1: true, T2: true, T3: true, T4: true },
           challenges: { C1: true, C2: true, C3: true, C5: true, C6: true },
@@ -1555,7 +1565,7 @@
           }
         },
         {
-          id: 'd09', name: 'SB_09 (Selin)', version: '7.7', exportedAt: '2026-12-27T08:41:00Z', coins: 78, earnedCoins: 590, aura: 2040, rank: 'Meister-Kandidat',
+          id: 'd09', name: 'SB_09 (Selin)', version: '7.7.6', exportedAt: '2026-12-27T08:41:00Z', coins: 78, earnedCoins: 590, aura: 2040, rank: 'Meister-Kandidat',
           plainLang: false, probeMode: 'arcade', kevinFile: 3,
           transfers: { T1: true, T3: true },
           challenges: { C3: true, C4: true, C6: true },
@@ -1571,7 +1581,7 @@
           }
         },
         {
-          id: 'd10', name: 'DP_10 (Dennis)', version: '7.7', exportedAt: '2026-12-27T08:45:00Z', coins: 48, earnedCoins: 370, aura: 1320, rank: 'Schrauber-King',
+          id: 'd10', name: 'DP_10 (Dennis)', version: '7.7.6', exportedAt: '2026-12-27T08:45:00Z', coins: 48, earnedCoins: 370, aura: 1320, rank: 'Schrauber-King',
           plainLang: true, probeMode: 'arcade', kevinFile: 1,
           transfers: {},
           challenges: { C5: true },
@@ -1601,7 +1611,7 @@
           }
         },
         {
-          id: 'd12', name: 'SO_12 (Sofia)', version: '7.7', exportedAt: '2026-12-27T08:40:00Z', coins: 82, earnedCoins: 635, aura: 2290, rank: 'Meister-Kandidat',
+          id: 'd12', name: 'SO_12 (Sofia)', version: '7.7.6', exportedAt: '2026-12-27T08:40:00Z', coins: 82, earnedCoins: 635, aura: 2290, rank: 'Meister-Kandidat',
           plainLang: false, probeMode: 'arcade', kevinFile: 4,
           transfers: { T1: true, T2: true, T4: true, T5: true },
           challenges: { C1: true, C2: true, C3: true, C4: true },
@@ -1620,7 +1630,7 @@
       barrierFilter = 'all';
       typeFilter = 'all';
       renderAll();
-      showToast('Demo-Klassensatz (12 Azubis · v7.7 + Alt-Exporte · 23 Aufgaben) geladen!');
+      showToast('Demo-Klassensatz (12 Azubis · v7.7.6 + Alt-Exporte · 23 Aufgaben) geladen!');
     }
   </script>
 </body>

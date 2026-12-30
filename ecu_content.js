@@ -350,8 +350,8 @@ window.ECU_CONTENT = {
         "plain": "Fehler E04: Meister-Sperre aktiv"
       },
       "symptomText": {
-        "normal": "Nur noch 100 Meter bis zur grün-weißen Ziellinie! Da greift Ronnies eingebauter Sicherheits-Schutz vor Vollgas: Die ECU regelt ruhig herunter und meldet „MEISTER-SPERRE AKTIV – Prüfcode + Formel-Check + Last-Vorhersage abschließen, um volle Leistung freizugeben.“",
-        "plain": "Kurz vor dem Ziel bei 2.000 Metern regelt Ronnies Sicherheits-Sperre den Roller herunter. Schließe Code, Formel-Check und Last-Frage ab, um volle Leistung freizugeben."
+        "normal": "Direkt am Zieltor! Da greift Ronnies eingebauter Sicherheits-Schutz vor Vollgas: Die ECU regelt ruhig herunter und meldet „MEISTER-SPERRE AKTIV – Prüfcode + Formel-Check + Last-Vorhersage abschließen, um volle Leistung freizugeben.“",
+        "plain": "Direkt am Zieltor regelt Ronnies Sicherheits-Sperre den Roller herunter. Schließe Code, Formel-Check und Last-Frage ab, um volle Leistung freizugeben."
       },
       "breakdownFx": {
         "smoke": "none_lock",
@@ -523,7 +523,7 @@ window.ECU_CONTENT = {
               },
               "feedbackWrong": {
                 "normal": "Schau nochmal aufs Typenschild: Wer schafft in derselben Zeit mehr Umdrehungen – Rad oder Motor?",
-                "plain": "Prüfe nochmal das Typenschild: Der Motor dreht 4-mal, das Rad nur 1-mal."
+                "plain": "Schau noch einmal auf das Typenschild: Dreht sich das Rad oder der Motor öfter?"
               }
             },
             {
@@ -883,9 +883,17 @@ window.ECU_CONTENT = {
           "normal": "<b>OBD E02 (Richtung vertauscht!):</b> Von der kleinen Einheit (mA) zur größeren Einheit (A) wird die Zahl kleiner – also <b>teilen</b> durch 1.000, nicht malnehmen!",
           "plain": "<b>Fehler E02:</b> Du hast mit 1.000 malgenommen. Von mA nach A musst du durch 1.000 teilen."
         },
+        "m2_iPending": {
+          "normal": "<b>OBD E02:</b> Trage zuerst den umgerechneten Stromwert in Ampere (A) ein.",
+          "plain": "<b>Fehler E02:</b> Trage zuerst den umgerechneten Stromwert in Ampere (A) ein."
+        },
+        "m2_i25_ten": {
+          "normal": "<b>OBD E02 (Stellenwert-Check!):</b> Da hast du durch 10 geteilt – das „m“ (milli) bedeutet aber Tausendstel (<code>: 1.000</code>). Mach die Gegenprobe mit <code>· 1.000</code>!",
+          "plain": "<b>Fehler E02:</b> Du hast durch 10 geteilt. Für <code>mA → A</code> musst du durch <b>1.000</b> teilen. Prüfe rückwärts mit <code>· 1.000</code>."
+        },
         "m2_iOther": {
-          "normal": "<b>OBD E02:</b> Rechne mit der Einheiten-Regel <code>mA : 1.000 = A</code> und prüfe rückwärts, ob dein Wert mal 1.000 wieder 250 mA ergibt.",
-          "plain": "<b>Fehler E02:</b> Teile 250 durch 1.000 und prüfe mit der Gegenprobe (mal 1.000)."
+          "normal": "<b>OBD E02:</b> Schau noch einmal auf den Strom-Aufkleber und rechne mit der Regel <code>mA → A</code> (<code>: 1.000</code>). Prüfe deinen Wert danach rückwärts mit der Gegenprobe (<code>· 1.000</code>).",
+          "plain": "<b>Fehler E02:</b> Lies den Wert auf dem Strom-Aufkleber ab, rechne mit <code>mA → A</code> (<code>: 1.000</code>) und prüfe rückwärts mit <code>· 1.000</code>."
         }
       },
       "hints": [
@@ -1169,8 +1177,8 @@ window.ECU_CONTENT = {
           "plain": "<b>Fehler E03:</b> Das ist noch nicht das richtige Paar. Prüfe alle 4 Bausteine einzeln mit dem Distributivgesetz (1. Klammer) und der Minus-Klammer-Regel (2. Klammer)."
         },
         "m3_2a_m2": {
-          "normal": "<b>OBD E03 (Beide Klammer-Fallen!):</b> Das entspricht noch Kevins altem Term! Prüfe im Live-Einsetz-Tester mit einer eigenen Probezahl (z. B. <b>a = 5</b>): Liefert dein Term dasselbe Ergebnis wie der Originalterm? Prüfe beide Klammern genau!",
-          "plain": "<b>Fehler E03:</b> Teste deinen Term im Einsetz-Tester (z. B. mit <b>a = 5</b>). Das Ergebnis passt nicht zum Originalterm. Überprüfe beide Klammern."
+          "normal": "<b>OBD E03 (Beide Klammer-Fallen!):</b> Das entspricht noch Kevins altem Term! Prüfe im Live-Einsetz-Tester mit einer eigenen Probezahl (z. B. <b>a = 3</b>): Liefert dein Term dasselbe Ergebnis wie der Originalterm? Prüfe beide Klammern genau!",
+          "plain": "<b>Fehler E03:</b> Teste deinen Term im Einsetz-Tester (z. B. mit <b>a = 3</b>). Das Ergebnis passt nicht zum Originalterm. Überprüfe beide Klammern."
         },
         "m3_2a_p2": {
           "normal": "<b>OBD E03 (Erste Klammer top, zweite Klammer hakt!):</b> Die erste Klammer hast du sauber ausmultipliziert! Schau jetzt auf das Minus direkt vor der zweiten Klammer: Was passiert mit einem Minuszeichen innerhalb einer Minus-Klammer? Prüfe danach mit dem Einsetz-Tester.",
@@ -1189,16 +1197,16 @@ window.ECU_CONTENT = {
           "plain": "<b>Fehler E03:</b> Vergleiche deinen Term im Einsetz-Tester mit dem Originalterm (z. B. für <b>a = 1</b> und <b>a = 4</b>)."
         },
         "m3_gek35": {
-          "normal": "<b>OBD E03 (Kleb-Falle bei Zahl + Variable!):</b> Achtung – zwischen Zahl und Buchstabe steht ein unsichtbares <b>Malzeichen</b> (Beispiel: <code>3x</code> bei <code>x = 4</code> ist <code>3 · 4 = 12</code>, nicht <code>34</code>!). Prüfe dein Einsetzen für <b>a = 5</b> nochmal.",
-          "plain": "<b>Fehler E03:</b> Zwischen Zahl und Buchstabe steht immer ein <b>Malzeichen</b> (Beispiel: <code>3x</code> für <code>x = 4</code> ist <code>3 · 4 = 12</code>, nicht <code>34</code>). Rechne nochmal für <b>a = 5</b>."
+          "normal": "<b>OBD E03 (Kleb-Falle bei Zahl + Variable!):</b> Achtung – zwischen Zahl und Buchstabe steht ein unsichtbares <b>Malzeichen</b> (Beispiel: <code>3x</code> bei <code>x = 4</code> ist <code>3 · 4 = 12</code>, nicht <code>34</code>!). Prüfe dein Einsetzen für das <b>Rahmenmaß a aus dem Handbuch</b> nochmal.",
+          "plain": "<b>Fehler E03:</b> Zwischen Zahl und Buchstabe steht immer ein <b>Malzeichen</b> (Beispiel: <code>3x</code> für <code>x = 4</code> ist <code>3 · 4 = 12</code>, nicht <code>34</code>). Rechne nochmal mit dem <b>Rahmenmaß a aus dem Handbuch</b>."
         },
         "m3_lenShort": {
-          "normal": "<b>OBD E03:</b> Prüfe deinen Rechenweg: Hast du <b>a = 5</b> wirklich in deinen <b>korrigierten</b> Term aus Schritt 2 eingesetzt und Punkt-vor-Strich beachtet?",
-          "plain": "<b>Fehler E03:</b> Setze <b>a = 5</b> in deinen richtigen Term aus Schritt 2 ein. Rechne erst Mal, dann Plus."
+          "normal": "<b>OBD E03:</b> Prüfe deinen Rechenweg: Hast du das Rahmenmaß <b>a</b> aus der Handbuch-Skizze wirklich in deinen <b>korrigierten</b> Term aus Schritt 2 eingesetzt und Punkt-vor-Strich beachtet?",
+          "plain": "<b>Fehler E03:</b> Setze das Rahmenmaß <b>a</b> aus der Handbuch-Skizze in deinen richtigen Term aus Schritt 2 ein. Rechne erst Mal, dann Plus."
         },
         "m3_lenOther": {
-          "normal": "<b>OBD E03:</b> Kontrolliere Schritt für Schritt: Erst den Faktor mit <b>a = 5</b> multiplizieren, dann die hintere Zahl addieren – und vergleiche zur Sicherheit mit dem Originalterm!",
-          "plain": "<b>Fehler E03:</b> Rechne in deinem Term aus Schritt 2 zuerst die Mal-Aufgabe für <b>a = 5</b> und addiere danach die hintere Zahl."
+          "normal": "<b>OBD E03:</b> Kontrolliere Schritt für Schritt: Erst den Faktor mit dem <b>Rahmenmaß a aus dem Handbuch</b> multiplizieren, dann die hintere Zahl addieren – und vergleiche zur Sicherheit mit dem Originalterm!",
+          "plain": "<b>Fehler E03:</b> Rechne in deinem Term aus Schritt 2 zuerst die Mal-Aufgabe mit dem <b>Rahmenmaß a aus dem Handbuch</b> und addiere danach die hintere Zahl."
         }
       },
       "hints": [
@@ -1623,8 +1631,8 @@ window.ECU_CONTENT = {
           "plain": "Funkspruch: „Stopp bei 1.500 m (Fehler E03). Öffne die Fehlermeldung.“"
         },
         "M.4": {
-          "normal": "📻 Ronnie funkt: „Hundert Meter vorm Tor abgeriegelt! Jetzt nur noch die Meister-Sperre (OBD E04) knacken!“",
-          "plain": "Funkspruch: „Stopp kurz vor 2.000 m (Fehler E04). Öffne das letzte Schloss.“"
+          "normal": "📻 Ronnie funkt: „Direkt am Zieltor abgeriegelt! Jetzt nur noch die Meister-Sperre (OBD E04) knacken!“",
+          "plain": "Funkspruch: „Stopp direkt am Zieltor (Fehler E04). Öffne das letzte Schloss.“"
         }
       },
       "autopilotActive": {

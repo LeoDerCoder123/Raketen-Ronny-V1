@@ -413,6 +413,11 @@
   box-shadow: 1px 1px 0 var(--ink);
   background: #FDE047;
 }
+#ecu-duck-btn {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
 
 /* Strikt getrennte Kollisionsmeldung (KEIN Rechenfehler!) */
 .ecu-collision-banner {
@@ -1273,6 +1278,7 @@
   .ecu-clue-card, .ecu-sector-pill { min-height: 44px; }
   .ecu-gloss-details summary { min-height: 44px; display: flex; align-items: center; }
   .ecu-jump-btn, #ecu-duck-btn { min-height: 44px; }
+  .ecu-term-builder input { min-height: 44px; }
 }
 
 /* --------------------------------------------------------------------------

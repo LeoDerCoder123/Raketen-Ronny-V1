@@ -343,27 +343,19 @@
     if (!st.ecu.drafts['M.1']) st.ecu.drafts['M.1'] = { pick: '', crankR: 0, q1: '', q2: '', selfTestRan: false };
     if (!st.ecu.drafts['M.2']) st.ecu.drafts['M.2'] = { xRaw: '', xSolved: false, yPick: '', iRaw: '', sliderX: 7, sliderMoved: false, strukPick: '' };
     if (!st.ecu.drafts['M.3']) st.ecu.drafts['M.3'] = { spots: [], spotSolved: false, coefA: '', sign: '+', constAbs: '', termSolved: false, lenRaw: '', evalMoved: false, strukPick: '' };
-    if (!st.ecu.drafts['M.4']) st.ecu.drafts['M.4'] = { pin: ['', '', ''], pinSolved: false, cards: [], cardsSolved: false, dynPick: '', strukPick: '' };
+    if (!st.ecu.drafts['M.4']) st.ecu.drafts['M.4'] = { pin: ['', '', ''], pinSolved: false, cards: [], cardsSolved: false, dynPick: '', strukPick: '', testedCards: [] };
     if (typeof st.ecu.drafts['M.2'].sliderMoved !== 'boolean') st.ecu.drafts['M.2'].sliderMoved = false;
     if (typeof st.ecu.drafts['M.2'].strukPick !== 'string') st.ecu.drafts['M.2'].strukPick = '';
     if (typeof st.ecu.drafts['M.3'].evalMoved !== 'boolean') st.ecu.drafts['M.3'].evalMoved = false;
     if (typeof st.ecu.drafts['M.3'].strukPick !== 'string') st.ecu.drafts['M.3'].strukPick = '';
     if (typeof st.ecu.drafts['M.4'].strukPick !== 'string') st.ecu.drafts['M.4'].strukPick = '';
+    if (!Array.isArray(st.ecu.drafts['M.4'].testedCards)) st.ecu.drafts['M.4'].testedCards = [];
     if (!st.ecu.faultTriggered || typeof st.ecu.faultTriggered !== 'object') {
       st.ecu.faultTriggered = {};
     }
     ECU_KEYS.forEach(mid => {
-      const prefix = mid.toLowerCase().replace('.', '') + '_';
-      const hasClue = Object.keys(st.ecu.clues || {}).some(cid => cid.startsWith(prefix) && st.ecu.clues[cid]);
       const att = (st.diag && st.diag[mid] && Number(st.diag[mid].attempts || 0)) || 0;
-      const dr = st.ecu.drafts[mid];
-      const hasDraft = !!(dr && (
-        (mid === 'M.1' && (dr.pick || dr.crankR > 0 || dr.q1 || dr.q2 || dr.selfTestRan)) ||
-        (mid === 'M.2' && (dr.xRaw || dr.xSolved || dr.yPick || dr.iRaw || dr.sliderMoved || dr.strukPick)) ||
-        (mid === 'M.3' && ((dr.spots && dr.spots.length) || dr.spotSolved || dr.coefA || dr.constAbs || dr.termSolved || dr.lenRaw || dr.evalMoved || dr.strukPick)) ||
-        (mid === 'M.4' && ((dr.pin && dr.pin.some(Boolean)) || dr.pinSolved || (dr.cards && dr.cards.length) || dr.cardsSolved || dr.dynPick || dr.strukPick))
-      ));
-      st.ecu.faultTriggered[mid] = !!(st.ecu.faultTriggered[mid] || st.done[mid] || att > 0 || hasClue || hasDraft);
+      st.ecu.faultTriggered[mid] = !!(st.ecu.faultTriggered[mid] || st.done[mid] || att > 0);
       if (st.diag && st.diag[mid] && typeof st.diag[mid] === 'object') {
         if (typeof st.diag[mid].impulseUsed !== 'boolean') st.diag[mid].impulseUsed = false;
         if (typeof st.diag[mid].logErrors !== 'number') st.diag[mid].logErrors = 0;
@@ -581,7 +573,7 @@
       if (iUnitErr) return { ok: false, errorKey: 'm2_iUnit', obdHtml: '<b>OBD E02 (Einheit!):</b> ' + iUnitErr };
       const iVal = safeParseNum(rawI);
       if (Number.isNaN(iVal)) {
-        return { ok: false, errorKey: 'm2_iOther', obdHtml: txt(fb.m2_iOther) };
+        return { ok: false, errorKey: 'm2_iPending', obdHtml: txt(fb.m2_iPending) };
       }
       if (Math.abs(iVal - 0.25) <= 0.005) {
         if (doLog) safeLogAttempt('M.2', true);
@@ -590,6 +582,7 @@
       if (doLog) safeLogAttempt('M.2', false, 'I=' + rawI);
       let ekI = 'm2_iOther';
       if (Math.abs(iVal - 250) <= 0.5) ekI = 'm2_i250';
+      else if (Math.abs(iVal - 25) <= 0.2) ekI = 'm2_i25_ten';
       else if (Math.abs(iVal - 2.5) <= 0.05) ekI = 'm2_i25';
       else if (Math.abs(iVal - 0.025) <= 0.003) ekI = 'm2_i0025';
       else if (iVal >= 1000) ekI = 'm2_iHuge';
@@ -599,6 +592,15 @@
     if (mid === 'M.3') {
       let spotOk = !!dr.spotSolved;
       if (!spotOk) {
+        if (isEcuCooldownActive('m3-spots')) {
+          return {
+            ok: false,
+            errorKey: 'm3_spotCooldown',
+            obdHtml: st.plainLang
+              ? '<b>Kurze Nachdenkpause:</b> Prüfe die 4 Programmzeilen in Ruhe und probiere es gleich noch einmal.'
+              : '<b>OBD E03 (Kurze Nachdenkpause):</b> Prüfe beide Klammern in Ruhe weiter – gleich kannst du wieder testen.'
+          };
+        }
         const sp = dr.spots || [];
         if (sp.length === 0 && !dr.coefA && !dr.constAbs) {
           return { ok: false, empty: true, obdHtml: txt(content.sectors[2].symptomText) };
@@ -693,6 +695,15 @@
 
       let cardsOk = !!dr.cardsSolved;
       if (!cardsOk) {
+        if (isEcuCooldownActive('m4-cards')) {
+          return {
+            ok: false,
+            errorKey: 'm4_cardsCooldown',
+            obdHtml: st.plainLang
+              ? '<b>Kurze Nachdenkpause:</b> Vergleiche die 6 Formelkarten in Ruhe und prüfe es gleich noch einmal.'
+              : '<b>OBD E04 (Kurze Nachdenkpause):</b> Prüfe die Formelkarten in Ruhe weiter – gleich kannst du wieder testen.'
+          };
+        }
         const picked = dr.cards || [];
         if (picked.length !== 3) {
           return { ok: false, errorKey: 'm4_cardCount', obdHtml: txt(fb.m4_cardCount) };
@@ -933,7 +944,7 @@
           ? '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-top:0.55rem;flex-wrap:wrap;">'
             + '<span style="font-size:0.78rem;font-weight:700;color:var(--muted);">Tipp: <code>Escape</code> schließt das Fenster · <b>RONNIE STRONG</b> = Turbo-Schild!</span>'
             + '<div style="display:flex;gap:0.45rem;">'
-            + '<button type="button" id="ecu-duck-btn" class="btn btn-b" onpointerdown="ECUHighlight.setDuck(true)" onpointerup="ECUHighlight.setDuck(false)" onpointerleave="ECUHighlight.setDuck(false)">⬇️ Ducken (S)</button>'
+            + '<button type="button" id="ecu-duck-btn" class="btn btn-b" onpointerdown="ECUHighlight.setDuck(true)" onpointerup="ECUHighlight.setDuck(false)" onpointerleave="ECUHighlight.setDuck(false)" onpointercancel="ECUHighlight.setDuck(false)">⬇️ Ducken (S)</button>'
             + '<button type="button" id="ecu-jump-btn" class="ecu-jump-btn" onpointerdown="ECUHighlight.jump()">⬆️ Springen (Space)</button>'
             + '</div></div>'
           : '')
@@ -944,6 +955,9 @@
   function pauseDriveIfActive() {
     if (driveModalOpen && drive.running && !drivePaused) {
       drivePaused = true;
+      ecuDriveKeys.left = false;
+      ecuDriveKeys.right = false;
+      ecuDriveKeys.down = false;
       if (ecuRaf) { cancelAnimationFrame(ecuRaf); ecuRaf = null; }
       renderDriveModal();
       drawTestDriveCanvas(driveModalResult === 'breakdown');
@@ -966,8 +980,21 @@
   }
 
   function startTestDrive(fromModuleSubmit) {
+    if (!all4ChaptersDone() && !isPresenterOpen()) return;
     const st = ensureEcuState();
     if (!st) return;
+    const alreadyCompletePre = ecuAllDone();
+    const firstOpenPre = firstUnsolvedModule();
+    if (!alreadyCompletePre && fromModuleSubmit) {
+      if (firstOpenPre === 'M.3' && !st.ecu.drafts['M.3'].spotSolved && isEcuCooldownActive('m3-spots')) {
+        safeToast('⏳ Kurze Nachdenkpause – prüfe die 2 Fehlerstellen noch einen Moment in Ruhe.');
+        return;
+      }
+      if (firstOpenPre === 'M.4' && st.ecu.drafts['M.4'].pinSolved && !st.ecu.drafts['M.4'].cardsSolved && isEcuCooldownActive('m4-cards')) {
+        safeToast('⏳ Kurze Nachdenkpause – prüfe die Formelkarten noch einen Moment in Ruhe.');
+        return;
+      }
+    }
     stopTestDrive();
     collisionState = null;
     lastCheckpointMsg = '';
@@ -2617,7 +2644,7 @@
       + '<div class="ecu-socket-body">'
       + '<div class="ecu-socket-info">'
       + '<span class="ecu-socket-led" style="background:' + (done ? '#22C55E' : selPlug ? '#FACC15' : '#94A3B8') + ';"></span>'
-      + '<span>' + (done ? 'ECU-BUCHSE · VERKLEMMT &amp; OK' : selPlug ? ('ECU-BUCHSE · STECKER ' + selPlug.id + ' EINGESTECKT') : 'ECU-BUCHSE · LEER') + '</span>'
+      + '<span>' + (done ? 'ECU-BUCHSE · VERRIEGELT &amp; OK' : selPlug ? ('ECU-BUCHSE · STECKER ' + selPlug.id + ' EINGESTECKT') : 'ECU-BUCHSE · LEER') + '</span>'
       + '</div>'
       + '<div class="ecu-socket-slot">'
       + '<div class="ecu-socket-pins"><span></span><span></span></div>'
@@ -2981,9 +3008,9 @@
         + '<div style="font-weight:800;font-size:0.88rem;"><b>(c)</b> ' + txt(mod.dynQuestion.prompt) + '</div>'
         + '<div class="choice-grid">'
         + mod.dynQuestion.options.map(o => '<button type="button" class="choice' + (dr.dynPick === o.id ? ' sel' : '') + (done && o.correct ? ' ok' : '') + '" ' + (done ? 'disabled' : '') + ' onclick="ECUHighlight.m4PickDyn(\'' + o.id + '\')">' + escHtml(txt(o.label)) + '</button>').join('')
-        + '</div>';
+        + '</div></div>';
     } else {
-      h += '<div class="ecu-locked-substep">🔒 Teil (c) zum Lastregler schaltet sich direkt frei, sobald du alle 3 äquivalenten Formelkarten in Teil (b) gefunden hast.</div><div>';
+      h += '<div class="ecu-locked-substep">🔒 Teil (c) zum Lastregler schaltet sich direkt frei, sobald du alle 3 äquivalenten Formelkarten in Teil (b) gefunden hast.</div>';
     }
 
     if (done) {
@@ -2995,7 +3022,7 @@
         + '</div>';
     }
 
-    h += '</div></div></div>';
+    h += '</div></div>';
     return h;
   }
 
@@ -3113,6 +3140,8 @@
     const content = C();
     const def = content && content.challenges.list.find(x => x.id === 'C1');
     if (!st || !def) return { ok: false, msg: '' };
+    if (!st.owned || !st.owned.wagen) return { ok: false, msg: '' };
+    if (window.RetryLock && window.RetryLock.getRemaining('c1_wagen') > 0) return { ok: false, msg: '' };
     const valStr = typeof fmtOhm === 'function' ? fmtOhm(ohmVal) : (ohmVal + ' Ω');
     if (st.challenges.C1) {
       return { ok: true, msg: '✓ Challenge C1 (Farbcode-Meister) ist bereits abgeschlossen!' };
@@ -3159,6 +3188,7 @@
     const content = C();
     const def = content && content.challenges.list.find(x => x.id === 'C4');
     if (!st || !def || !def.fridgeQuestion) return;
+    if (!st.owned || !st.owned.fridge || !(st.fridgeCheck && st.fridgeCheck.noteSeen)) return;
     if (window.RetryLock && window.RetryLock.getRemaining('c4_fridge') > 0) return;
     const optId = fridgeDraft;
     if (!optId) { safeToast('Wähle erst eine Antwort aus!'); return; }
@@ -3229,6 +3259,7 @@
   function recordWrenchTenHit() {
     const st = ensureEcuState();
     if (!st) return;
+    if (!st.owned || !st.owned.tools) return;
     st.cumStats.wrenchTens = (st.cumStats.wrenchTens || 0) + 1;
     safeSave();
     if (st.cumStats.wrenchTens >= 12 && !st.challenges.C5) {
@@ -3239,6 +3270,7 @@
   function recordRadarPoints(pts) {
     const st = ensureEcuState();
     if (!st) return;
+    if (!st.owned || !st.owned.radar) return;
     const gain = Math.max(0, Math.round(Number(pts || 0)));
     if (gain <= 0) return;
     st.cumStats.radarPts = (st.cumStats.radarPts || 0) + gain;
@@ -3421,6 +3453,7 @@
     hasAffordableUnlockedItem: hasAffordableUnlockedItem,
 
     open: function (optModId) {
+      if (!all4ChaptersDone() && !isPresenterOpen()) { safeToast('Löse zuerst alle 4 Systeme in der Garage!'); return; }
       const st = ensureEcuState();
       if (!st) return;
       syncEcuHints();
@@ -3485,11 +3518,14 @@
       renderEcuIntoActiveHost();
     },
     structCheck: function (mid) {
+      if (!all4ChaptersDone() && !isPresenterOpen()) return;
+      if (isEcuCooldownActive('struk-' + mid)) return;
       const st = ensureEcuState();
+      if (!st || (!isModuleFaultUnlocked(st, mid) && !isPresenterOpen())) return;
       const content = C();
       const mod = content && content.modules && content.modules[mid];
       const q = mod && mod.paths && mod.paths.struktur && mod.paths.struktur.checkQ;
-      if (!st || !q) return;
+      if (!q) return;
       const cid = strukDraft[mid];
       if (!cid) { safeToast('Wähle erst eine Antwort aus!'); return; }
       recordPathUse(mid, 'struktur');
@@ -3501,6 +3537,7 @@
         safeSave();
         renderEcuIntoActiveHost();
       } else {
+        strukDraft[mid] = '';
         safePlay('err');
         safeSave();
         renderEcuIntoActiveHost();
@@ -3589,6 +3626,7 @@
       safeSave();
       safePlay('click');
       if (typeof render === 'function') render();
+      if (typeof renderDrawer === 'function' && typeof activeDrawer !== 'undefined' && activeDrawer) renderDrawer();
     },
 
     setProbeMode: function (mode) {
@@ -3615,6 +3653,7 @@
     },
 
     toggleAutopilotOverride: function () {
+      if (!isPresenterOpen()) return;
       const st = ensureEcuState();
       if (!st) return;
       st.ecu.autopilotOverride = !st.ecu.autopilotOverride;
@@ -3810,6 +3849,7 @@
     startDrive: startTestDrive,
     retryDrive: function () { startTestDrive(pendingSubmit); },
     submitDirect: function () {
+      if (!isPresenterOpen()) return;
       const st = ensureEcuState();
       if (!st) return;
       stopTestDrive();
@@ -3858,12 +3898,12 @@
 
     // --- M.1 Handler ---
     m1Pick: function (optId) {
+      if (!all4ChaptersDone() && !isPresenterOpen()) return;
       const st = ensureEcuState();
-      if (!st) return;
+      if (!st || (!isModuleFaultUnlocked(st, 'M.1') && !isPresenterOpen())) return;
       st.ecu.drafts['M.1'].pick = optId;
       st.ecu.drafts['M.1'].selfTestRan = false;
       m1PlugAnim = true;
-      obdState = null;
       safeSave();
       safePlay('click');
       renderEcuIntoActiveHost();
@@ -3881,17 +3921,18 @@
     m1SelfCheck: function () {
       const st = ensureEcuState();
       if (!st) return;
-      if (!st.ecu.drafts['M.1'].pick) {
+      const dr = st.ecu.drafts['M.1'];
+      if (!dr.pick) {
         safeToast('Wähle unten zuerst einen Codier-Stecker zum Testen!');
         return;
       }
-      recordPathUse('M.1', 'probier');
-      // Kurbel mindestens auf r = 2 drehen, damit die Tabelle die Vergleichszeile zeigt
-      if ((st.ecu.drafts['M.1'].crankR || 0) < 2) {
-        st.ecu.drafts['M.1'].crankR = 2;
+      if (Number(dr.crankR || 0) < 2) {
+        safeToast('Dreh die Handkurbel zuerst mindestens bis r = 2, um deinen Stecker selbst zu vergleichen!');
+        return;
       }
+      recordPathUse('M.1', 'probier');
       markSelfCheckUsed('M.1');
-      st.ecu.drafts['M.1'].selfTestRan = true;
+      dr.selfTestRan = true;
       safeSave();
       safePlay('relay');
       renderEcuIntoActiveHost();
@@ -3902,11 +3943,14 @@
       renderEcuIntoActiveHost();
     },
     m1Struk: function (qid) {
+      if (!all4ChaptersDone() && !isPresenterOpen()) return;
+      if (isEcuCooldownActive('m1s-' + qid)) return;
       const st = ensureEcuState();
+      if (!st || (!isModuleFaultUnlocked(st, 'M.1') && !isPresenterOpen())) return;
       const content = C();
       const mod = content && content.modules && content.modules['M.1'];
       const q = mod && mod.paths && mod.paths.struktur && mod.paths.struktur.questions && mod.paths.struktur.questions.find(x => x.id === qid);
-      if (!st || !q) return;
+      if (!q) return;
       const cid = m1StrukDraft[qid];
       if (!cid) { safeToast('Wähle erst eine Antwort aus!'); return; }
       recordPathUse('M.1', 'struktur');
@@ -3920,6 +3964,7 @@
         safeSave();
         renderEcuIntoActiveHost();
       } else {
+        m1StrukDraft[qid] = '';
         safePlay('err');
         safeSave();
         renderEcuIntoActiveHost();
@@ -3949,9 +3994,9 @@
         safeToast('Beweg den Schieberegler zuerst, um deinen Wert zu testen!');
         return;
       }
-      markSelfCheckUsed('M.2');
       const sum = sx * 3 + 6;
       if (sum === 36) {
+        markSelfCheckUsed('M.2');
         m2ScaleFb = { cls: 'is-true', text: '✓ Gegenprobe passt: ' + sx + ' + ' + sx + ' + ' + sx + ' + 6 = 36 V (exakt im Ziel! Trage diesen Wert jetzt in Teil (a) ein.)' };
         safePlay('ok');
       } else if (sum < 36) {
@@ -3969,14 +4014,16 @@
       }
     },
     m2Input: function (field, val) {
+      if (!all4ChaptersDone() && !isPresenterOpen()) return;
       const st = ensureEcuState();
-      if (!st) return;
+      if (!st || (!isModuleFaultUnlocked(st, 'M.2') && !isPresenterOpen())) return;
       st.ecu.drafts['M.2'][field] = val;
       safeSave();
     },
     m2CheckPartA: function () {
+      if (!all4ChaptersDone() && !isPresenterOpen()) return;
       const st = ensureEcuState();
-      if (!st) return;
+      if (!st || (!isModuleFaultUnlocked(st, 'M.2') && !isPresenterOpen())) return;
       const dr = st.ecu.drafts['M.2'];
       const res = evaluateModule('M.2', true, false);
       if (dr.xSolved) {
@@ -3995,8 +4042,10 @@
       renderEcuIntoActiveHost();
     },
     m2CheckPartB: function () {
+      if (!all4ChaptersDone() && !isPresenterOpen()) return;
+      if (isEcuCooldownActive('m2b')) return;
       const st = ensureEcuState();
-      if (!st) return;
+      if (!st || (!isModuleFaultUnlocked(st, 'M.2') && !isPresenterOpen())) return;
       const optId = m2YDraft;
       if (!optId) { safeToast('Wähle erst eine Antwort für Teil (b) aus!'); return; }
       if (optId === 'yes') {
@@ -4008,6 +4057,7 @@
         safeSave();
         renderEcuIntoActiveHost();
       } else {
+        m2YDraft = '';
         const content = C();
         safeLogAttempt('M.2', false, 'y=' + optId);
         safePlay('err');
@@ -4031,8 +4081,8 @@
       if (!st) return;
       const dr = st.ecu.drafts['M.3'];
       const hasTerm = String(dr.coefA || '').trim() !== '' && String(dr.constAbs || '').trim() !== '';
-      if (!hasTerm && !dr.evalMoved) {
-        safeToast('Gib zuerst deinen eigenen Term in (2) ein oder ändere die Probezahl a!');
+      if (!hasTerm) {
+        safeToast('Gib zuerst deinen eigenen Term in Schritt (2) ein, um ihn mit dem Originalterm zu vergleichen!');
         return;
       }
       recordPathUse('M.3', 'probier');
@@ -4041,8 +4091,10 @@
       renderEcuIntoActiveHost();
     },
     m3ToggleSpot: function (cid) {
+      if (!all4ChaptersDone() && !isPresenterOpen()) return;
+      if (isEcuCooldownActive('m3-spots')) return;
       const st = ensureEcuState();
-      if (!st) return;
+      if (!st || (!isModuleFaultUnlocked(st, 'M.3') && !isPresenterOpen())) return;
       const sp = st.ecu.drafts['M.3'].spots || [];
       if (sp.includes(cid)) {
         st.ecu.drafts['M.3'].spots = sp.filter(x => x !== cid);
@@ -4055,12 +4107,17 @@
       renderEcuIntoActiveHost();
     },
     m3CheckSpots: function () {
+      if (!all4ChaptersDone() && !isPresenterOpen()) return;
       const st = ensureEcuState();
-      if (!st) return;
+      if (!st || (!isModuleFaultUnlocked(st, 'M.3') && !isPresenterOpen())) return;
       if (isEcuCooldownActive('m3-spots')) return;
       const dr = st.ecu.drafts['M.3'];
       const sp = dr.spots || [];
-      if (sp.length === 2 && sp.includes('c2') && sp.includes('c4')) {
+      if (sp.length !== 2) {
+        safeToast('Wähle genau 2 Bausteine aus!');
+        return;
+      }
+      if (sp.includes('c2') && sp.includes('c4')) {
         dr.spotSolved = true;
         obdState = null;
         safePlay('ok');
@@ -4079,6 +4136,10 @@
     m3Input: function (field, val) {
       const st = ensureEcuState();
       if (!st) return;
+      const sVal = String(val).trim();
+      if (field === 'constAbs' && (sVal.startsWith('-') || sVal.startsWith('−'))) {
+        safeToast('Wähle das Vorzeichen über + / − und gib hier nur die positive Zahl ein.');
+      }
       st.ecu.drafts['M.3'][field] = val;
       safeSave();
       if (field === 'coefA' || field === 'constAbs') {
@@ -4130,22 +4191,26 @@
       const dr = st.ecu.drafts['M.4'];
       if (!Array.isArray(dr.testedCards)) dr.testedCards = [];
       if (!dr.testedCards.includes(cid)) dr.testedCards.push(cid);
-      if (dr.testedCards.length >= 2) markSelfCheckUsed('M.4');
-      else safeToast('Prüfe noch mindestens 1 weitere Formel für den Selbsttest-Bonus!');
+      const hasRight = dr.testedCards.some(id => ['f1', 'f2', 'f3'].includes(id));
+      const hasWrong = dr.testedCards.some(id => !['f1', 'f2', 'f3'].includes(id));
+      if (hasRight && hasWrong) markSelfCheckUsed('M.4');
+      else if (!st.ecu.selfCheck['M.4']) safeToast('Teste mindestens 1 passende und 1 unpassende Formelkarte für den Selbsttest-Bonus!');
       safePlay('relay');
       safeSave();
       renderEcuIntoActiveHost();
     },
     m4Pin: function (idx, val) {
+      if (!all4ChaptersDone() && !isPresenterOpen()) return;
       const st = ensureEcuState();
-      if (!st) return;
+      if (!st || (!isModuleFaultUnlocked(st, 'M.4') && !isPresenterOpen())) return;
       if (!Array.isArray(st.ecu.drafts['M.4'].pin)) st.ecu.drafts['M.4'].pin = ['', '', ''];
       st.ecu.drafts['M.4'].pin[idx] = val;
       safeSave();
     },
     m4CheckPin: function () {
+      if (!all4ChaptersDone() && !isPresenterOpen()) return;
       const st = ensureEcuState();
-      if (!st) return;
+      if (!st || (!isModuleFaultUnlocked(st, 'M.4') && !isPresenterOpen())) return;
       const dr = st.ecu.drafts['M.4'];
       const res = evaluateModule('M.4', true, false);
       if (dr.pinSolved) {
@@ -4161,8 +4226,10 @@
       renderEcuIntoActiveHost();
     },
     m4ToggleCard: function (cid) {
+      if (!all4ChaptersDone() && !isPresenterOpen()) return;
+      if (isEcuCooldownActive('m4-cards')) return;
       const st = ensureEcuState();
-      if (!st) return;
+      if (!st || (!isModuleFaultUnlocked(st, 'M.4') && !isPresenterOpen())) return;
       const arr = st.ecu.drafts['M.4'].cards || [];
       if (arr.includes(cid)) {
         st.ecu.drafts['M.4'].cards = arr.filter(x => x !== cid);
@@ -4175,12 +4242,17 @@
       renderEcuIntoActiveHost();
     },
     m4CheckCards: function () {
+      if (!all4ChaptersDone() && !isPresenterOpen()) return;
       const st = ensureEcuState();
-      if (!st) return;
+      if (!st || (!isModuleFaultUnlocked(st, 'M.4') && !isPresenterOpen())) return;
       if (isEcuCooldownActive('m4-cards')) return;
       const dr = st.ecu.drafts['M.4'];
       if (!dr.pinSolved) {
         safeToast('Entsperre oben zuerst den 3er-PIN in Teil (a)!');
+        return;
+      }
+      if ((dr.cards || []).length !== 3) {
+        safeToast('Markiere genau 3 Formelkarten!');
         return;
       }
       const res = evaluateModule('M.4', true, false);
@@ -4198,10 +4270,10 @@
       }
     },
     m4PickDyn: function (optId) {
+      if (!all4ChaptersDone() && !isPresenterOpen()) return;
       const st = ensureEcuState();
-      if (!st) return;
+      if (!st || (!isModuleFaultUnlocked(st, 'M.4') && !isPresenterOpen())) return;
       st.ecu.drafts['M.4'].dynPick = optId;
-      obdState = null;
       safeSave();
       safePlay('click');
       renderEcuIntoActiveHost();
@@ -4309,8 +4381,11 @@
       closeDriveModal();
       return;
     }
-    if (!driveModalOpen || !drive.running || drivePaused || !st || st.probeMode !== 'arcade') return;
     const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if (driveModalOpen && e.code === 'Space' && tag !== 'button' && tag !== 'input' && tag !== 'select' && tag !== 'textarea') {
+      e.preventDefault();
+    }
+    if (!driveModalOpen || !drive.running || drivePaused || !st || st.probeMode !== 'arcade') return;
     if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
     if (e.code === 'Space' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
       e.preventDefault();

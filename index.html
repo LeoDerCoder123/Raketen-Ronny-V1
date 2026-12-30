@@ -795,7 +795,7 @@
       color: #14532D;
     }
     .eq-tag {
-      font-family: var(--sans, system-ui, sans-serif);
+      font-family: var(--font, system-ui, sans-serif);
       font-size: 0.66rem;
       font-weight: 900;
       text-transform: uppercase;
@@ -880,6 +880,9 @@
       .eq-lhs { font-size: 0.94rem; padding: 0.38rem 0.5rem; gap: 0.32rem; }
       .eq-op-wrap { padding-left: 0.4rem; }
       .eq-tag { font-size: 0.6rem; padding: 0.1rem 0.32rem; }
+    }
+    @media (max-width: 480px) {
+      .eq-lhs { flex-wrap: wrap; }
     }
 
     /* Werkbank-Indizien & Lupen-Inspektion */
@@ -1223,7 +1226,7 @@
     }
     .scooter-flame {
       position: absolute;
-      left: 26.8%;
+      left: 25.5%;
       top: 80.5%;
       width: 8.2%;
       height: 8.5%;
@@ -2484,6 +2487,7 @@
       background: var(--yellow);
       box-shadow: var(--shadow);
       cursor: pointer;
+      -webkit-user-select: none;
       user-select: none;
       touch-action: none;
     }
@@ -4316,6 +4320,13 @@
       padding: 0;
       transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
+    @media (pointer: coarse), (max-width: 768px) {
+      .search-hotspot::after {
+        content: '';
+        position: absolute;
+        inset: -6px;
+      }
+    }
     .search-hotspot:hover,
     .search-hotspot:focus-visible,
     .search-hotspot.active-loupe {
@@ -4573,11 +4584,14 @@
       color: var(--ink);
     }
 
+    .mess-notiz-grid.two-col {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
     @media (max-width: 680px) {
-      .mess-notiz-grid { grid-template-columns: 1fr; }
+      .mess-notiz-grid, .mess-notiz-grid.two-col { grid-template-columns: 1fr; }
     }
     @media (max-width: 768px), (pointer: coarse) {
-      .brief-slim-btn, .werkstatt-doc-btn, .brief-actions .btn, .mess-notizblock .btn, .doc-text-aid summary {
+      .brief-slim-btn, .werkstatt-doc-btn, .brief-actions .btn, .mess-notizblock .btn, .doc-text-aid summary, #cnc-in-b, #cnc-in-h, .res-select-grid select {
         min-height: 44px;
       }
     }
@@ -4591,7 +4605,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="ecu_highlight.css?v=7.7" />
+  <link rel="stylesheet" href="ecu_highlight.css?v=7.7.6" />
 </head>
 <body>
   <!-- TOPBAR -->
@@ -5140,7 +5154,7 @@
       if (activeDrawer) renderDrawer();
     }
 
-    let lastSoundMs = 0;
+    const lastSoundByType = {};
 
     function playNoise(ctx, now, dur, filterType, freq, vol) {
       const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
@@ -5175,8 +5189,9 @@
     function playSound(type) {
       if (S.muted) return;
       const tMs = Date.now();
-      if (tMs - lastSoundMs < 55 && type === 'click') return;
-      lastSoundMs = tMs;
+      const cd = type === 'click' ? 55 : (type === 'alarm' || type === 'err' || type === 'zap') ? 85 : 0;
+      if (cd > 0 && tMs - (lastSoundByType[type] || 0) < cd) return;
+      lastSoundByType[type] = tMs;
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
@@ -5356,7 +5371,7 @@
 
     function parseNum(raw) {
       if (typeof raw !== 'string') return NaN;
-      const s = raw.trim().replace(',', '.').replace(/(km\/h|m\/s|mm²|mm\^2|mm2|min|cm|mA|mW|Nm|Wh|Ω|Ohm|V|A|W|N|m|s|h)/gi, '').replace(/\s+/g, '');
+      const s = raw.trim().replace(',', '.').replace(/(km\/h|m\/s|mm²|mm\^2|mm2|MΩ|kΩ|Ohm|Ω|mA|kA|µA|mW|kW|MW|mV|kV|kN|Nm|Wh|min|ms|km|mm|cm|dm|V|A|W|N|m|s|h)/gi, '').replace(/\s+/g, '');
       return s === '' ? NaN : Number(s);
     }
 
@@ -5364,7 +5379,7 @@
       if (typeof raw !== 'string' || !expectedUnit) return '';
       const t = raw.trim();
       const exp = expectedUnit.trim();
-      const m = t.match(/(km\/h|m\/s|mm²|mm\^2|mm2|min|cm|mA|mW|Nm|Wh|Ω|Ohm|kΩ|V|A|W|N|m|s|h)\s*$/i);
+      const m = t.match(/^[\d.,\s+-]+\s*(km\/h|m\/s|mm²|mm\^2|mm2|MΩ|kΩ|Ohm|Ω|mA|kA|µA|mW|kW|MW|mV|kV|kN|Nm|Wh|min|ms|km|mm|cm|dm|V|A|W|N|m|s|h)\s*$/i);
       if (!m) return '';
       const got = m[1];
       const norm = u => u.toLowerCase().replace('ohm', 'ω').replace('mm^2', 'mm²').replace('mm2', 'mm²');
@@ -5687,6 +5702,7 @@
     function clearAllRetryLocks() {
       S.retryLocks = {};
       S.cooldowns = {};
+      Object.keys(coolCounts).forEach(k => delete coolCounts[k]);
       if (S.sub) delete S.sub.c1_fails;
       if (coolTimer) { clearInterval(coolTimer); coolTimer = null; }
       coolSec = 0;
@@ -5861,7 +5877,7 @@
             img: 'szene_startlinie',
             fb: '<svg viewBox="0 0 460 155" width="100%"><rect width="460" height="155" rx="10" fill="#FEF9C3" stroke="#18181B" stroke-width="3"/><text x="230" y="75" font-size="18" font-weight="900" text-anchor="middle">⏰ 07:25 UHR • STARTLINIE HALLE 4</text></svg>',
             get title() { return pl('Nächster Morgen, 07:25 Uhr vor Halle 4', 'Nächster Morgen, 07:25 Uhr vor Halle 4'); },
-            get text() { return pl('Alle 4 Systeme und die Testfahrt-Abnahme sind grün! Onkel Ronnie steht mit der Stoppuhr am Garagentor – bis zum Klingeln bleiben nur noch wenige Minuten.', 'Alle 4 Systeme und der Bordcomputer-Test sind abgeschlossen. Bis zum Schulbeginn bleiben noch 5 Minuten.'); }
+            get text() { return pl('Alle 4 Systeme und die Testfahrt-Abnahme sind grün! Onkel Ronnie steht mit der Stoppuhr am Garagentor – bis zum Klingeln bleiben nur noch wenige Minuten.', 'Alle 4 Systeme und der Bordcomputer-Test sind abgeschlossen. Bis zum Schulbeginn bleiben nur noch wenige Minuten.'); }
           },
           {
             get title() { return pl('Auftrag: Route, Tacho &amp; Akku checken', 'Auftrag: Strecke, Tempo und Akku prüfen'); },
@@ -5926,7 +5942,7 @@
           },
           {
             get title() { return pl('Dein Auftrag', 'Auftrag'); },
-            get text() { return pl('Prüfe den Bauteil-Aufdruck unter der Platinen-Lupe, lies die Angabe auf dem Kundenzettel und beweise, wie viel Volt das Bauteil wirklich verträgt!', 'Prüfe die Bauteilwerte im Datenblatt und berechne die maximal erlaubte Spannung.'); }
+            get text() { return pl('Prüfe den Bauteil-Aufdruck (R und P_max) unter der Platinen-Lupe, lies die Angabe auf dem Kundenzettel und beweise, wie viel Volt das Bauteil wirklich verträgt!', 'Prüfe die Werte (R und P_max) im Datenblatt und berechne die maximal erlaubte Spannung.'); }
           }
         ]
       },
@@ -6074,7 +6090,9 @@
           + '<line x1="158" y1="26" x2="158" y2="100" stroke="#18181B" stroke-width="2.2"/>'
           + dinDot(106, 26) + dinDot(106, 100) + dinDot(158, 26) + dinDot(158, 100) + dinSource(52, 63)
           + dinU(uid, 32, 34, 32, 92, '12V', 26, 66, 'end') + dinI(79, 26, 'R', 'I_ges', 0, -9)
-          + dinResV(106, 63, 'R1', 10) + dinResV(158, 63, 'R2', 10) + dinLedV(uid, 210, 63)
+          + dinResV(106, 63, '', 0) + dinResV(158, 63, '', 0) + dinLedV(uid, 210, 63)
+          + '<text x="106" y="114" font-size="9.5" font-weight="900" fill="#18181B" text-anchor="middle">R1=60Ω</text>'
+          + '<text x="158" y="114" font-size="9.5" font-weight="900" fill="#18181B" text-anchor="middle">R2=60Ω</text>'
           + dinU(uid, 240, 40, 240, 88, '12V', 245, 67, 'start') + '</svg>';
       }
       return '<svg viewBox="-12 -6 288 128" width="100%">' + dinDefs(uid)
@@ -6212,8 +6230,8 @@
         'Anderes Beispiel: Bei a = ' + frac('b²', 'c') + ' mit a = 5, b = 10 → c = ' + frac('10²', '5') + ' = ' + frac('100', '5') + ' = 20.'
       ],
       '3.3': [
-        'Setze die verdoppelte Spannung 72 V und R = 72 Ω in P = ' + frac('U²', 'R') + ' ein.',
-        'Beachte: 72² bedeutet 72 · 72 (erst quadrieren, dann teilen).',
+        'Öffne die Kabelbox &amp; Anhänger, lies Widerstand R und Sabotage-Spannung ab und setze beide in P = ' + frac('U²', 'R') + ' ein.',
+        'Achte auf die Reihenfolge: erst die Spannung quadrieren (U · U), dann durch R teilen.',
         'Anderes Beispiel: Verdoppelt man die Seite eines Quadrats (3 → 6), vervierfacht sich die Fläche (9 → 36).'
       ],
       '4.1': [
@@ -6222,13 +6240,13 @@
         'Anderes Beispiel: Ein Rahmen um x × y mit 1 cm Rand hat Außenmaße (x+2) und (y+2) → U = 2x + 2y + 8.'
       ],
       '4.2': [
-        'Setze b = 7 und h = 15 in deinen geprüften Term aus Schritt 4.1 ein.',
+        'Öffne den Handy-Messzettel, lies b und h ab und setze beide in deinen geprüften Umfangs-Term aus Schritt 4.1 ein.',
         'Achte auf Punkt-vor-Strich: erst 2 · b und 2 · h, dann addieren.',
         'Anderes Beispiel: In 2x + 2y + 8 mit x = 3, y = 5 ergibt sich 6 + 10 + 8 = 24.'
       ],
       '4.3': [
-        'Setze U = 56 und h = 14 in U = 2b + 2h + 16 ein und löse schrittweise nach b auf.',
-        'Ziehe erst 2h und 16 von 56 ab, bis nur noch 2b übrig bleibt, dann teile durch 2.',
+        'Öffne die Fundbüro-Akte (abgerissener Anhänger), lies Umfang U und Höhe h ab, setze beide in deinen Umfangs-Term aus Schritt 4.1 ein und löse schrittweise nach b auf.',
+        'Ziehe erst 2 · h und den festen Rand-Anteil von U ab, bis nur noch 2b übrig bleibt, dann teile durch 2.',
         'Anderes Beispiel: 40 = 2x + 2·8 + 8 → 40 = 2x + 24 → 16 = 2x → x = 8.'
       ],
       'F.1': [
@@ -6237,7 +6255,7 @@
         'Anderes Beispiel: 1,2 km in 4 min = ' + frac('1200 m', '240 s') + ' = 5 m/s → 5 · 3,6 = 18 km/h.'
       ],
       'F.2': [
-        'Nutze E = P · t mit E = 180 Wh und P = 720 W, stelle nach t um und wandle Stunden in Minuten um (· 60).',
+        'Öffne das Akku-Typenschild &amp; Fahrtenbuch, lies E und P ab, stelle E = P · t nach t um und wandle Stunden in Minuten um (· 60).',
         'Vergleiche die Laufzeit mit Hin- UND Rückweg (2 × 5 min = 10 min).',
         'Anderes Beispiel: Bei einem Tank mit V = 90 L und Verbrauch Q = 180 L/h gilt t = ' + frac('90', '180') + ' h = 0,5 h = 30 min.'
       ],
@@ -6257,14 +6275,14 @@
         'Anderes Beispiel: Wenn 40 W genau 80 % sind, dann ist P_Nenn = ' + frac('40', '0,8') + ' = 50 W.'
       ],
       'E.4': [
-        'Wandle 500 mW zuerst in Watt um! Stelle P = ' + frac('U²', 'R') + ' nach U² um und ziehe die Wurzel.',
-        'Vergleiche U_max mit dem 12-V-Netzteil des Kunden.',
+        'Öffne das SMD-Datenblatt &amp; den Platinen-Check, lies Widerstand R und maximale Leistung ab und wandle Milliwatt zuerst in Watt um.',
+        'Wandle mW zuerst in W um (: 1.000) und stelle P = ' + frac('U²', 'R') + ' nach U um.',
         'Anderes Beispiel: Bei a = ' + frac('b²', 'c') + ' mit c = 32 und a = 2 gilt b² = 64 → b = 8.'
       ],
       'E.5': [
-        'Achtung: Hin- und Rückleiter bedeutet 2 · l im Zähler! Hole A zuerst aus dem Nenner.',
-        'Nutze das Waage-Prinzip: Hole A zuerst mit „· A“ aus dem Nenner und teile danach durch R (achte auf 2 · l im Zähler!).',
-        'Anderes Beispiel: Bei l = 2 m, γ = 50, R = 0,04 Ω gilt A = ' + frac('4', '2') + ' = 2 mm².'
+        'Nutze die Leitungsformel R<sub>L</sub> = ' + frac('l<sub>ges</sub>', 'γ · A') + ' (γ ist die elektrische Leitfähigkeit von Kupfer). Achtung: Hin- und Rückleiter bedeutet l<sub>ges</sub> = 2 · l im Zähler!',
+        'Stelle R<sub>L</sub> = ' + frac('l<sub>ges</sub>', 'γ · A') + ' mit dem Waage-Prinzip nach A um: Hole A zuerst mit „· A“ aus dem Nenner und teile danach durch R<sub>max</sub>.',
+        'Anderes Beispiel: Bei l = 2 m (l<sub>ges</sub> = 4 m), γ = 50 m/(Ω·mm²) und R<sub>max</sub> = 0,04 Ω gilt A = ' + frac('4', '50 · 0,04') + ' = ' + frac('4', '2') + ' = 2 mm².'
       ]
     };
 
@@ -6700,8 +6718,8 @@
       { id: 'buzzer',  left: 87.4, top: 27.0, width:  6.2, z: 4 },
       { id: 'fridge',  left: 14.8, top: 54.0, width: 10.2, z: 5 },
       { id: 'chair',   left: 26.2, top: 59.0, width:  9.2, z: 6 },
-      { id: 'ledbar',  left: 36.2, top: 69.5, width:  8.2, z: 7 },
-      { id: 'plate67', left: 34.2, top: 82.0, width:  4.4, z: 8 },
+      { id: 'ledbar',  left: 33.8, top: 75.8, width:  7.4, z: 7 },
+      { id: 'plate67', left: 35.0, top: 82.8, width:  4.1, z: 8 },
       { id: 'pudding', left: 72.5, top: 61.5, width:  7.2, z: 6 },
       { id: 'wagen',   left: 82.5, top: 53.0, width: 13.0, z: 6 },
       { id: 'stand',   left: 67.0, top: 82.5, width: 14.5, z: 7 }
@@ -6732,7 +6750,7 @@
         + (isLit ? '<div class="neon-beam"></div><span class="dust-mote" style="left:38%;top:22%;"></span><span class="dust-mote" style="left:52%;top:28%;animation-delay:1.1s;"></span><span class="dust-mote" style="left:61%;top:19%;animation-delay:2.2s;"></span><span class="dust-mote" style="left:45%;top:35%;animation-delay:0.6s;"></span>' : '')
         + (c1 ? '<svg class="scooter-headlight-cone" viewBox="0 0 180 120"><polygon points="6,48 176,4 176,112 6,62" fill="#FEF08A" opacity="0.58"/><circle cx="8" cy="55" r="7" fill="#FACC15" stroke="#18181B" stroke-width="2"/></svg>' : '')
         + (c3 ? '<svg class="scooter-flame" viewBox="0 0 100 60"><path d="M 96 18 Q 42 4 6 30 Q 42 56 96 42 Z" fill="#EF4444" stroke="#18181B" stroke-width="3"/><path d="M 96 24 Q 58 16 32 30 Q 58 44 96 36 Z" fill="#FACC15"/></svg>' : '')
-        + (c2 ? '<div class="scooter-status-pill" style="left:39.2%;top:92.2%;">✓ 40 Nm</div>' : '')
+        + (c2 ? '<div class="scooter-status-pill" style="left:39.2%;top:88.8%;">✓ 40 Nm</div>' : '')
         + (c4 ? '<div class="scooter-cnc-mount" title="CNC-gefräste Alu-Handyhalterung aktiv ✓">'
             + '<svg viewBox="0 0 58 68" width="100%">'
             + '<rect x="23" y="48" width="12" height="16" rx="3" fill="#64748B" stroke="#18181B" stroke-width="2.5"/>'
@@ -6770,7 +6788,7 @@
         + '</svg></button>';
 
       const goldMeter = S.safetyDone
-        ? '<button type="button" id="g-prop-meter" class="garage-prop wagen-glow" style="left:66.2%;top:65.5%;width:4.4%;" title="🏆 Goldenes Multimeter – Klicken für Prüfstand-Oszilloskop!" onclick="playSound(\'coin\');openDrawer(\'mg_scope\')">'
+        ? '<button type="button" id="g-prop-meter" class="garage-prop wagen-glow" style="left:66.2%;top:70.5%;width:4.4%;" title="🏆 Goldenes Multimeter – Klicken für Prüfstand-Oszilloskop!" onclick="playSound(\'coin\');openDrawer(\'mg_scope\')">'
           + '<span class="meter-sparkle">✨</span>'
           + '<svg viewBox="0 0 64 84" width="100%">'
           + '<rect x="6" y="4" width="52" height="76" rx="9" fill="#FACC15" stroke="#18181B" stroke-width="3.5"/>'
@@ -6865,7 +6883,7 @@
         + (S.sixSevenBadge ? (() => {
             const rrData = (window.ECUHighlight && ECUHighlight.getRR67BannerData) ? ECUHighlight.getRR67BannerData() : null;
             return '<div class="fb fb-ok" style="text-align:center;background:#FEF9C3;border-color:#CA8A04;">'
-              + '<div style="display:inline-flex;align-items:center;gap:0.4rem;margin-bottom:0.35rem;">' + uiIcon('trophy', 18) + ' <b>' + (rrData ? rrData.title : 'Geheimes Achievement freigeschaltet: „Six-Seven-Legende“') + '</b></div>'
+              + '<div style="display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.35rem;">' + uiIcon('trophy', 18) + ' <b>' + (rrData ? String(rrData.title || '').replace(/^\s*🏆\s*/, '') : 'Geheimes Achievement freigeschaltet: „Six-Seven-Legende“') + '</b></div>'
               + (rrData ? '<div style="font-size:0.86rem;font-weight:700;margin-bottom:0.55rem;line-height:1.45;">' + rrData.text + '</div>' : '')
               + '<div class="drawer-photo-frame" style="max-width:520px;margin:0 auto;">' + smartImg('rr67_praemie', 'Emilio und Raketen-Ronnie feiern die RR-67-Prämie in Halle 4', '<svg viewBox="0 0 460 150" width="100%"><rect width="460" height="150" rx="8" fill="#FEF9C3" stroke="#18181B" stroke-width="2.5"/><text x="230" y="72" font-size="20" font-weight="900" fill="#854D0E" text-anchor="middle">🏆 RR-67 · +67 REST-COINS!</text><text x="230" y="102" font-size="12" font-weight="800" fill="#52525B" text-anchor="middle">Six-Seven-Legende in Halle 4!</text></svg>', 'ratio-16-9') + '</div>'
               + '</div>';
@@ -7152,7 +7170,7 @@
       '1.4': 'Orientierung: Lies die Spannung direkt am Widerstand und den Teilstrom aus dem Schaltplan ab, und vergleiche dein Ergebnis mit dem Limit auf dem Bauteil-Datenblatt.',
       '2.1': 'Orientierung: Im Werkstatt-Handbuch steht das gesuchte Anzugsmoment – miss am Werkzeug den Hebelarm mit dem Maßband und achte vor dem Teilen auf die Längeneinheit!',
       '2.2': 'Orientierung: Schau auf Emilios Kraft-Notiz und überlege anhand des Drehmoment-Zusammenhangs aus 2.1, ob du bei halber Kraft mehr oder weniger Hebelarm brauchst.',
-      '3.1': 'Orientierung: Öffne beide Typenschilder, filtere die relevanten elektrischen Größen heraus (Spannung und Leistung) und bestimme daraus den Strom für die Sicherung.',
+      '3.1': 'Orientierung: Öffne alle 3 Schilder am Scooter-Heck, filtere die relevanten elektrischen Größen heraus (Spannung und Leistung) und bestimme daraus den Strom für die Sicherung.',
       '3.2': 'Orientierung: Lies die Daten vom Kondensator-Aufkleber ab und achte beim Umstellen besonders darauf, welche Größe unter dem Bruchstrich steht und welche quadriert wird.',
       '3.3': 'Orientierung: Prüfe die Kabelbox-Anhänger, vergleiche Soll- und Sabotage-Spannung und beachte, wie stark sich doppelte Spannung auf die Heizleistung auswirkt.',
       '4.1': 'Orientierung: Öffne die Fräsauftrag-Notiz und zähle mit einfachen Probezahlen an der CAD-Skizze nach, wie viel der Rand an Breite und Höhe ergänzt.',
@@ -7163,7 +7181,7 @@
       'E.1': 'Orientierung: Lies Energie und Motorleistung direkt aus Inserat und Chat ab und berechne die echte Laufzeit in Minuten.',
       'E.2': 'Orientierung: Öffne den Werkstatt-Auftragszettel, bestimme zuerst die Restspannung am Vorwiderstand und berechne dann den Widerstandswert.',
       'E.3': 'Orientierung: Schau dir Spannung und Strom auf dem Bestellschein genau an – berechne erst die reale Dauerleistung und prüfe, welchen Anteil von P_Nenn sie ausmacht.',
-      'E.4': 'Orientierung: Prüfe den SMD-Aufdruck unter der Lupe und vergleiche das dort erlaubte Spannungs-Limit mit dem Netzteil auf dem Kundenzettel.',
+      'E.4': 'Orientierung: Lies R und P_max im Datenblatt unter der Lupe ab, berechne daraus U_max und vergleiche es mit dem Netzteil auf dem Kundenzettel.',
       'E.5': 'Orientierung: Öffne den Kabel-Lieferschein samt Einbauskizze und verfolge den kompletten Stromweg vom Akku zum Booster und wieder zurück!'
     };
 
@@ -7613,6 +7631,7 @@
     function putSort(bin) { if (!sortSel) return; sortMap[sortSel] = bin; sortSel = null; playSound('click'); drawSort(false); }
 
     function chk11a() {
+      if (getCooldownRemaining('btn-11a') > 0) return;
       const fb = document.getElementById('fb-11a');
       if (S1_CARDS.some(c => !sortMap[c.id])) { fb.innerHTML = '<div class="fb fb-info">Sortiere erst alle 8 Kärtchen ein.</div>'; return; }
       const wrong = S1_CARDS.filter(c => sortMap[c.id] !== c.bin).length;
@@ -7620,13 +7639,14 @@
         logAttempt('1.1', true); S.sub['1.1a'] = true; save(); playSound('ok'); render();
       } else {
         logAttempt('1.1', false, wrong + ' falsch'); playSound('err');
-        fb.innerHTML = '<div class="fb fb-err">⚠️ Schere – ' + wrong + ' Kärtchen liegen noch im falschen Fach.</div>';
+        fb.innerHTML = '<div class="fb fb-err">⚠️ Noch nicht ganz – ' + wrong + ' Kärtchen liegen noch im falschen Fach. Denk dran: Formelzeichen stehen links, Einheiten rechts!</div>';
         startCooldown('btn-11a', 'Zuordnung prüfen');
         checkStockenImpulse('1.1');
       }
     }
 
     function chk11b() {
+      if (getCooldownRemaining('btn-11b') > 0) return;
       const fb = document.getElementById('fb-11b');
       if (!mcPick) { fb.innerHTML = '<div class="fb fb-info">Bitte wähle zuerst eine Antwort aus.</div>'; return; }
       if (mcPick === 'B') {
@@ -7910,6 +7930,7 @@
     }
 
     function chk13a() {
+      if (getCooldownRemaining('btn-13a') > 0) return;
       const done = !!S.done['1.3'];
       const shelfReady = !!(S.sub['1.3_shelf'] || S.sub['1.3_plan'] || done);
       if (!shelfReady) {
@@ -8033,6 +8054,7 @@
     }
 
     function chk14b() {
+      if (getCooldownRemaining('btn-14b') > 0) return;
       const fb = document.getElementById('fb-14b');
       if (!mcPick) { fb.innerHTML = '<div class="fb fb-info">Wähle erst eine Antwort.</div>'; return; }
       if (mcPick === 'JA') {
@@ -8206,6 +8228,7 @@
     }
 
     function chk22b() {
+      if (getCooldownRemaining('btn-22b') > 0) return;
       const fb = document.getElementById('fb-22b');
       if (!mcPick) { fb.innerHTML = '<div class="fb fb-info">Wähle erst einen Schlüssel aus dem Regal.</div>'; return; }
       if (mcPick === '50') {
@@ -8366,7 +8389,7 @@
             + '<div style="margin-top:0.55rem;font-size:0.88rem;">' + clue31.detail + '</div></div>' : '')
         + '<div class="mess-notizblock ' + (logDone ? 'done' : '') + '">'
         + '<div class="werkstatt-doc-head"><span>📝 Mess-Notizblock • Booster-Daten (2-Felder-Check)</span><span>' + (logDone ? '<b style="color:var(--green);">✓ Übertragen</b>' : '<span style="color:var(--muted);">Pflicht vor Berechnung</span>') + '</span></div>'
-        + '<div class="mess-notiz-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">'
+        + '<div class="mess-notiz-grid two-col">'
         + '<div class="mess-notiz-field"><label for="in-31-u">Nennspannung U</label><div class="mess-notiz-input-wrap"><input type="text" inputmode="decimal" id="in-31-u" placeholder="?" value="' + vU + '" ' + (logDone ? 'disabled' : '') + ' oninput="log31Draft.u=this.value" onkeydown="if(event.key===\'Enter\') chk31Log()" /><span class="unit">V</span></div></div>'
         + '<div class="mess-notiz-field"><label for="in-31-p">Nennleistung P</label><div class="mess-notiz-input-wrap"><input type="text" inputmode="decimal" id="in-31-p" placeholder="?" value="' + vP + '" ' + (logDone ? 'disabled' : '') + ' oninput="log31Draft.p=this.value" onkeydown="if(event.key===\'Enter\') chk31Log()" /><span class="unit">W</span></div></div>'
         + '</div>'
@@ -8424,6 +8447,7 @@
     }
 
     function chk31b() {
+      if (getCooldownRemaining('btn-31b') > 0) return;
       const fb = document.getElementById('fb-31b');
       if (!mcPick) { fb.innerHTML = '<div class="fb fb-info">Wähle erst eine Sicherung.</div>'; return; }
       if (mcPick === '20') {
@@ -8480,6 +8504,7 @@
     }
 
     function chkGrenz32() {
+      if (getCooldownRemaining('grenz32') > 0) return;
       if (!grenz32Pick) { showToast('Wähle erst eine Antwort im Vorab-Check!'); return; }
       if (grenz32Pick === 'A') {
         S.sub['3.2_grenz'] = true;
@@ -8567,6 +8592,7 @@
     }
 
     function chk32a() {
+      if (getCooldownRemaining('btn-32a') > 0) return;
       const fb = document.getElementById('fb-32a');
       if (puzzleSeq.length < 4) { fb.innerHTML = '<div class="fb fb-info">Setze erst alle 4 fehlenden Bausteine ein.</div>'; return; }
       if (puzzleSeq.join(',') === '1,2,3,4') {
@@ -8870,6 +8896,7 @@
     }
 
     function chk41() {
+      if (getCooldownRemaining('btn-41') > 0) return;
       const fb = document.getElementById('fb-41');
       if (!mcPick) { fb.innerHTML = '<div class="fb fb-info">Wähle erst ein CNC-Programm.</div>'; return; }
       if (mcPick === 'B') {
@@ -9055,6 +9082,7 @@
     }
 
     function chk43b() {
+      if (getCooldownRemaining('btn-43b') > 0) return;
       const fb = document.getElementById('fb-43b');
       if (!mcPick) { fb.innerHTML = '<div class="fb fb-info">Wähle erst ein Handy aus.</div>'; return; }
       if (mcPick === '6') {
@@ -9243,9 +9271,9 @@
         logAttempt('F.1', true); S.sub['F.1a'] = true; save(); playSound('ok'); render();
       } else {
         logAttempt('F.1', false, raw); playSound('err'); trackNumericSpam('F.1');
-        let msgF1a = 'Addiere die Strecke in Metern (3000 m) und rechne 5 min in Sekunden (300 s) um!';
-        if (approx(v, 600, 2)) msgF1a = '600 m/min wäre pro Minute – gesucht sind Meter pro SEKUNDE (5 min = 300 s)!';
-        else if (approx(v, 0.6, 0.05)) msgF1a = '0,6 ist in km/min – wandle die Strecke in Meter (3000 m) und die Zeit in Sekunden (300 s) um!';
+        let msgF1a = 'Rechne zuerst alle 3 Teil-Etappen in Meter (m) und 5 min in Sekunden (s) um.';
+        if (approx(v, 600, 2)) msgF1a = '600 m/min wäre pro Minute – gesucht sind Meter pro SEKUNDE (rechne 5 min zuerst in Sekunden um)!';
+        else if (approx(v, 0.6, 0.05)) msgF1a = '0,6 ist in km/min – rechne zuerst alle 3 Teil-Etappen in Meter (m) und 5 min in Sekunden (s) um!';
         fb.innerHTML = '<div class="fb fb-err">⚠️ ' + msgF1a + '</div>';
         updateAdaptiveBackjump('F.1');
       }
@@ -9279,13 +9307,13 @@
         + '<rect width="560" height="200" rx="12" fill="#FEF9C3" stroke="#18181B" stroke-width="3"/>'
         + '<rect x="20" y="18" width="230" height="164" rx="12" fill="#18181B"/>'
         + '<rect x="30" y="30" width="210" height="140" rx="8" fill="#EFF6FF"/>'
-        + '<text x="135" y="52" font-size="11" font-weight="900" text-anchor="middle" fill="#1E3A8A">KLASSENCHAT • 07:30</text>'
+        + '<text x="135" y="52" font-size="11" font-weight="900" text-anchor="middle" fill="#1E3A8A">KLASSENCHAT • 07:29</text>'
         + '<rect x="42" y="64" width="186" height="38" rx="7" fill="#FFFFFF" stroke="#18181B" stroke-width="1.6"/>'
         + '<text x="50" y="80" font-size="9.5" font-weight="800" fill="#18181B">Lukas: „Kam Emilio gerade</text>'
         + '<text x="50" y="94" font-size="9.5" font-weight="800" fill="#18181B">mit Nachbrenner aufs Gelände?!“</text>'
         + '<rect x="42" y="110" width="186" height="44" rx="7" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>'
         + '<text x="135" y="130" font-size="11" font-weight="900" text-anchor="middle" fill="#14532D">⚡ NIE WIEDER -500 AURA!</text>'
-        + '<text x="135" y="146" font-size="9.5" font-weight="900" text-anchor="middle" fill="#16A34A">Kennzeichen RR-67 • Peak!</text>'
+        + '<text x="135" y="146" font-size="9.5" font-weight="900" text-anchor="middle" fill="#16A34A">Mit Raketen-Booster • Peak!</text>'
         + '<rect x="272" y="28" width="266" height="144" rx="10" fill="#FFFDF7" stroke="#18181B" stroke-width="2.5"/>'
         + '<text x="405" y="62" font-size="14" font-weight="900" text-anchor="middle" fill="#15803D">✓ SCHULTOR RECHTZEITIG!</text>'
         + '<text x="405" y="90" font-size="11.5" font-weight="800" text-anchor="middle" fill="#334155">07:29:58 Uhr – 2 s vor Klingeln</text>'
@@ -9293,8 +9321,8 @@
         + '<text x="405" y="146" font-size="11.5" font-weight="900" text-anchor="middle" fill="#B45309">Weiter in der Garage: Extra-Krimis!</text>'
         + '</svg>';
       return '<div class="fb fb-ok finale-triumph-wrap">'
-        + '<div class="svg-box" style="margin-top:0;">' + smartVideoOrImg('finale_fahrt.mp4', 'finale_ziel', 'Emilio rast auf seinem E-Scooter RR-67 mit Raketen-Booster um 07:29 Uhr durchs Berufsschul-Tor', winFb, 'ratio-16-9') + '</div>'
-        + '🏆 <b>PEAK PERFORMANCE!</b> Um <b>07:29:58 Uhr</b> – genau zwei Sekunden vor dem Klingeln – rauscht Emilio mit Nachbrenner und Kennzeichen <code>RR-67</code> durchs Berufsschul-Tor!'
+        + '<div class="svg-box" style="margin-top:0;">' + smartVideoOrImg('finale_fahrt.mp4', 'finale_ziel', 'Emilio rast auf seinem E-Scooter mit Raketen-Booster um 07:29 Uhr durchs Berufsschul-Tor', winFb, 'ratio-16-9') + '</div>'
+        + '🏆 <b>PEAK PERFORMANCE!</b> Um <b>07:29:58 Uhr</b> – genau zwei Sekunden vor dem Klingeln – rauscht Emilio mit Nachbrenner und Raketen-Booster durchs Berufsschul-Tor!'
         + '<div class="svg-box" style="margin:0.65rem 0;">' + smartSlotImg('story_epilog_klassenchat', 'Klassenchat feiert Emilios pünktliche Ankunft am Schultor', storyEpilogSvg, 'ratio-16-9') + '</div>'
         + '<div class="payoff">Emilio: „Zwei Mitschüler lassen vor Schreck fast ihre Handys fallen! Und im Klassenchat steht: ‚Bruder, kam Emilio gerade mit Nachbrenner?! Nie wieder -500 Aura – absolutes Peak!‘“</div>'
         + '<div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:0.85rem;">'
@@ -9667,6 +9695,7 @@
     }
 
     function chkE2b() {
+      if (getCooldownRemaining('btn-e2b') > 0) return;
       const fb = document.getElementById('fb-e2b');
       if (e2Picks.length !== 2) { fb.innerHTML = '<div class="fb fb-info">Wähle genau 2 Widerstände aus.</div>'; return; }
       if (e2Picks.includes('60') && e2Picks.includes('120')) {
@@ -9789,7 +9818,10 @@
             + '<div class="doc-spec-cell"><span>Kupfer-Leitfähigkeit γ</span><b>56 m/(Ω·mm²)</b></div>'
             + '<div class="doc-spec-cell"><span>Max. Leitungswiderstand R<sub>max</sub></span><b style="color:#B91C1C;">0,02 Ω</b></div>'
             + '</div>'
-            + '</details></div>' : '')
+            + '</details>'
+            + '<div style="margin-top:0.5rem;padding:0.45rem 0.65rem;background:#EFF6FF;border:2px solid #93C5FD;border-radius:8px;font-size:0.8rem;line-height:1.45;">'
+            + '<b>Leitungsformel:</b> R<sub>L</sub> = ' + frac('l<sub>ges</sub>', 'γ · A') + ' &nbsp;|&nbsp; <b>γ</b> = elektrische Leitfähigkeit von Kupfer'
+            + '</div></div>' : '')
         + '<div class="svg-box is-din">'
         + diagHead('din', 'Leitungs-Ersatzschaltbild: Hin- & Rückleiter')
         + dinE5Svg(docSeen)
@@ -9861,7 +9893,8 @@
         let h = '<div class="drawer-head"><h3>' + uiIcon('bulb', 21) + ' Tipps (' + k + ')</h3><button class="btn" aria-label="Schließen" onclick="closeDrawer()">✕</button></div>'
           + '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.65rem;padding:0.45rem 0.65rem;background:#F8FAFC;border:2px solid var(--ink);border-radius:10px;">'
           + '<span style="font-size:0.78rem;font-weight:800;color:var(--muted);">Sprache &amp; Lesehilfe</span>'
-          + '<button type="button" class="btn ' + (S.plainLang ? 'btn-b' : '') + '" style="min-height:44px;font-size:0.78rem;" aria-pressed="' + (S.plainLang ? 'true' : 'false') + '" onclick="togglePlainLang()">' + (S.plainLang ? '📖 Klare Sprache: AN' : '📖 Klare Sprache: AUS') + '</button>'
+          + '<button type="button" class="btn ' + (S.plainLang ? 'btn-b' : '') + '" style="min-height:44px;font-size:0.78rem;" aria-pressed="' + (S.plainLang ? 'true' : 'false') + '" onclick="togglePlainLang()">' + (S.plainLang ? '📖 Klare Sprache: AN (Leicht verständlich)' : '📖 Klare Sprache: AUS (Werkstatt-Stil)') + '</button>'
+          + '<div style="width:100%;font-size:0.74rem;color:var(--muted);margin-top:0.2rem;">Aktiv für Story-Karten, ECU-Check &amp; ausgewählte Einleitungen.</div>'
           + '</div>'
           + '<div class="hint-coach">' + avatarHtml('ronnie', true) + '<div><b>Raketen-Ronnie:</b> „Erst selbst tüfteln, dann Schritt für Schritt spicken – ich verrat dir nie einfach die Lösung!“</div></div>';
         for (let lvl = 1; lvl <= 3; lvl++) {
@@ -9979,20 +10012,22 @@
         }).join('') : '<tr><td colspan="5">Noch keine Versuche protokolliert.</td></tr>';
         const curCode = S.studentCode || '';
         const trDone = Object.keys(TRANSFERS).filter(id => S.transfers && S.transfers[id]).length;
+        const ecuDoneCnt = ['M.1','M.2','M.3','M.4'].filter(k => S.done[k]).length;
         box.innerHTML = '<div class="drawer-head"><h3>' + uiIcon('chart', 21) + ' Lehrer-Diagnose</h3><button class="btn" aria-label="Schließen" onclick="closeDrawer()">✕</button></div>'
           + '<div style="margin-bottom:0.7rem;">'
-          + '<label for="diag-code" style="display:block;font-size:0.78rem;font-weight:800;margin-bottom:0.25rem;">Kürzel / Name (für die Abgabe in Moodle):</label>'
+          + '<label for="diag-code" style="display:block;font-size:0.78rem;font-weight:800;margin-bottom:0.25rem;">Kürzel / Name (für die Abgabe bei deiner Lehrkraft):</label>'
           + '<input id="diag-code" type="text" placeholder="z. B. Kürzel..." value="' + curCode.replace(/"/g, '&quot;') + '" oninput="S.studentCode=this.value.trim();save()" style="width:100%;padding:0.42rem 0.6rem;border:2.5px solid var(--ink);border-radius:8px;font:inherit;font-weight:700;" />'
           + (!curCode ? '<div style="font-size:0.74rem;font-weight:800;color:#B45309;margin-top:0.25rem;">💡 Tipp: Trag kurz dein Kürzel ein, damit die Datei eindeutig dir zugeordnet werden kann.</div>' : '')
           + '</div>'
           + '<div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;margin-bottom:0.75rem;">'
           + '<button class="btn btn-b" onclick="downloadDiag()">' + uiIcon('clip', 15) + ' JSON herunterladen</button>'
           + '<button class="btn" onclick="copyDiag()">Kopieren</button>'
-          + '<button type="button" class="btn ' + (S.plainLang ? 'btn-b' : '') + '" style="min-height:44px;font-size:0.78rem;" aria-pressed="' + (S.plainLang ? 'true' : 'false') + '" onclick="togglePlainLang()">' + (S.plainLang ? '📖 Klare Sprache: AN' : '📖 Klare Sprache: AUS') + '</button>'
+          + '<button type="button" class="btn ' + (S.plainLang ? 'btn-b' : '') + '" style="min-height:44px;font-size:0.78rem;" aria-pressed="' + (S.plainLang ? 'true' : 'false') + '" onclick="togglePlainLang()">' + (S.plainLang ? '📖 Klare Sprache: AN (Leicht verständlich)' : '📖 Klare Sprache: AUS (Werkstatt-Stil)') + '</button>'
           + '<span class="ds-chip" style="background:#EFF6FF;border-color:#1D4ED8;color:#1E3A8A;">Transfer-Checks: ' + trDone + ' / ' + Object.keys(TRANSFERS).length + '</span>'
           + '<span class="ds-chip" style="background:#FEF2F2;border-color:#DC2626;color:#991B1B;">Fehler-Akte: ' + Object.keys((S.kevinFile && S.kevinFile.solved) || {}).length + ' / ' + KEVIN_CASES.length + '</span>'
-          + '<span class="ds-chip" style="background:#DCFCE7;border-color:#15803D;color:#14532D;">ECU: ' + ['M.1','M.2','M.3','M.4'].filter(k => S.done[k]).length + ' / 4</span>'
+          + '<span class="ds-chip" style="background:#DCFCE7;border-color:#15803D;color:#14532D;">ECU: ' + (S.done['M.4'] ? ecuDoneCnt + ' / 4' : ecuDoneCnt + ' gelöst') + '</span>'
           + '<span class="ds-chip" style="background:#FEF9C3;border-color:#CA8A04;color:#854D0E;">Challenges: ' + (window.ECUHighlight ? ECUHighlight.challengesDoneCount() : 0) + ' / 6</span></div>'
+          + '<div style="font-size:0.74rem;color:var(--muted);margin:-0.45rem 0 0.7rem;">Aktiv für Story-Karten, ECU-Check &amp; ausgewählte Einleitungen.</div>'
           + '<table class="diag-table"><thead><tr><th>Aufg.</th><th>Vers.</th><th>Falsche Eingaben</th><th>Tipp</th><th>Zeit</th></tr></thead><tbody>' + rows + '</tbody></table>'
           + (presenterOpen
             ? '<details class="hint-card" style="margin-top:0.9rem;background:#FFFBEB;">'
@@ -10012,11 +10047,11 @@
               + '<p style="margin:0 0 0.45rem;"><b>Mediendidaktik:</b> Gestufte Hilfen nach Zech (Stufe 1 Strategie → 8 s Lesetimer → Stufe 2 Struktur → mind. 1 Versuch → Stufe 3 Analogie), Einheiten-Pfeilgrafik &amp; Selbstcheck im Spickzettel, Beweispflicht statt Raten, Split-Attention-Schutz und konstruktive Fehlerkultur ohne Punktabzug. Differenzierung: 18 Pflicht-Schritte (4 Systeme + ECU-Generalprobe M.1–M.4 + Finale) + 5 optionale Transfer-Checks + 5 Extra-Krimis + 6 Werkstatt-Challenges + Rückblick.</p>'
               + '<p style="margin:0;padding:0.42rem 0.55rem;background:#EFF6FF;border:1.5px solid #2563EB;border-radius:8px;"><b>Didaktische Trennung der Bonus-Spiele:</b> Die unterhaltenden Minigames sowie <i>Schulweg-Sprint</i> (nach Finale F.2) und <i>Wuppertal-Surfers</i> (erst nach <b>23 / 23 Aufgaben</b>) sind strikt <b>von der Lernphase getrennt</b>. Der direkte Lernbezug in der Garage wird zusätzlich durch den <b>Hauptschalter-Check</b> (3 Sicherheitsregeln, DIN VDE 0105-100) und <b>Kevins Geheimakte</b> gestärkt.</p>'
               + '</div></details>'
-            : '<div style="margin-top:0.8rem;font-size:0.75rem;color:var(--muted);font-weight:700;">Hinweise für Lehrkräfte findest du in <code>Anleitung.html</code> und <code>lehrer_auswertung.html</code>.</div>')
-          + '<div style="margin-top:0.85rem;padding-top:0.7rem;border-top:2px dashed #D4D4D8;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">'
-          + '<span style="font-size:0.74rem;font-weight:700;color:var(--muted);">Seminar-Präsentation (Alt + Shift + M):</span>'
-          + '<button class="btn" style="font-size:0.75rem;padding:0.28rem 0.55rem;" onclick="togglePresenter();closeDrawer()">Dozenten-Modus ' + (presenterOpen ? 'aus' : 'an') + '</button>'
-          + '</div>';
+              + '<div style="margin-top:0.85rem;padding-top:0.7rem;border-top:2px dashed #D4D4D8;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">'
+              + '<span style="font-size:0.74rem;font-weight:700;color:var(--muted);">Seminar-Präsentation (Alt + Shift + M):</span>'
+              + '<button class="btn" style="font-size:0.75rem;padding:0.28rem 0.55rem;" onclick="togglePresenter();closeDrawer()">Dozenten-Modus aus</button>'
+              + '</div>'
+            : '<div style="margin-top:0.8rem;font-size:0.75rem;color:var(--muted);font-weight:700;">Hinweise für Lehrkräfte findest du in <code>Anleitung.html</code> und <code>lehrer_auswertung.html</code>.</div>');
       } else if (activeDrawer === 'safety') {
         const rules = [
           { id: 1, txt: 'Freischalten' },
@@ -10229,11 +10264,12 @@
       return {
         studentId: S.studentCode || '',
         exportedAt: new Date().toISOString(),
-        version: '7.7',
+        version: '7.7.6',
         coins: S.coins,
         earnedCoins: S.earnedCoins || 0,
         rr67Bonus: !!S.rr67Bonus,
         safetyDone: !!S.safetyDone,
+        detective: !!(S.stickers && S.stickers.detective),
         ecuClues: Object.keys((S.ecu && S.ecu.clues) || {}).length,
         aura: S.aura,
         rank: getRank(S.aura),
@@ -11000,7 +11036,7 @@
       if (state === 'danger') return 'CHEF-ALARM! SOFORT LOSLASSEN!';
       if (state === 'warn') return 'SCHRITTE AM FENSTER!';
       if (state === 'bluff') return 'FEHLALARM · NUR VORBEIGEGANGEN!';
-      return 'FREIE BAHN · LÖFFELN!';
+      return 'FREIE BAHN · GABELN!';
     }
 
     function saveRadarRunStats() {
@@ -11080,7 +11116,7 @@
         st.textContent = mgRadar.state === 'danger' ? 'Tür offen! Finger weg, bis er wieder weg ist!'
           : mgRadar.state === 'warn' ? 'Schatten im Milchglas – Risiko oder schnell loslassen?'
           : mgRadar.state === 'bluff' ? (mgRadar.lastNote || 'Fehlalarm! Er ist nur vorbeigegangen!')
-          : mgRadarHolding ? 'Heimlich Pudding löffeln… je länger, desto höher die Kombo!'
+          : mgRadarHolding ? 'Heimlich Pudding gabeln… je länger, desto höher die Kombo!'
           : (mgRadar.idleMs >= 2600 ? 'Pudding wird warm! Halte gedrückt, sonst sinkt die Kombo.' : 'DIN-Blatt hoch – halte gedrückt, um Punkte zu sammeln.');
       }
     }
@@ -11092,8 +11128,8 @@
       const statusTxt = mgRadar.busted
         ? (mgRadar.newRecord ? '🏆 NEUER REKORD: ' : 'Erwischt bei ') + mgRadar.score + ' Pkt.! Meister: „Schöner Pudding – und dein Schaltplan steht auf dem Kopf!“'
         : mgRadar.banked
-          ? '✅ Sicher beendet: ' + mgRadar.score + ' Pkt. (' + mgRadar.closeCalls + '× knapp entkommen, ' + mgRadar.bluffsSurvived + '× eiskalt).'
-          : !mgRadar.running ? '<b>Halten = Pudding löffeln</b> (+Punkte &amp; Kombo). <b>Loslassen = DIN-Blatt hoch</b>, sobald der Meister die Tür aufreißt!'
+          ? (mgRadar.blurStopped ? '⏸️ Fenster verlassen – Runde gestoppt &amp; ' + mgRadar.score + ' Pkt. gesichert.' : '✅ Sicher beendet: ' + mgRadar.score + ' Pkt. (' + mgRadar.closeCalls + '× knapp entkommen, ' + mgRadar.bluffsSurvived + '× eiskalt).')
+          : !mgRadar.running ? '<b>Halten = Pudding gabeln</b> (+Punkte &amp; Kombo). <b>Loslassen = DIN-Blatt hoch</b>, sobald der Meister die Tür aufreißt!'
           : 'DIN-Blatt hoch – halte gedrückt, um Punkte zu sammeln.';
 
       const sceneHtml = mgRadar.busted
@@ -11133,7 +11169,7 @@
         running: true, score: 0, state: 'safe', elapsedMs: 0, phaseDurMs: radarRandRange(cfg0.safe),
         lastTs: Date.now(), scoreAccMs: 0, holdStreakMs: 0, idleMs: 0, dangerElapsedMs: 0,
         combo: 1, level: 1, isBluff: false, pendingDouble: false, closeCallArmed: false,
-        closeCalls: 0, bluffsSurvived: 0, busted: false, banked: false, recorded: false,
+        closeCalls: 0, bluffsSurvived: 0, busted: false, banked: false, blurStopped: false, recorded: false,
         newRecord: false, goalToastShown: false, lastNote: ''
       };
       mgRadarHolding = false;
@@ -11254,12 +11290,6 @@
               mgRadar.state = 'safe';
               mgRadar.phaseDurMs = radarRandRange(cfg.safe);
             }
-          }
-          if (!S.highscores) S.highscores = { wrench: 0, wrenchTurbo: 0, radar: 0, scope: 0, scopePro: 0, sprint: 0, sprintDist: 0, wuppertal: 0 };
-          if (mgRadar.score > (S.highscores.radar || 0)) {
-            S.highscores.radar = mgRadar.score;
-            mgRadar.newRecord = true;
-            save();
           }
         }
         updateRadarDom();
@@ -11782,7 +11812,7 @@
         running: false, score: 0, state: 'safe', elapsedMs: 0, phaseDurMs: 2200,
         lastTs: 0, scoreAccMs: 0, holdStreakMs: 0, idleMs: 0, dangerElapsedMs: 0,
         combo: 1, level: 1, isBluff: false, pendingDouble: false, closeCallArmed: false,
-        closeCalls: 0, bluffsSurvived: 0, busted: false, banked: false, recorded: false,
+        closeCalls: 0, bluffsSurvived: 0, busted: false, banked: false, blurStopped: false, recorded: false,
         newRecord: false, goalToastShown: false, lastNote: ''
       };
       mgRadarHolding = false;
@@ -11907,6 +11937,7 @@
       if (!sprintOpen || !sp) return;
       if (sp.mode === 'playing') {
         sp.mode = 'paused';
+        sprintKeys.left = false; sprintKeys.right = false; sprintKeys.down = false;
         if (sprintRaf) { cancelAnimationFrame(sprintRaf); sprintRaf = null; }
         document.getElementById('sprint-pause-btn').textContent = 'Weiter (P)';
         renderSprintBanner();
@@ -12014,7 +12045,7 @@
         sp.obstacles.push({ kind: 'pothole', x: x, y: 314, w: 74, h: 16, dodged: false });
       } else {
         // Hoch hängendes Baustellen-Schild → mit S darunter durchducken (oder mit Doppelsprung drüber!)
-        sp.obstacles.push({ kind: 'overhead', x: x, y: 218, w: 78, h: 46, dodged: false });
+        sp.obstacles.push({ kind: 'overhead', x: x, y: 226, w: 78, h: 46, dodged: false });
       }
 
       // Belohnende Münz-Spur passend zum Hindernis (inkl. Risiko-Münzen in höheren Phasen)
@@ -13166,10 +13197,10 @@
       closeWsurfShop();
       const st = ensureWsurfStore();
       const hadBoost = st.startBoost;
+      ws = createWsurfState();
       st.startShield = false;
       st.startBoost = false;
       save();
-      ws = createWsurfState();
       ws.mode = 'playing';
       ws.lastTs = performance.now();
       if (hadBoost) {
@@ -13193,6 +13224,7 @@
       if (!wsurfOpen || !ws) return;
       if (ws.mode === 'playing') {
         ws.mode = 'paused';
+        wsDownHeld = false;
         if (wsurfRaf) { cancelAnimationFrame(wsurfRaf); wsurfRaf = null; }
         document.getElementById('wsurf-pause-btn').textContent = 'Weiter (P)';
         if (!wsurfShopOpen) renderWsurfBanner();
@@ -14398,7 +14430,7 @@
         } else fp.classList.add('hidden');
       }
       if (pp) {
-        pp.innerHTML = wsRingBadge('SB', ws.schwebebahnTimer, 6.0 + (st.upgrades.schwebe || 0) * 1.5, '#4ADE80')
+        pp.innerHTML = wsRingBadge('SB', ws.schwebebahnTimer, 7.5 + (st.upgrades.schwebe || 0) * 1.5, '#4ADE80')
           + wsRingBadge('MAG', ws.magnetTimer, 8.0 + (st.upgrades.magnet || 0) * 2.0, '#7DD3FC')
           + wsRingBadge('SPR', ws.springTimer, 8.0 + (st.upgrades.spring || 0) * 2.0, '#C084FC')
           + wsRingBadge('SCH', ws.shieldActive, 20.0, '#38BDF8')
@@ -15527,10 +15559,20 @@
         if (k === 's' || e.key === 'ArrowDown') { e.preventDefault(); sprintKeys.down = true; return; }
         return;
       }
-      if (e.key === 'Escape' && activeDrawer) {
-        e.preventDefault();
-        closeDrawer();
-      } else if (e.altKey && e.shiftKey && (e.key === 'M' || e.key === 'm')) {
+      if (e.key === 'Escape') {
+        const splash = document.querySelector('.chapter-splash-backdrop');
+        if (splash) {
+          e.preventDefault();
+          splash.remove();
+          return;
+        }
+        if (activeDrawer) {
+          e.preventDefault();
+          closeDrawer();
+          return;
+        }
+      }
+      if (e.altKey && e.shiftKey && (e.key === 'M' || e.key === 'm')) {
         e.preventDefault();
         togglePresenter();
       } else if ((e.code === 'Space' || e.key === 'Enter') && activeDrawer === 'mg_scope') {
@@ -15543,9 +15585,15 @@
         } else if (e.code === 'Space' && !onControl) {
           e.preventDefault();
         }
-      } else if (e.code === 'Space' && activeDrawer === 'mg_radar' && mgRadar.running) {
-        e.preventDefault();
-        if (!e.repeat) setRadarHold(true);
+      } else if (e.code === 'Space' && activeDrawer === 'mg_radar') {
+        const focusEl = e.target || document.activeElement;
+        const onControl = !!(focusEl && focusEl.tagName && /^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(focusEl.tagName));
+        if (mgRadar.running) {
+          e.preventDefault();
+          if (!e.repeat) setRadarHold(true);
+        } else if (!onControl) {
+          e.preventDefault();
+        }
       }
     });
 
@@ -15568,8 +15616,21 @@
     });
 
     function autoPauseSprintOnHide() {
+      sprintKeys.left = false; sprintKeys.right = false; sprintKeys.down = false;
+      wsDownHeld = false;
       if (sprintOpen && sp && sp.mode === 'playing') toggleSprintPause();
-      if (mgRadar.running && mgRadarHolding) setRadarHold(false);
+      if (wsurfOpen && ws && ws.mode === 'playing') toggleWsurfPause();
+      if (mgRadar.running) {
+        stopInteractiveTimers();
+        mgRadar.running = false;
+        mgRadar.banked = true;
+        mgRadar.blurStopped = true;
+        mgRadarHolding = false;
+        saveRadarRunStats();
+        if (activeDrawer === 'mg_radar') renderDrawer();
+      } else if (mgRadarHolding) {
+        setRadarHold(false);
+      }
     }
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) autoPauseSprintOnHide();
@@ -15585,7 +15646,7 @@
       }
     };
   </script>
-  <script src="ecu_content.js?v=7.7.2"></script>
-  <script src="ecu_highlight.js?v=7.7.3"></script>
+  <script src="ecu_content.js?v=7.7.6"></script>
+  <script src="ecu_highlight.js?v=7.7.6"></script>
 </body>
 </html>
